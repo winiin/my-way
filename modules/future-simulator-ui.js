@@ -22,8 +22,7 @@
         const labels = {conservative:c.conservative,baseline:c.baseline,ambitious:c.ambitious};
         host.querySelector('#fsResults').innerHTML = result.scenarios.map(item => {
           const duration = item.months === null ? c.unreachable : item.months === 0 ? c.done : item.months+' '+c.months;
-          const width = item.months === null ? 0 : item.months === 0 ? 100 : Math.min(100,Math.round(result.target/Math.max(result.target,item.totalContributed)*100));
-          return '<div class="card"><div class="clbl">'+esc(labels[item.id])+'</div><div class="bal-amount" style="font-size:22px;margin:10px 0;">'+esc(duration)+'</div><div style="height:7px;background:var(--bg4);border-radius:8px;overflow:hidden;"><div style="height:100%;width:'+width+'%;background:var(--acc2);"></div></div><div style="font-size:12px;color:var(--tx2);margin-top:8px;">'+esc(money(item.monthlyContribution))+' / '+esc(c.months)+'</div></div>';
+          return '<div class="card"><div class="clbl">'+esc(labels[item.id])+'</div><div class="bal-amount" style="font-size:22px;margin:10px 0;">'+esc(duration)+'</div><div style="font-size:12px;color:var(--tx2);margin-top:8px;">'+esc(money(item.monthlyContribution))+' / '+esc(c.months)+'</div></div>';
         }).join('');
       } catch (err) {
         error.textContent = c.invalid;
@@ -33,7 +32,7 @@
     });
   }
   function field(id,label,placeholder) {
-    return '<div class="fgrp"><label for="'+id+'">'+esc(label)+'</label><input class="finput wf" id="'+id+'" type="number" min="0" step="100" placeholder="'+placeholder+'" value="'+placeholder+'"></div>';
+    return '<div class="fgrp"><label for="'+id+'">'+esc(label)+'</label><input class="finput wf" id="'+id+'" type="number" min="0" step="100" placeholder="'+placeholder+'" value=""></div>';
   }
   const api = { render };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
