@@ -29,7 +29,8 @@ const PORT = process.env.PORT || 3000;
 // этот дефолт годится только для локальной разработки/демо.
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-secret-change-me-in-production';
 if (!process.env.JWT_SECRET) {
-  console.warn('[My Way] ВНИМАНИЕ: JWT_SECRET не задан, используется небезопасный dev-секрет. Задайте JWT_SECRET перед деплоем в прод!');
+  if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECRET is required in production.');
+  console.warn('[My Way] Dev mode: set a strong JWT_SECRET before deployment.');
 }
 
 // Цены задаются ТОЛЬКО на сервере — клиент присылает только код плана,
@@ -67,8 +68,9 @@ function authRateLimit(req, res, next) {
   next();
 }
 
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = (process.env.CORS_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : false }));
+app.use(express.json({ limit: '1mb' }));
 
 // ── AUTH HELPERS ─────────────────────────────────────────────
 function signToken(email) {
