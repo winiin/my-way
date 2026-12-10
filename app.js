@@ -6,11 +6,12 @@
 const L = {
   ru:{
     appSub:'Твой финансовый путь',
+    demoAccess:'Попробовать демо без регистрации', demoDescription:'Демо использует вымышленные данные. Изменения сохраняются только на этом устройстве.', demoUser:'Демо-пользователь', demoData:'Демонстрационные данные', localMode:'Локальный режим', cloudMode:'Облачная синхронизация', exportBackup:'Скачать резервную копию',
     login:'Войти', register:'Регистрация',
     loginBtn:'Войти', registerBtn:'Создать аккаунт',
     emailPh:'Email', passPh:'Пароль', namePh:'Ваше имя', passPh2:'Пароль',
     demo:'На GitHub Pages аккаунт хранится в этом браузере.',
-    nav:{dashboard:'Дашборд',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего'},
+    nav:{dashboard:'Дашборд',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего',habits:'Привычки',tasks:'Задачи',games:'Мини-игры',learning:'Обучение',shop:'Магазин',more:'Ещё'},
     balance:'Баланс', income:'Доходы', expense:'Расходы',
     txTitle:'Добавить операцию', txPh:'"Кофе 350" или "Зарплата 200000"',
     addBtn:'Добавить', clearBtn:'Очистить',
@@ -59,11 +60,12 @@ const L = {
   },
   kz:{
     appSub:'Сенің қаржылық жолың',
+    demoAccess:'Тіркелусіз демоны көру', demoDescription:'Демода ойдан шығарылған деректер қолданылады. Өзгерістер тек осы құрылғыда сақталады.', demoUser:'Демо пайдаланушы', demoData:'Демонстрациялық деректер', localMode:'Жергілікті режим', cloudMode:'Бұлтпен синхрондау', exportBackup:'Сақтық көшірмені жүктеу',
     login:'Кіру', register:'Тіркелу',
     loginBtn:'Кіру', registerBtn:'Аккаунт жасау',
     emailPh:'Email', passPh:'Құпия сөз', namePh:'Атыңыз', passPh2:'Құпия сөз',
     demo:'GitHub Pages нұсқасында аккаунт осы браузерде сақталады.',
-    nav:{dashboard:'Басты',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы'},
+    nav:{dashboard:'Басты',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы',habits:'Әдеттер',tasks:'Тапсырмалар',games:'Шағын ойындар',learning:'Оқу',shop:'Дүкен',more:'Тағы'},
     balance:'Баланс', income:'Кірістер', expense:'Шығыстар',
     txTitle:'Операция қосу', txPh:'"Кофе 350" немесе "Жалақы 200000"',
     addBtn:'Қосу', clearBtn:'Тазалау',
@@ -112,11 +114,12 @@ const L = {
   },
   en:{
     appSub:'Your financial path',
+    demoAccess:'Explore demo without signing up', demoDescription:'The demo uses fictional data. Changes are saved only on this device.', demoUser:'Demo user', demoData:'Demo data', localMode:'Local mode', cloudMode:'Cloud sync', exportBackup:'Download backup',
     login:'Login', register:'Register',
     loginBtn:'Login', registerBtn:'Create account',
     emailPh:'Email', passPh:'Password', namePh:'Your name', passPh2:'Password',
     demo:'On GitHub Pages, your account stays in this browser.',
-    nav:{dashboard:'Dashboard',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator'},
+    nav:{dashboard:'Dashboard',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator',habits:'Habits',tasks:'Tasks',games:'Mini-games',learning:'Learning',shop:'Shop',more:'More'},
     balance:'Balance', income:'Income', expense:'Expenses',
     txTitle:'Add transaction', txPh:'"Coffee 350" or "Salary 200000"',
     addBtn:'Add', clearBtn:'Clear',
@@ -446,6 +449,7 @@ function defaultData() {
     activeGoalId:null, level:1, xp:0, rank:'Bronze',
     nextId:1, currency:'KZT', lang:'ru', joinedAt:Date.now(),
     premium:false, premiumSince:null, premiumPlan:null,
+    demoMode:false,
     trialStart:null, savedCard:null, // trialStart set ONCE at registration, never reset
     quests:[], dailyQuestDate:null,
     credits:[],
@@ -492,6 +496,9 @@ function saveData() {
 
 async function loadData() {
   if(!CUR_USER) return;
+  // Always start from a clean schema so a second account can never inherit
+  // the previous account's in-memory data when its cache is empty.
+  DATA = defaultData();
 
   let serverData = null;
   if(!CUR_USER.isGuest && API_BASE){
@@ -612,6 +619,14 @@ async function initAuth() {
   const email = getSession();
   const accounts = getAccounts();
 
+  if(email === 'guest@myway.local') {
+    CUR_USER = {name:t('demoUser'),email,avatar:'✦',isGuest:true};
+    await loadData();
+    if(!DATA.demoMode) { DATA = makeDemoData(); saveData(); }
+    showApp();
+    return;
+  }
+
   if(email && email !== 'guest@myway.local' && accounts[email]) {
     const account = accounts[email];
     setToken(null);
@@ -668,6 +683,7 @@ function initAuthUI() {
     });
   });
 
+  document.getElementById('demoAccessBtn')?.addEventListener('click', enterDemoMode);
   loginForm.addEventListener('submit', e => { e.preventDefault(); doLogin(); });
   registerForm.addEventListener('submit', e => { e.preventDefault(); doRegister(); });
 
@@ -710,6 +726,50 @@ function initAuthUI() {
   });
 }
 
+function makeDemoData() {
+  const data = defaultData();
+  const now = Date.now();
+  const day = 86400000;
+  data.demoMode = true;
+  data.transactions = [
+    {id:1,text:'Стипендия',amount:120000,originalAmount:120000,currency:'KZT',type:'income',category:'Стипендия',date:now-28*day},
+    {id:2,text:'Продукты на неделю',amount:18500,originalAmount:18500,currency:'KZT',type:'expense',category:'Еда',date:now-26*day},
+    {id:3,text:'Проезд',amount:6500,originalAmount:6500,currency:'KZT',type:'expense',category:'Транспорт',date:now-23*day},
+    {id:4,text:'Курс программирования',amount:12000,originalAmount:12000,currency:'KZT',type:'expense',category:'Учёба',date:now-19*day},
+    {id:5,text:'Подработка',amount:85000,originalAmount:85000,currency:'KZT',type:'income',category:'Другой доход',date:now-14*day},
+    {id:6,text:'Кафе с друзьями',amount:7200,originalAmount:7200,currency:'KZT',type:'expense',category:'Кафе/Доставка',date:now-11*day},
+    {id:7,text:'Мобильная связь',amount:4500,originalAmount:4500,currency:'KZT',type:'expense',category:'Связь',date:now-8*day},
+    {id:8,text:'Книги',amount:9800,originalAmount:9800,currency:'KZT',type:'expense',category:'Учёба',date:now-4*day},
+    {id:9,text:'Транспорт',amount:3800,originalAmount:3800,currency:'KZT',type:'expense',category:'Транспорт',date:now-2*day}
+  ];
+  data.goals = [{id:1001,name:'Ноутбук для учёбы',target:450000,saved:145000,emoji:'💻'}];
+  data.activeGoalId = 1001;
+  data.cards = [{id:1002,number:'4242',holder:'DEMO USER',expiry:'12/28',bank:'Demo Bank',type:'visa',color:'purple',balance:0}];
+  data.deposits = [{id:1003,name:'Учебные накопления',amount:60000,currentAmount:60000,rate:12,months:12,income:7200,createdAt:now-45*day,history:[]}];
+  data.level = 3; data.xp = 45; data.rank = 'Silver'; data.nextId = 10;
+  return data;
+}
+
+async function enterDemoMode() {
+  setToken(null);
+  setSession('guest@myway.local');
+  CUR_USER = {name:t('demoUser'),email:'guest@myway.local',avatar:'✦',isGuest:true};
+  await loadData();
+  if(!DATA.demoMode) { DATA = makeDemoData(); saveData(); }
+  showApp();
+}
+
+function downloadDataBackup() {
+  const payload = {app:'MY WAY',version:1,exportedAt:new Date().toISOString(),data:DATA};
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'my-way-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 function showAuth() {
   CUR_USER = null;
   setSession(null);
@@ -726,6 +786,8 @@ function showAuth() {
 function updateAuthLang() {
   const langObj=L[LANG]||L.ru;
   document.getElementById('authSub').textContent=langObj.appSub||'';
+  const demoBtn=document.getElementById('demoAccessBtn'); if(demoBtn) demoBtn.textContent=langObj.demoAccess||L.ru.demoAccess;
+  const demoNote=document.getElementById('demoDescription'); if(demoNote) demoNote.textContent=langObj.demoDescription||L.ru.demoDescription;
   document.getElementById('tabLogin').textContent=langObj.login||'';
   document.getElementById('tabRegister').textContent=langObj.register||'';
   document.getElementById('loginBtnTxt').textContent=langObj.loginBtn||'';
@@ -1226,7 +1288,6 @@ function renderHeader() {
   const tabDef=TABS.find(x=>x.id===TAB)||TABS[0];
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  const health=Math.min(100,Math.round(40+(inc-exp)/10000+DATA.xp/5));
   const curOpts=Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${k===CUR_KEY?'selected':''}>${v.flag} ${k}</option>`).join('');
   const langOpts=['ru','kz','en'].map(l=>`<option value="${l}" ${l===LANG?'selected':''}>${l==='ru'?'🇷🇺 RU':l==='kz'?'🇰🇿 KZ':'🇬🇧 EN'}</option>`).join('');
 
@@ -1241,7 +1302,7 @@ function renderHeader() {
     <div class="topbar-r">
       <select class="sel" id="langSel" title="Language">${langOpts}</select>
       <select class="sel" id="curSel">${curOpts}</select>
-      <span class="badge b-green"><i class="fas fa-heartbeat"></i> ${health}%</span>
+      <span class="badge b-green"><i class="fas fa-list-check"></i> ${DATA.transactions.length} ${t('numOps')}</span>
       <span class="badge b-gold"><i class="fas fa-star"></i> Lv.${DATA.level}</span>
       <button class="theme-btn" id="themeBtn"><i class="fas fa-${DARK?'sun':'moon'}"></i></button>
     </div>`;
@@ -1290,12 +1351,14 @@ function renderActiveTab(tab) {
 }
 
 function renderFooter() {
+  const cloudReady = Boolean(API_BASE && getToken() && !CUR_USER?.isGuest);
+  const modeLabel = cloudReady ? t('cloudMode') : t('localMode');
   document.getElementById('footer').innerHTML=`
     <div style="display:flex;align-items:center;gap:7px;">
-      <span class="dot-live"></span>
-      <span>${t('online')} · ${CUR_USER.name}</span>
+      <span class="dot-live" style="background:${cloudReady?'var(--green)':'var(--gold)'}"></span>
+      <span>${modeLabel} · ${esc(CUR_USER.name)}</span>
     </div>
-    <div>My Way · ${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
+    <div>MY WAY · ${new Date().toLocaleTimeString(LANG==='en'?'en-US':LANG==='kz'?'kk-KZ':'ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
 }
 
 // ── PROFILE MODAL ──────────────────────
@@ -1313,13 +1376,16 @@ function showProfile() {
       <div class="prof-avatar-wrap"><div class="prof-av">${avatarMarkup}</div>${decor?'<span class="prof-av-decor">'+esc(decor)+'</span>':''}</div>
       <div style="font-size:17px;font-weight:700;">${esc(CUR_USER.name)}</div>
       <div style="font-size:12px;color:var(--tx3);">${esc(CUR_USER.email)}</div>
-      <div style="font-size:11px;color:var(--tx3);margin-top:3px;">День ${joinDays}</div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:3px;">${CUR_USER.isGuest?t('demoData'):('Day '+joinDays)}</div>
       <div class="profile-avatar-actions">
         <label class="btn btn-primary btn-sm" for="profileAvatarFile"><i class="fas fa-camera"></i> Загрузить фото</label>
         <input id="profileAvatarFile" type="file" accept="image/*" hidden>
         <button class="btn btn-ghost btn-sm" id="profileAvatarRemove" type="button" ${photo?'':'disabled'}>Убрать фото</button>
       </div>
       <div class="profile-decor-note">Значки из магазина отображаются поверх фотографии как декор.</div>
+    </div>
+    <div style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" id="downloadDataBackup"><i class="fas fa-download"></i> ${t('exportBackup')}</button>
     </div>
     <div class="prof-stats">
       <div class="pstat"><span class="pstat-v">${DATA.transactions.length}</span><div class="pstat-l">${t('allOps')}</div></div>
@@ -1331,14 +1397,6 @@ function showProfile() {
       <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="color:var(--tx3);">${t('balance')}</span><strong style="color:${inc-exp>=0?'var(--green)':'var(--red)'};">${fmtAmt(inc-exp)}</strong></div>
       <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="color:var(--tx3);">Ранг</span><strong style="color:var(--gold);">🏅 ${esc(DATA.rank)}</strong></div>
       <div style="display:flex;justify-content:space-between;"><span style="color:var(--tx3);">XP</span><strong style="color:var(--acc2);">${DATA.xp} XP</strong></div>
-    </div>
-    <div style="margin-top:12px;padding:12px;background:var(--bg3);border-radius:var(--r);">
-      <div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:6px;">🔑 API ключ для ИИ-функций</div>
-      <div style="display:flex;gap:6px;">
-        <input type="password" id="profileApiKey" placeholder="sk-ant-..." value="${localStorage.getItem('mw_api_key')||''}" style="flex:1;padding:8px 10px;background:var(--bg2);border:1px solid var(--brd2);border-radius:8px;font-size:12px;color:var(--tx);outline:none;"/>
-        <button id="saveProfileKey" style="padding:8px 12px;background:var(--acc);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Сохранить</button>
-      </div>
-      <div style="font-size:10px;color:var(--tx3);margin-top:3px;">Нужен для PDF-анализа · <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--acc2);">Получить ключ</a></div>
     </div>
     <button class="btn btn-danger wf" style="margin-top:12px;" onclick="document.getElementById('profileModal').remove();doLogout()"><i class="fas fa-sign-out-alt"></i> ${t('logout')}</button>
   </div>`;
@@ -1360,11 +1418,7 @@ function showProfile() {
     };reader.readAsDataURL(file);
   });
   document.getElementById('profileAvatarRemove')?.addEventListener('click',()=>{DATA.profilePhoto='';saveData();renderSBUser();m.remove();showProfile();});
-  const skBtn=document.getElementById('saveProfileKey');
-  if(skBtn)skBtn.addEventListener('click',()=>{
-    const v=(document.getElementById('profileApiKey')?.value||'').trim();
-    if(v){localStorage.setItem('mw_api_key',v);skBtn.textContent='✓';skBtn.style.background='var(--green)';setTimeout(()=>{skBtn.textContent='Сохранить';skBtn.style.background='var(--acc)';},2000);}else alert('Введите ключ');
-  });
+  document.getElementById('downloadDataBackup')?.addEventListener('click',downloadDataBackup);
   m.addEventListener('click',e=>{if(e.target===m)m.remove();});
 }
 
@@ -1651,7 +1705,7 @@ function renderDashboard() {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
   const bal=inc-exp;
-  const savePct=inc>0?Math.round((bal/inc)*100):0;
+  const savePct=inc>0?Math.round((bal/inc)*100):null;
   const activeGoal=DATA.goals.find(g=>g.id===DATA.activeGoalId);
 
   document.getElementById('content').innerHTML=`
@@ -1664,7 +1718,7 @@ function renderDashboard() {
             <span style="color:var(--green);"><i class="fas fa-arrow-up"></i> ${fmtAmt(inc)}</span>
             <span style="color:var(--red);"><i class="fas fa-arrow-down"></i> ${fmtAmt(exp)}</span>
           </div>
-          <div style="margin-top:6px;font-size:11px;color:${savePct>=20?'var(--green)':savePct>=0?'var(--tx2)':'var(--red)'};">${t('savingsRate')}: ${savePct}%</div>
+          <div style="margin-top:6px;font-size:11px;color:${savePct>=20?'var(--green)':savePct>=0?'var(--tx2)':'var(--red)'};">${t('savingsRate')}: ${savePct===null?'—':savePct+'%'}</div>
         </div>
       </div>
       <div class="card">
@@ -2850,42 +2904,16 @@ function buildCtx() {
   return `Пользователь: ${CUR_USER.name}. Доходы: ${inc.toLocaleString()}₸, Расходы: ${exp.toLocaleString()}₸, Баланс: ${(inc-exp).toLocaleString()}₸. Топ расходы: ${top||'нет'}. Карт: ${DATA.cards.length}. Цели: ${goals||'нет'}. Депозитов: ${DATA.deposits.length}. Уровень: ${DATA.level}, XP: ${DATA.xp}.`;
 }
 
-// AI call strategy, in order of preference:
-//  1. Our own backend proxy (server.js) — best for production: users don't
-//     need their own API key, and the real key never touches the browser.
-//  2. BYOK (bring your own key) — user pasted THEIR OWN Anthropic key in
-//     Profile settings. That's their own key/their own risk, so calling
-//     Anthropic directly with it is fine — this is just an MVP convenience
-//     so the team doesn't have to run/pay for a backend yet.
-//  3. localAnalysis()/localTips()/localAIReply() — rule-based fallback so
-//     the app still feels alive with zero setup.
-// Never hardcode YOUR OWN key here or read it from anywhere but the user's
-// own input field — that's the mistake that leaks a shared key to everyone.
-const AI_PROXY_URL = '/api/ai'; // same-origin path served by server.js, if deployed
-
+// AI is optional and must run through the authenticated server proxy.
+// Never collect or persist provider API keys in browser storage.
 async function aiCall(systemPrompt, userMsg, maxTokens=500) {
-  try {
-    const res=await fetch(AI_PROXY_URL,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
-    });
-    if(res.ok){
-      const data=await res.json();
-      if(!data.error) return data.content?.[0]?.text||'';
-    }
-  } catch(e) { /* no backend deployed — fall through to BYOK */ }
-
-  const storedKey = localStorage.getItem('mw_api_key') || '';
-  if(!storedKey) throw new Error('no backend and no personal API key set');
-  const res2=await fetch('https://api.anthropic.com/v1/messages',{
+  if(!API_BASE || !getToken()) throw new Error('AI service is not configured for this session');
+  const data = await apiFetch('/ai', {
     method:'POST',
-    headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','x-api-key':storedKey},
-    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:maxTokens,system:systemPrompt,messages:[{role:'user',content:userMsg}]})
+    body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
   });
-  const data=await res2.json();
-  if (data.error) throw new Error(data.error.message || 'API error');
-  return data.content?.[0]?.text||'';
+  if(data.error) throw new Error(data.error.message || 'AI service error');
+  return data.content?.[0]?.text || '';
 }
 
 async function runAnalysis() {
@@ -2894,7 +2922,7 @@ async function runAnalysis() {
   const sys=`Ты финансовый ИИ-аналитик приложения My Way. Анализируй финансы и давай персонализированные инсайты. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}. Используй эмодзи. Будь конкретным. Формат: 3-4 коротких абзаца.`;
   try {
     const text=await aiCall(sys,`Сделай анализ:\n${buildCtx()}`);
-    box.innerHTML=`<div class="ai-insights">${text.split('\n').filter(l=>l.trim()).map(l=>`<p>${l}</p>`).join('')}</div>`;
+    box.innerHTML=`<div class="ai-insights">${text.split('\n').filter(l=>l.trim()).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
   } catch(e) {
     box.innerHTML=localAnalysis();
   }
@@ -2906,7 +2934,7 @@ async function loadTips() {
   try {
     const text=await aiCall(sys,`Советы для: ${buildCtx()}`);
     const tips=text.split('\n').filter(l=>l.trim()).slice(0,5);
-    box.innerHTML=tips.map(t=>`<div style="padding:8px 10px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--brd);margin-bottom:5px;font-size:12px;line-height:1.5;">${t}</div>`).join('');
+    box.innerHTML=tips.map(t=>`<div style="padding:8px 10px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--brd);margin-bottom:5px;font-size:12px;line-height:1.5;">${esc(t)}</div>`).join('');
   } catch(e) {
     box.innerHTML=localTips().map(t=>`<div style="padding:8px 10px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--brd);margin-bottom:5px;font-size:12px;line-height:1.5;">${t}</div>`).join('');
   }
@@ -2929,7 +2957,7 @@ function localTips() {
   return [
     `💰 Откладывайте 20% от каждого дохода сразу — правило «сначала заплати себе»`,
     `📱 Проверьте подписки — найдите ненужные и отмените их`,
-    `🎯 ${DATA.goals[0]?`До цели «${DATA.goals[0].name}» осталось ${fmtAmt(DATA.goals[0].target-DATA.goals[0].saved)}`:'-— создайте финансовую цель прямо сейчас!'}`,
+    `🎯 ${DATA.goals[0]?`До цели «${esc(DATA.goals[0].name)}» осталось ${fmtAmt(DATA.goals[0].target-DATA.goals[0].saved)}`:'-— создайте финансовую цель прямо сейчас!'}`,
     `📊 Ваш баланс: ${fmtAmt(inc-exp)}. ${inc>exp?'Вы в плюсе — молодец!':'Сократите расходы на 10%'}`,
   ];
 }
