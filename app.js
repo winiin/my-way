@@ -651,6 +651,7 @@ async function initAuth() {
     CUR_USER = {name:t('demoUser'),email,avatar:'✦',isGuest:true};
     await loadData();
     if(!DATA.demoMode) { DATA = makeDemoData(); saveData(); }
+    CUR_USER.name = t('demoUser');
     showApp();
     return;
   }
