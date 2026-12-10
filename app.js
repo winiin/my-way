@@ -1364,7 +1364,7 @@ function renderSBUser() {
   el.innerHTML=`
     <div class="su-av-wrap"><div class="su-av">${photo?`<img src="${photo}" alt="Аватар"/>`:esc(CUR_USER.avatar||'✦')}</div>${decor?`<span class="su-av-decor">${esc(decor)}</span>`:''}</div>
     <div class="su-info">
-      <div class="su-name">${CUR_USER.name}</div>
+      <div class="su-name">${esc(CUR_USER.name)}</div>
       <div class="su-rank">🏅 ${DATA.rank} · Lv.${DATA.level}</div>
     </div>
     <i class="fas fa-chevron-right" style="font-size:10px;color:var(--tx3);"></i>`;
@@ -1823,7 +1823,7 @@ function renderDashboard() {
         ${activeGoal?`
           <div style="text-align:center;padding:8px 0;">
             <div style="font-size:26px;">${activeGoal.emoji}</div>
-            <div style="font-size:13px;font-weight:700;margin:4px 0;">${activeGoal.name}</div>
+            <div style="font-size:13px;font-weight:700;margin:4px 0;">${esc(activeGoal.name)}</div>
             <div style="font-size:11px;color:var(--tx3);">${fmtAmt(activeGoal.saved)} / ${fmtAmt(activeGoal.target)}</div>
             <div style="height:5px;background:var(--bg4);border-radius:4px;margin:7px 0;overflow:hidden;">
               <div style="height:100%;width:${Math.min(100,Math.round(activeGoal.saved/activeGoal.target*100))}%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;"></div>
@@ -1837,7 +1837,7 @@ function renderDashboard() {
       <div class="card-hdr"><div class="clbl"><i class="fas fa-credit-card"></i> ${t('myCards')}</div></div>
       <div class="mini-cards-row">${DATA.cards.slice(0,4).map(c=>`
         <div class="mini-card" style="background:${CARD_BG[c.color]||CARD_BG.purple};">
-          <div class="mc-top"><span>${c.bank}</span><span>${c.type.toUpperCase()}</span></div>
+          <div class="mc-top"><span>${esc(c.bank)}</span><span>${esc(c.type).toUpperCase()}</span></div>
           <div class="mc-num">**** ${c.number}</div>
           <div class="mc-bal">${fmtAmt(cardSpent(c.id))}</div>
         </div>`).join('')}</div>
@@ -2272,7 +2272,7 @@ function renderCardsList() {
             return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--brd);">
               <div class="tx-ic ${tx.type}" style="width:26px;height:26px;border-radius:7px;flex-shrink:0;font-size:10px;"><i class="fas fa-${tx.type==='income'?'arrow-down':'arrow-up'}"></i></div>
               <div style="flex:1;min-width:0;">
-                <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tx.text}</div>
+                <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tx.text)}</div>
                 <div style="font-size:10px;color:var(--tx3);">${d} · ${tx.category}</div>
               </div>
               <div style="font-size:12px;font-weight:700;color:${tx.type==='income'?'var(--green)':'var(--red)'};">
@@ -3458,7 +3458,7 @@ function showEditTxModal(tx, onSave) {
       <button class="modal-close" onclick="this.closest('.edit-tx-modal').remove()">✕</button>
     </div>
     <div class="fgrp"><label>Описание</label>
-      <input class="finput wf" type="text" id="etDesc" value="${tx.text}"/>
+      <input class="finput wf" type="text" id="etDesc" value="${esc(tx.text)}"/>
     </div>
     <div class="fgrp"><label>Сумма (₸)</label>
       <input class="finput wf" type="number" id="etAmt" value="${tx.amount}" min="1"/>
@@ -3596,7 +3596,7 @@ function renderCreditsTab() {
               const pct = Math.min(100,Math.round(c.paid/c.totalAmount*100));
               return `<div style="margin-bottom:8px;">
                 <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
-                  <span>${c.name}</span><span style="color:var(--tx3);">${pct}%</span>
+                  <span>${esc(c.name)}</span><span style="color:var(--tx3);">${pct}%</span>
                 </div>
                 <div style="height:4px;background:var(--bg4);border-radius:4px;overflow:hidden;">
                   <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--acc),var(--cyan));border-radius:4px;"></div>
@@ -3649,7 +3649,7 @@ function renderCreditsList() {
     return `<div style="padding:14px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:9px;">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
         <div>
-          <div style="font-size:14px;font-weight:700;">${typeIcons[c.type]||'📋'} ${c.name}</div>
+          <div style="font-size:14px;font-weight:700;">${typeIcons[c.type]||'📋'} ${esc(c.name)}</div>
           <div style="font-size:11px;color:var(--tx3);margin-top:2px;">${c.rate>0?c.rate+'% год. · ':''}${c.active?'Активный':'✅ Закрыт'}</div>
         </div>
         <div style="text-align:right;">
@@ -3690,7 +3690,7 @@ function showEditCreditModal(id) {
       <h3><i class="fas fa-pen"></i> Изменить кредит</h3>
       <button class="modal-close" onclick="this.closest('.edit-cr-modal').remove()">✕</button>
     </div>
-    <div class="fgrp"><label>Название</label><input class="finput wf" id="ecName" value="${c.name}"/></div>
+    <div class="fgrp"><label>Название</label><input class="finput wf" id="ecName" value="${esc(c.name)}"/></div>
     <div class="fgrp"><label>Общая сумма (₸)</label><input class="finput wf" type="number" id="ecTotal" value="${c.totalAmount}"/></div>
     <div class="fgrp"><label>Уже оплачено (₸)</label><input class="finput wf" type="number" id="ecPaid" value="${c.paid}"/></div>
     <div class="fgrp"><label>Платёж в месяц (₸)</label><input class="finput wf" type="number" id="ecMonthly" value="${c.monthlyPayment}"/></div>
