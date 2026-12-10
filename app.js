@@ -25,10 +25,10 @@ const L = {
     depAmt:'Сумма (₸)', depRate:'Ставка % год.', depTerm:'Срок (мес.)', addDep:'Добавить',
     myDeps:'Мои депозиты', noDeps:'Нет депозитов', delDep:'Удалить депозит?',
     months:'мес', perYear:'% год',
-    aiTitle:'ИИ-советник', aiGreet:'Привет! 👋 Я ваш финансовый советник. Спрашивайте о расходах, накоплениях, целях!',
+    aiTitle:'Финансовый помощник', aiGreet:'Привет! 👋 Я помогу разобраться с бюджетом, расходами и целями. В демо доступны локальные подсказки.',
     aiPh:'Задайте вопрос...', aiAnalysis:'Анализ финансов', refreshBtn:'Обновить',
     tipsTitle:'Советы мудрецов', tipsDesc:'Принципы накопления от великих инвесторов и предпринимателей',
-    importTitle:'Анализ PDF выписки', importDesc:'Загрузите PDF-выписку из банка — ИИ автоматически распознает и проанализирует все операции',
+    importTitle:'Импорт и анализ PDF-выписки', importDesc:'Загрузите PDF-выписку. MY WAY извлечёт доступный текст и попробует распознать операции локально. Проверьте данные перед импортом.',
     importBtn:'Загрузить PDF', importProcess:'ИИ анализирует файл...',
     importSuccess:'Импортировано операций:', importError:'Не удалось распознать PDF файл',
     monthly:'По месяцам', monthComp:'Сравнение месяцев',
@@ -79,10 +79,10 @@ const L = {
     depAmt:'Сомасы (₸)', depRate:'Жылдық пайыз', depTerm:'Мерзімі (ай)', addDep:'Қосу',
     myDeps:'Менің депозиттерім', noDeps:'Депозит жоқ', delDep:'Депозитті жою?',
     months:'ай', perYear:'% жыл',
-    aiTitle:'ЖИ-кеңесші', aiGreet:'Сәлем! 👋 Мен сіздің қаржылық ЖИ-кеңесшіңізмін. Шығыстар мен жинақтар туралы сұраңыз!',
+    aiTitle:'Қаржы көмекшісі', aiGreet:'Сәлем! 👋 Бюджет, шығыстар және мақсаттарды түсінуге көмектесемін. Демода жергілікті кеңестер қолжетімді.',
     aiPh:'Сұрақ қойыңыз...', aiAnalysis:'Қаржы талдауы', refreshBtn:'Жаңарту',
     tipsTitle:'Данышпандар кеңесі', tipsDesc:'Ұлы инвесторлар мен кәсіпкерлердің жинақтау принциптері',
-    importTitle:'PDF үзіндісін талдау', importDesc:'Банктің PDF үзіндісін жүктеңіз — ЖИ барлық операцияларды автоматты түрде тануды жүзеге асырады',
+    importTitle:'PDF үзіндісін импорттау және талдау', importDesc:'Банктің PDF үзіндісін жүктеңіз. MY WAY мәтінді құрылғыда шығарып, операцияларды жергілікті түрде тануға тырысады. Импорт алдында деректерді тексеріңіз.',
     importBtn:'PDF жүктеу', importProcess:'ЖИ файлды талдауда...',
     importSuccess:'Импортталды:', importError:'PDF файлды тану мүмкін болмады',
     monthly:'Ай бойынша', monthComp:'Айларды салыстыру',
@@ -133,10 +133,10 @@ const L = {
     depAmt:'Amount (₸)', depRate:'Annual rate %', depTerm:'Term (months)', addDep:'Add',
     myDeps:'My deposits', noDeps:'No deposits', delDep:'Delete deposit?',
     months:'mo', perYear:'% p.a.',
-    aiTitle:'AI Advisor', aiGreet:'Hi! 👋 I\'m your financial AI advisor. Ask me about expenses, savings, or goals!',
+    aiTitle:'Financial assistant', aiGreet:'Hi! 👋 I can help you explore budgets, expenses, and goals. Local guidance is available in demo mode.',
     aiPh:'Ask a question...', aiAnalysis:'Financial analysis', refreshBtn:'Refresh',
     tipsTitle:'Wisdom Tips', tipsDesc:'Wealth-building principles from great investors and entrepreneurs',
-    importTitle:'PDF Bank Statement Analysis', importDesc:'Upload your bank PDF statement — AI will automatically recognize and analyze all transactions',
+    importTitle:'Import and analyze a PDF statement', importDesc:'Upload a PDF statement. MY WAY extracts available text and attempts to recognize transactions locally. Review the results before importing.',
     importBtn:'Upload PDF', importProcess:'AI is analyzing file...',
     importSuccess:'Imported transactions:', importError:'Could not parse PDF file',
     monthly:'Monthly', monthComp:'Monthly comparison',
@@ -552,7 +552,8 @@ async function loadData() {
   if(!DATA.deposits) DATA.deposits=[];
   if(!DATA.cards) DATA.cards=[];
   CUR_KEY = localStorage.getItem('mw_cur_'+CUR_USER.email)||'KZT';
-  LANG = DATA.lang||localStorage.getItem('mw_lang')||'ru';
+  LANG = (src && src.lang) || localStorage.getItem('mw_lang') || DATA.lang || 'ru';
+  DATA.lang = LANG;
   if(serverData || cloudData) setLocalCache(CUR_USER.email, DATA);
 }
 
@@ -807,11 +808,16 @@ function makeDemoData() {
 }
 
 async function enterDemoMode() {
+  const selectedLang = LANG;
   setToken(null);
   setSession('guest@myway.local');
   CUR_USER = {name:t('demoUser'),email:'guest@myway.local',avatar:'✦',isGuest:true};
   await loadData();
-  if(!DATA.demoMode) { DATA = makeDemoData(); saveData(); }
+  if(!DATA.demoMode) DATA = makeDemoData();
+  LANG = selectedLang;
+  DATA.lang = selectedLang;
+  localStorage.setItem('mw_lang',selectedLang);
+  saveData();
   showApp();
 }
 
