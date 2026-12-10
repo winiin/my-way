@@ -443,3 +443,53 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-hei
 .su-av-decor{width:15px;height:15px;right:-3px;bottom:-2px;font-size:9px}
 .profile-avatar-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .profile-decor-note{font-size:10px;color:var(--tx3);margin-top:8px}
+
+
+/* ═══ APP-LIKE MOBILE NAVIGATION & SAFE AREAS ═══ */
+.mobile-nav{display:none}
+html,body{min-height:100%;overscroll-behavior-y:contain}
+button,a,select{-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){
+  .mobile-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:180;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--bg2) 94%,transparent);
+    border-top:1px solid var(--brd2);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  }
+  .mobile-nav-btn{
+    min-width:0;min-height:48px;padding:5px 2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    border:0;border-radius:10px;background:transparent;color:var(--tx3);
+    font:600 9px/1.15 Inter,sans-serif;cursor:pointer;
+  }
+  .mobile-nav-btn i{font-size:17px}
+  .mobile-nav-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mobile-nav-btn.active{color:var(--acc2);background:rgba(124,58,237,.13)}
+  .content-area{padding:14px 13px calc(88px + env(safe-area-inset-bottom))}
+  .bottombar{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+  .topbar{padding-left:12px;padding-right:12px;min-height:58px;height:auto}
+  .topbar-r{gap:5px}
+  .topbar-r .sel{max-width:76px;padding:6px 5px}
+  .topbar-title{font-size:14px;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+  .topbar-sub{font-size:9px}
+  .card{padding:15px}
+  .btn,.nav-btn,.mobile-nav-btn{touch-action:manipulation}
+  .sidebar{padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-width:600px){
+  .mobile-nav-btn{font-size:8px}
+  .content-area{padding-left:10px;padding-right:10px}
+  .grid2,.grid3,.g3{grid-template-columns:1fr}
+  .bal-amount{font-size:28px}
+  .topbar-r .badge{display:none}
+  .topbar-r .sel{max-width:68px;font-size:10px}
+  .auth-screen{padding:14px}
+  .auth-box{padding:25px 20px 22px}
+  input,select,textarea{font-size:16px!important}
+}
+@media(display-mode:standalone){
+  .topbar{padding-top:env(safe-area-inset-top)}
+  .mobile-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
