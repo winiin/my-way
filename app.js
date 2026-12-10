@@ -3067,31 +3067,33 @@ function initAIChat() {
 }
 
 async function sendAI(userMsg, container) {
-  const typing=document.createElement('div'); typing.className='ai-msg ai-msg-bot';
-  typing.innerHTML=`<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>`;
+  const typing=document.createElement('div');
+  typing.className='ai-msg ai-msg-bot';
+  typing.innerHTML='<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>';
   container.appendChild(typing); container.scrollTop=container.scrollHeight;
+  const previousHistory=_hist.slice(-6);
   _hist.push({role:'user',content:userMsg});
-  const sys=`Ты помощник по финансовой грамотности MY WAY. Контекст приложения: ${buildCtx()}. Отвечай на ${LANG==='kz'?'казахском':LANG==='en'?'английском':'русском'}, 2-4 предложения. Объясняй основы и ограничения, не обещай доходность, не советуй конкретные инвестиции или кредиты, не запрашивай пароли, SMS-коды или реквизиты карт.`;
-  let reply='';
   try {
-    if(API_BASE && getToken()) {
-      const data=await apiFetch('/ai',{
-        method:'POST',
-        body:JSON.stringify({system:sys,messages:_hist.slice(-8),max_tokens:350})
-      });
-      reply=data.content?.[0]?.text || '';
-    }
-    if(!reply) reply=localAIReply(userMsg);
+    if(!API_BASE) throw new Error(LANG==='kz' ? 'ЖИ сервері әлі қосылмаған.' : LANG==='en' ? 'The AI server is not connected yet.' : 'ИИ-сервер пока не подключён.');
+    const data=await apiFetch('/assistant',{
+      method:'POST',
+      body:JSON.stringify({question:userMsg,language:LANG,context:buildCtx(),history:previousHistory})
+    });
+    const reply=String(data.reply||'');
+    if(!reply) throw new Error(LANG==='kz' ? 'ЖИ бос жауап қайтарды.' : LANG==='en' ? 'The AI returned an empty response.' : 'ИИ вернул пустой ответ.');
+    _hist.push({role:'assistant',content:reply});
+    typing.remove();
+    const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
+    const bubble=document.createElement('div'); bubble.className='ai-msg-bubble'; bubble.textContent=reply;
+    d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
   } catch(error) {
-    reply=localAIReply(userMsg);
+    typing.remove();
+    const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
+    const bubble=document.createElement('div'); bubble.className='ai-msg-bubble';
+    bubble.textContent=error.message || (LANG==='kz' ? 'Қате пайда болды.' : LANG==='en' ? 'Something went wrong.' : 'Не удалось получить ответ.');
+    d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
   }
-  _hist.push({role:'assistant',content:reply});
-  typing.remove();
-  const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
-  const bubble=document.createElement('div'); bubble.className='ai-msg-bubble'; bubble.textContent=reply;
-  d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
 }
-
 function localAIReply(msg) {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
