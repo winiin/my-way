@@ -1,0 +1,35 @@
+name: MY WAY CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unit tests
+        run: npm test
+      - name: JavaScript syntax checks
+        run: |
+          node --check app.js
+          node --check translations.js
+          node --check cloud-sync.js
+          node --check supabase-config.js
+          node --check service-worker.js
+          node --check server.js
+          node --check db.js
+          node --check habits-tasks.js
+          node --check rewards-shop.js
+          node --check engine/financial-dna-engine.js
+          node --check engine/future-simulator-engine.js
+          node --check modules/financial-dna-ui.js
+          node --check modules/future-simulator-ui.js

@@ -27,9 +27,12 @@ const PORT = process.env.PORT || 3000;
 
 // В проде обязательно задайте свой JWT_SECRET через переменную окружения —
 // этот дефолт годится только для локальной разработки/демо.
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-secret-change-me-in-production';
-if (!process.env.JWT_SECRET) {
-  console.warn('[My Way] ВНИМАНИЕ: JWT_SECRET не задан, используется небезопасный dev-секрет. Задайте JWT_SECRET перед деплоем в прод!');
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-only-secret-change-me-in-development');
+if (process.env.NODE_ENV === 'production' && JWT_SECRET.length < 32) {
+  throw new Error('[MY WAY] Production requires a JWT_SECRET of at least 32 characters.');
+}
+if (!JWT_SECRET) {
+  console.warn('[MY WAY] Development only: set JWT_SECRET before any public deployment.');
 }
 
 // Цены задаются ТОЛЬКО на сервере — клиент присылает только код плана,
@@ -67,8 +70,27 @@ function authRateLimit(req, res, next) {
   next();
 }
 
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = (process.env.CORS_ORIGINS || 'https://winiin.github.io,http://localhost:3000,http://127.0.0.1:3000')
+  .split(',').map(value => value.trim()).filter(Boolean);
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origin not allowed by CORS'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  maxAge: 600
+}));
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+app.use(express.json({ limit: '15mb' }));
+
+app.get('/api/health', (req, res) => res.json({ ok: true, service: 'my-way-api' }));
 
 // ── AUTH HELPERS ─────────────────────────────────────────────
 function signToken(email) {
@@ -148,6 +170,9 @@ app.put('/api/data', requireAuth, (req, res) => {
 // ── TEST-MODE PAYMENTS ──────────────────────────────────────
 // 1) create: клиент выбирает план -> сервер создаёт запись со статусом pending
 app.post('/api/payment/create', requireAuth, (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ error: 'test payments are disabled in production' });
+  }
   const { plan } = req.body || {};
   const planInfo = PLANS[plan];
   if (!planInfo) return res.status(400).json({ error: 'unknown plan' });
@@ -163,6 +188,9 @@ app.post('/api/payment/create', requireAuth, (req, res) => {
 // В тестовом режиме подтверждение делает сам клиент (кнопка "Оплатить тестовой картой"),
 // в реальном режиме этот же путь дёргал бы вебхук банка/Kaspi/Stripe.
 app.post('/api/payment/test-confirm', requireAuth, (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ error: 'test payment confirmation is disabled in production' });
+  }
   const { paymentId } = req.body || {};
   const payment = db.prepare('SELECT * FROM payments WHERE id = ? AND email = ?').get(paymentId, req.email);
   if (!payment) return res.status(404).json({ error: 'payment not found' });
@@ -188,6 +216,9 @@ app.get('/api/payment/status/:id', requireAuth, (req, res) => {
 });
 
 app.post('/api/payment/cancel', requireAuth, (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ error: 'test payment controls are disabled in production' });
+  }
   db.prepare('UPDATE users SET premium = 0 WHERE email = ?').run(req.email);
   res.json({ ok: true });
 });

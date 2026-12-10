@@ -6,11 +6,13 @@
 const L = {
   ru:{
     appSub:'Твой финансовый путь',
+    aiLoading:'Анализирую…',
+    demoAccess:'Попробовать демо без регистрации', demoDescription:'Демо использует вымышленные данные. Изменения сохраняются только на этом устройстве.', demoUser:'Демо-пользователь', demoData:'Демонстрационные данные', localMode:'Локальный режим', cloudMode:'Облачная синхронизация', cloudPending:'Синхронизация…', cloudError:'Нет связи с облаком', cloudSaved:'Сохранено в облаке', exportBackup:'Скачать резервную копию', aiUnavailable:'ИИ-сервис не подключён. Аналитика работает в локальном режиме.', emailConfirmation:'Проверьте почту и подтвердите адрес, чтобы завершить регистрацию.',
     login:'Войти', register:'Регистрация',
     loginBtn:'Войти', registerBtn:'Создать аккаунт',
     emailPh:'Email', passPh:'Пароль', namePh:'Ваше имя', passPh2:'Пароль',
     demo:'На GitHub Pages аккаунт хранится в этом браузере.',
-    nav:{dashboard:'Дашборд',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего'},
+    nav:{dashboard:'Дашборд',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего',habits:'Привычки',tasks:'Задачи',games:'Мини-игры',learning:'Обучение',shop:'Магазин',more:'Ещё'},
     balance:'Баланс', income:'Доходы', expense:'Расходы',
     txTitle:'Добавить операцию', txPh:'"Кофе 350" или "Зарплата 200000"',
     addBtn:'Добавить', clearBtn:'Очистить',
@@ -24,10 +26,10 @@ const L = {
     depAmt:'Сумма (₸)', depRate:'Ставка % год.', depTerm:'Срок (мес.)', addDep:'Добавить',
     myDeps:'Мои депозиты', noDeps:'Нет депозитов', delDep:'Удалить депозит?',
     months:'мес', perYear:'% год',
-    aiTitle:'ИИ-советник', aiGreet:'Привет! 👋 Я ваш финансовый советник. Спрашивайте о расходах, накоплениях, целях!',
+    aiTitle:'Финансовый помощник', aiGreet:'Привет! 👋 Я помогу разобраться с бюджетом, расходами и целями. В демо доступны локальные подсказки.',
     aiPh:'Задайте вопрос...', aiAnalysis:'Анализ финансов', refreshBtn:'Обновить',
     tipsTitle:'Советы мудрецов', tipsDesc:'Принципы накопления от великих инвесторов и предпринимателей',
-    importTitle:'Анализ PDF выписки', importDesc:'Загрузите PDF-выписку из банка — ИИ автоматически распознает и проанализирует все операции',
+    importTitle:'Импорт и анализ PDF-выписки', importDesc:'Загрузите PDF-выписку. MY WAY извлечёт доступный текст и попробует распознать операции локально. Проверьте данные перед импортом.',
     importBtn:'Загрузить PDF', importProcess:'ИИ анализирует файл...',
     importSuccess:'Импортировано операций:', importError:'Не удалось распознать PDF файл',
     monthly:'По месяцам', monthComp:'Сравнение месяцев',
@@ -59,11 +61,13 @@ const L = {
   },
   kz:{
     appSub:'Сенің қаржылық жолың',
+    aiLoading:'Талдап жатырмын…',
+    demoAccess:'Тіркелусіз демоны көру', demoDescription:'Демода ойдан шығарылған деректер қолданылады. Өзгерістер тек осы құрылғыда сақталады.', demoUser:'Демо пайдаланушы', demoData:'Демонстрациялық деректер', localMode:'Жергілікті режим', cloudMode:'Бұлтпен синхрондау', cloudPending:'Синхрондалуда…', cloudError:'Бұлтпен байланыс жоқ', cloudSaved:'Бұлтта сақталды', exportBackup:'Сақтық көшірмені жүктеу', aiUnavailable:'ЖИ қызметі қосылмаған. Талдау жергілікті режимде орындалады.', emailConfirmation:'Тіркелуді аяқтау үшін поштаңызды тексеріп, мекенжайды растаңыз.',
     login:'Кіру', register:'Тіркелу',
     loginBtn:'Кіру', registerBtn:'Аккаунт жасау',
     emailPh:'Email', passPh:'Құпия сөз', namePh:'Атыңыз', passPh2:'Құпия сөз',
     demo:'GitHub Pages нұсқасында аккаунт осы браузерде сақталады.',
-    nav:{dashboard:'Басты',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы'},
+    nav:{dashboard:'Басты',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы',habits:'Әдеттер',tasks:'Тапсырмалар',games:'Шағын ойындар',learning:'Оқу',shop:'Дүкен',more:'Тағы'},
     balance:'Баланс', income:'Кірістер', expense:'Шығыстар',
     txTitle:'Операция қосу', txPh:'"Кофе 350" немесе "Жалақы 200000"',
     addBtn:'Қосу', clearBtn:'Тазалау',
@@ -77,10 +81,10 @@ const L = {
     depAmt:'Сомасы (₸)', depRate:'Жылдық пайыз', depTerm:'Мерзімі (ай)', addDep:'Қосу',
     myDeps:'Менің депозиттерім', noDeps:'Депозит жоқ', delDep:'Депозитті жою?',
     months:'ай', perYear:'% жыл',
-    aiTitle:'ЖИ-кеңесші', aiGreet:'Сәлем! 👋 Мен сіздің қаржылық ЖИ-кеңесшіңізмін. Шығыстар мен жинақтар туралы сұраңыз!',
+    aiTitle:'Қаржы көмекшісі', aiGreet:'Сәлем! 👋 Бюджет, шығыстар және мақсаттарды түсінуге көмектесемін. Демода жергілікті кеңестер қолжетімді.',
     aiPh:'Сұрақ қойыңыз...', aiAnalysis:'Қаржы талдауы', refreshBtn:'Жаңарту',
     tipsTitle:'Данышпандар кеңесі', tipsDesc:'Ұлы инвесторлар мен кәсіпкерлердің жинақтау принциптері',
-    importTitle:'PDF үзіндісін талдау', importDesc:'Банктің PDF үзіндісін жүктеңіз — ЖИ барлық операцияларды автоматты түрде тануды жүзеге асырады',
+    importTitle:'PDF үзіндісін импорттау және талдау', importDesc:'Банктің PDF үзіндісін жүктеңіз. MY WAY мәтінді құрылғыда шығарып, операцияларды жергілікті түрде тануға тырысады. Импорт алдында деректерді тексеріңіз.',
     importBtn:'PDF жүктеу', importProcess:'ЖИ файлды талдауда...',
     importSuccess:'Импортталды:', importError:'PDF файлды тану мүмкін болмады',
     monthly:'Ай бойынша', monthComp:'Айларды салыстыру',
@@ -112,11 +116,13 @@ const L = {
   },
   en:{
     appSub:'Your financial path',
+    aiLoading:'Analyzing…',
+    demoAccess:'Explore demo without signing up', demoDescription:'The demo uses fictional data. Changes are saved only on this device.', demoUser:'Demo user', demoData:'Demo data', localMode:'Local mode', cloudMode:'Cloud sync', cloudPending:'Syncing…', cloudError:'Cloud connection unavailable', cloudSaved:'Saved to cloud', exportBackup:'Download backup', aiUnavailable:'AI service is not connected. Insights are running in local mode.', emailConfirmation:'Check your email and confirm your address to finish signing up.',
     login:'Login', register:'Register',
     loginBtn:'Login', registerBtn:'Create account',
     emailPh:'Email', passPh:'Password', namePh:'Your name', passPh2:'Password',
     demo:'On GitHub Pages, your account stays in this browser.',
-    nav:{dashboard:'Dashboard',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator'},
+    nav:{dashboard:'Dashboard',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator',habits:'Habits',tasks:'Tasks',games:'Mini-games',learning:'Learning',shop:'Shop',more:'More'},
     balance:'Balance', income:'Income', expense:'Expenses',
     txTitle:'Add transaction', txPh:'"Coffee 350" or "Salary 200000"',
     addBtn:'Add', clearBtn:'Clear',
@@ -130,10 +136,10 @@ const L = {
     depAmt:'Amount (₸)', depRate:'Annual rate %', depTerm:'Term (months)', addDep:'Add',
     myDeps:'My deposits', noDeps:'No deposits', delDep:'Delete deposit?',
     months:'mo', perYear:'% p.a.',
-    aiTitle:'AI Advisor', aiGreet:'Hi! 👋 I\'m your financial AI advisor. Ask me about expenses, savings, or goals!',
+    aiTitle:'Financial assistant', aiGreet:'Hi! 👋 I can help you explore budgets, expenses, and goals. Local guidance is available in demo mode.',
     aiPh:'Ask a question...', aiAnalysis:'Financial analysis', refreshBtn:'Refresh',
     tipsTitle:'Wisdom Tips', tipsDesc:'Wealth-building principles from great investors and entrepreneurs',
-    importTitle:'PDF Bank Statement Analysis', importDesc:'Upload your bank PDF statement — AI will automatically recognize and analyze all transactions',
+    importTitle:'Import and analyze a PDF statement', importDesc:'Upload a PDF statement. MY WAY extracts available text and attempts to recognize transactions locally. Review the results before importing.',
     importBtn:'Upload PDF', importProcess:'AI is analyzing file...',
     importSuccess:'Imported transactions:', importError:'Could not parse PDF file',
     monthly:'Monthly', monthComp:'Monthly comparison',
@@ -446,6 +452,7 @@ function defaultData() {
     activeGoalId:null, level:1, xp:0, rank:'Bronze',
     nextId:1, currency:'KZT', lang:'ru', joinedAt:Date.now(),
     premium:false, premiumSince:null, premiumPlan:null,
+    demoMode:false,
     trialStart:null, savedCard:null, // trialStart set ONCE at registration, never reset
     quests:[], dailyQuestDate:null,
     credits:[],
@@ -457,6 +464,7 @@ function defaultData() {
 let DATA = defaultData();
 let _saveDebounce = null;
 let _lastSyncFailed = false;
+let _cloudSyncStatus = 'local';
 
 // saveData() остаётся синхронной (её вызывают из десятков мест в коде
 // сразу после изменения DATA), поэтому: 1) мгновенно пишем в локальный
@@ -477,8 +485,26 @@ function saveData() {
     }
   }catch{}
 
-  if(CUR_USER.isGuest || !API_BASE) return;
+  if(CUR_USER.isGuest) return;
 
+  if(window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
+    _cloudSyncStatus = 'pending';
+    clearTimeout(_saveDebounce);
+    _saveDebounce = setTimeout(async()=>{
+      try {
+        await window.MYWAY_CLOUD.saveData(CUR_USER.id, DATA);
+        _cloudSyncStatus = 'saved';
+        setLocalCache(CUR_USER.email, DATA);
+      } catch(error) {
+        _cloudSyncStatus = 'error';
+        console.warn('[MY WAY] Cloud sync failed; local backup remains on this device.', error);
+      }
+      if(document.getElementById('app') && !document.getElementById('app').classList.contains('hidden')) renderFooter();
+    }, 650);
+    return;
+  }
+
+  if(!API_BASE) return;
   clearTimeout(_saveDebounce);
   _saveDebounce = setTimeout(()=>{
     apiFetch('/data', {method:'PUT', body:JSON.stringify({data:DATA})})
@@ -492,9 +518,22 @@ function saveData() {
 
 async function loadData() {
   if(!CUR_USER) return;
+  // Always start from a clean schema so a second account can never inherit
+  // the previous account's in-memory data when its cache is empty.
+  DATA = defaultData();
 
   let serverData = null;
-  if(!CUR_USER.isGuest && API_BASE){
+  let cloudData = null;
+  if(window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
+    try {
+      cloudData = await window.MYWAY_CLOUD.loadData(CUR_USER.id);
+      _cloudSyncStatus = cloudData ? 'saved' : 'pending';
+    } catch(error) {
+      _cloudSyncStatus = 'error';
+      console.warn('[MY WAY] Could not load cloud data; using this device backup if available.', error);
+    }
+  }
+  if(!cloudData && !window.MYWAY_CLOUD?.isConfigured && !CUR_USER.isGuest && API_BASE){
     try{
       const res = await apiFetch('/data');
       serverData = res.data;
@@ -505,7 +544,7 @@ async function loadData() {
 
   const accounts=getAccounts();
   const account=accounts[CUR_USER.email];
-  const src = serverData || getLocalCache(CUR_USER.email) || account?.data || null;
+  const src = cloudData || serverData || getLocalCache(CUR_USER.email) || account?.data || null;
   if(src) {
     DATA = Object.assign(defaultData(), src);
     if(src.trialStart) DATA.trialStart = src.trialStart;
@@ -516,8 +555,9 @@ async function loadData() {
   if(!DATA.deposits) DATA.deposits=[];
   if(!DATA.cards) DATA.cards=[];
   CUR_KEY = localStorage.getItem('mw_cur_'+CUR_USER.email)||'KZT';
-  LANG = DATA.lang||localStorage.getItem('mw_lang')||'ru';
-  if(serverData) setLocalCache(CUR_USER.email, DATA);
+  LANG = (src && src.lang) || localStorage.getItem('mw_lang') || DATA.lang || 'ru';
+  DATA.lang = LANG;
+  if(serverData || cloudData) setLocalCache(CUR_USER.email, DATA);
 }
 
 function isPremium() {
@@ -608,9 +648,45 @@ function getSubscriptionStatus() {
 async function initAuth() {
   initAuthUI();
 
-  // Restore a previously signed-in local account on this browser.
+  // Demo sessions are device-local and remain available even when cloud auth is configured.
   const email = getSession();
+  if(email === 'guest@myway.local') {
+    CUR_USER = {name:t('demoUser'),email,avatar:'✦',isGuest:true};
+    await loadData();
+    if(!DATA.demoMode) { DATA = makeDemoData(); saveData(); }
+    CUR_USER.name = t('demoUser');
+    showApp();
+    return;
+  }
+
+  // Restore a real Supabase session when project credentials are configured.
+  if(window.MYWAY_CLOUD?.isConfigured) {
+    try {
+      const user = await window.MYWAY_CLOUD.getUser();
+      if(user) {
+        CUR_USER = {id:user.id,name:user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',email:user.email,avatar:(user.user_metadata?.full_name || user.email || 'U').charAt(0).toUpperCase()};
+        await loadData();
+        showApp();
+        return;
+      }
+    } catch(error) { console.warn('[MY WAY] Cloud session restore failed.', error); }
+    setSession(null);
+    document.getElementById('authScreen')?.classList.remove('hidden');
+    document.getElementById('app')?.classList.add('hidden');
+    document.getElementById('aiChat')?.classList.add('hidden');
+    updateAuthLang();
+    return;
+  }
+
   const accounts = getAccounts();
+
+  if(email === 'guest@myway.local') {
+    CUR_USER = {name:t('demoUser'),email,avatar:'✦',isGuest:true};
+    await loadData();
+    if(!DATA.demoMode) { DATA = makeDemoData(); saveData(); }
+    showApp();
+    return;
+  }
 
   if(email && email !== 'guest@myway.local' && accounts[email]) {
     const account = accounts[email];
@@ -668,6 +744,7 @@ function initAuthUI() {
     });
   });
 
+  document.getElementById('demoAccessBtn')?.addEventListener('click', enterDemoMode);
   loginForm.addEventListener('submit', e => { e.preventDefault(); doLogin(); });
   registerForm.addEventListener('submit', e => { e.preventDefault(); doRegister(); });
 
@@ -710,6 +787,55 @@ function initAuthUI() {
   });
 }
 
+function makeDemoData() {
+  const data = defaultData();
+  const now = Date.now();
+  const day = 86400000;
+  data.demoMode = true;
+  data.transactions = [
+    {id:1,text:'Стипендия',amount:120000,originalAmount:120000,currency:'KZT',type:'income',category:'Стипендия',date:now-28*day},
+    {id:2,text:'Продукты на неделю',amount:18500,originalAmount:18500,currency:'KZT',type:'expense',category:'Еда',date:now-26*day},
+    {id:3,text:'Проезд',amount:6500,originalAmount:6500,currency:'KZT',type:'expense',category:'Транспорт',date:now-23*day},
+    {id:4,text:'Курс программирования',amount:12000,originalAmount:12000,currency:'KZT',type:'expense',category:'Учёба',date:now-19*day},
+    {id:5,text:'Подработка',amount:85000,originalAmount:85000,currency:'KZT',type:'income',category:'Другой доход',date:now-14*day},
+    {id:6,text:'Кафе с друзьями',amount:7200,originalAmount:7200,currency:'KZT',type:'expense',category:'Кафе/Доставка',date:now-11*day},
+    {id:7,text:'Мобильная связь',amount:4500,originalAmount:4500,currency:'KZT',type:'expense',category:'Связь',date:now-8*day},
+    {id:8,text:'Книги',amount:9800,originalAmount:9800,currency:'KZT',type:'expense',category:'Учёба',date:now-4*day},
+    {id:9,text:'Транспорт',amount:3800,originalAmount:3800,currency:'KZT',type:'expense',category:'Транспорт',date:now-2*day}
+  ];
+  data.goals = [{id:1001,name:'Ноутбук для учёбы',target:450000,saved:145000,emoji:'💻'}];
+  data.activeGoalId = 1001;
+  data.cards = [{id:1002,number:'4242',holder:'DEMO USER',expiry:'12/28',bank:'Demo Bank',type:'visa',color:'purple',balance:0}];
+  data.deposits = [{id:1003,name:'Учебные накопления',amount:60000,currentAmount:60000,rate:12,months:12,income:7200,createdAt:now-45*day,history:[]}];
+  data.level = 3; data.xp = 45; data.rank = 'Silver'; data.nextId = 10;
+  return data;
+}
+
+async function enterDemoMode() {
+  const selectedLang = LANG;
+  setToken(null);
+  setSession('guest@myway.local');
+  CUR_USER = {name:t('demoUser'),email:'guest@myway.local',avatar:'✦',isGuest:true};
+  await loadData();
+  if(!DATA.demoMode) DATA = makeDemoData();
+  LANG = selectedLang;
+  DATA.lang = selectedLang;
+  localStorage.setItem('mw_lang',selectedLang);
+  saveData();
+  showApp();
+}
+
+function downloadDataBackup() {
+  const payload = {app:'MY WAY',version:1,exportedAt:new Date().toISOString(),data:DATA};
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'my-way-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 function showAuth() {
   CUR_USER = null;
   setSession(null);
@@ -726,6 +852,8 @@ function showAuth() {
 function updateAuthLang() {
   const langObj=L[LANG]||L.ru;
   document.getElementById('authSub').textContent=langObj.appSub||'';
+  const demoBtn=document.getElementById('demoAccessBtn'); if(demoBtn) demoBtn.textContent=langObj.demoAccess||L.ru.demoAccess;
+  const demoNote=document.getElementById('demoDescription'); if(demoNote) demoNote.textContent=langObj.demoDescription||L.ru.demoDescription;
   document.getElementById('tabLogin').textContent=langObj.login||'';
   document.getElementById('tabRegister').textContent=langObj.register||'';
   document.getElementById('loginBtnTxt').textContent=langObj.loginBtn||'';
@@ -762,7 +890,15 @@ async function doLogin() {
   const pass=document.getElementById('loginPassword').value;
   if(!email||!pass){showErr('loginError',t('fillAll'));return;}
 
-  // GitHub Pages is static; use the local account store there.
+  if(window.MYWAY_CLOUD?.isConfigured) {
+    try {
+      const user = await window.MYWAY_CLOUD.signIn(email, pass);
+      CUR_USER = {id:user.id,name:user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',email:user.email,avatar:(user.user_metadata?.full_name || user.email || 'U').charAt(0).toUpperCase()};
+      setSession(email); await loadData(); showApp(); return;
+    } catch(error) { showErr('loginError',error.message || t('wrongPass')); return; }
+  }
+
+  // Without a configured cloud provider, accounts are device-local only.
   if(API_BASE) try {
     const res = await fetch(API_BASE+'/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password:pass})});
     const data = await res.json();
@@ -796,7 +932,21 @@ async function doRegister() {
   const passCheck=validatePass(pass);
   if(!passCheck.ok){showErr('registerError','❌ '+passCheck.msg);return;}
 
-  // GitHub Pages is static; use the local account store there.
+  if(window.MYWAY_CLOUD?.isConfigured) {
+    try {
+      const result = await window.MYWAY_CLOUD.signUp(email, pass, name);
+      if(!result.session) {
+        const success=document.getElementById('registerSuccess');
+        if(success){success.textContent=t('emailConfirmation');success.classList.remove('hidden');}
+        return;
+      }
+      const user=result.user;
+      CUR_USER = {id:user.id,name:user.user_metadata?.full_name || name,email:user.email || email,avatar:name.charAt(0).toUpperCase()};
+      setSession(email); await loadData(); showApp(); return;
+    } catch(error) { showErr('registerError',error.message || t('fillAll')); return; }
+  }
+
+  // Without a configured cloud provider, accounts are device-local only.
   if(API_BASE) try {
     const res = await fetch(API_BASE+'/register', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,email,password:pass})});
     const data = await res.json();
@@ -822,7 +972,10 @@ async function doRegister() {
   setSession(email); await loadData(); showApp();
 }
 
-function doLogout() {
+async function doLogout() {
+  if(window.MYWAY_CLOUD?.isConfigured) {
+    try { await window.MYWAY_CLOUD.signOut(); } catch(error) { console.warn('[MY WAY] Sign-out error.', error); }
+  }
   setSession(null);
   setToken(null);
   showAuth();
@@ -1215,7 +1368,7 @@ function renderSBUser() {
   el.innerHTML=`
     <div class="su-av-wrap"><div class="su-av">${photo?`<img src="${photo}" alt="Аватар"/>`:esc(CUR_USER.avatar||'✦')}</div>${decor?`<span class="su-av-decor">${esc(decor)}</span>`:''}</div>
     <div class="su-info">
-      <div class="su-name">${CUR_USER.name}</div>
+      <div class="su-name">${esc(CUR_USER.name)}</div>
       <div class="su-rank">🏅 ${DATA.rank} · Lv.${DATA.level}</div>
     </div>
     <i class="fas fa-chevron-right" style="font-size:10px;color:var(--tx3);"></i>`;
@@ -1226,7 +1379,6 @@ function renderHeader() {
   const tabDef=TABS.find(x=>x.id===TAB)||TABS[0];
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  const health=Math.min(100,Math.round(40+(inc-exp)/10000+DATA.xp/5));
   const curOpts=Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${k===CUR_KEY?'selected':''}>${v.flag} ${k}</option>`).join('');
   const langOpts=['ru','kz','en'].map(l=>`<option value="${l}" ${l===LANG?'selected':''}>${l==='ru'?'🇷🇺 RU':l==='kz'?'🇰🇿 KZ':'🇬🇧 EN'}</option>`).join('');
 
@@ -1241,7 +1393,7 @@ function renderHeader() {
     <div class="topbar-r">
       <select class="sel" id="langSel" title="Language">${langOpts}</select>
       <select class="sel" id="curSel">${curOpts}</select>
-      <span class="badge b-green"><i class="fas fa-heartbeat"></i> ${health}%</span>
+      <span class="badge b-green"><i class="fas fa-list-check"></i> ${DATA.transactions.length} ${t('numOps')}</span>
       <span class="badge b-gold"><i class="fas fa-star"></i> Lv.${DATA.level}</span>
       <button class="theme-btn" id="themeBtn"><i class="fas fa-${DARK?'sun':'moon'}"></i></button>
     </div>`;
@@ -1290,12 +1442,14 @@ function renderActiveTab(tab) {
 }
 
 function renderFooter() {
+  const cloudReady = Boolean(window.MYWAY_CLOUD?.isConfigured && CUR_USER?.id);
+  const modeLabel = CUR_USER?.isGuest ? t('demoData') : cloudReady ? (_cloudSyncStatus==='pending'?t('cloudPending'):_cloudSyncStatus==='error'?t('cloudError'):t('cloudSaved')) : t('localMode');
   document.getElementById('footer').innerHTML=`
     <div style="display:flex;align-items:center;gap:7px;">
-      <span class="dot-live"></span>
-      <span>${t('online')} · ${CUR_USER.name}</span>
+      <span class="dot-live" style="background:${cloudReady?'var(--green)':'var(--gold)'}"></span>
+      <span>${modeLabel} · ${esc(CUR_USER.name)}</span>
     </div>
-    <div>My Way · ${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
+    <div>MY WAY · ${new Date().toLocaleTimeString(LANG==='en'?'en-US':LANG==='kz'?'kk-KZ':'ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
 }
 
 // ── PROFILE MODAL ──────────────────────
@@ -1313,13 +1467,16 @@ function showProfile() {
       <div class="prof-avatar-wrap"><div class="prof-av">${avatarMarkup}</div>${decor?'<span class="prof-av-decor">'+esc(decor)+'</span>':''}</div>
       <div style="font-size:17px;font-weight:700;">${esc(CUR_USER.name)}</div>
       <div style="font-size:12px;color:var(--tx3);">${esc(CUR_USER.email)}</div>
-      <div style="font-size:11px;color:var(--tx3);margin-top:3px;">День ${joinDays}</div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:3px;">${CUR_USER.isGuest?t('demoData'):('Day '+joinDays)}</div>
       <div class="profile-avatar-actions">
         <label class="btn btn-primary btn-sm" for="profileAvatarFile"><i class="fas fa-camera"></i> Загрузить фото</label>
         <input id="profileAvatarFile" type="file" accept="image/*" hidden>
         <button class="btn btn-ghost btn-sm" id="profileAvatarRemove" type="button" ${photo?'':'disabled'}>Убрать фото</button>
       </div>
       <div class="profile-decor-note">Значки из магазина отображаются поверх фотографии как декор.</div>
+    </div>
+    <div style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" id="downloadDataBackup"><i class="fas fa-download"></i> ${t('exportBackup')}</button>
     </div>
     <div class="prof-stats">
       <div class="pstat"><span class="pstat-v">${DATA.transactions.length}</span><div class="pstat-l">${t('allOps')}</div></div>
@@ -1331,14 +1488,6 @@ function showProfile() {
       <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="color:var(--tx3);">${t('balance')}</span><strong style="color:${inc-exp>=0?'var(--green)':'var(--red)'};">${fmtAmt(inc-exp)}</strong></div>
       <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="color:var(--tx3);">Ранг</span><strong style="color:var(--gold);">🏅 ${esc(DATA.rank)}</strong></div>
       <div style="display:flex;justify-content:space-between;"><span style="color:var(--tx3);">XP</span><strong style="color:var(--acc2);">${DATA.xp} XP</strong></div>
-    </div>
-    <div style="margin-top:12px;padding:12px;background:var(--bg3);border-radius:var(--r);">
-      <div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:6px;">🔑 API ключ для ИИ-функций</div>
-      <div style="display:flex;gap:6px;">
-        <input type="password" id="profileApiKey" placeholder="sk-ant-..." value="${localStorage.getItem('mw_api_key')||''}" style="flex:1;padding:8px 10px;background:var(--bg2);border:1px solid var(--brd2);border-radius:8px;font-size:12px;color:var(--tx);outline:none;"/>
-        <button id="saveProfileKey" style="padding:8px 12px;background:var(--acc);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Сохранить</button>
-      </div>
-      <div style="font-size:10px;color:var(--tx3);margin-top:3px;">Нужен для PDF-анализа · <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--acc2);">Получить ключ</a></div>
     </div>
     <button class="btn btn-danger wf" style="margin-top:12px;" onclick="document.getElementById('profileModal').remove();doLogout()"><i class="fas fa-sign-out-alt"></i> ${t('logout')}</button>
   </div>`;
@@ -1360,11 +1509,7 @@ function showProfile() {
     };reader.readAsDataURL(file);
   });
   document.getElementById('profileAvatarRemove')?.addEventListener('click',()=>{DATA.profilePhoto='';saveData();renderSBUser();m.remove();showProfile();});
-  const skBtn=document.getElementById('saveProfileKey');
-  if(skBtn)skBtn.addEventListener('click',()=>{
-    const v=(document.getElementById('profileApiKey')?.value||'').trim();
-    if(v){localStorage.setItem('mw_api_key',v);skBtn.textContent='✓';skBtn.style.background='var(--green)';setTimeout(()=>{skBtn.textContent='Сохранить';skBtn.style.background='var(--acc)';},2000);}else alert('Введите ключ');
-  });
+  document.getElementById('downloadDataBackup')?.addEventListener('click',downloadDataBackup);
   m.addEventListener('click',e=>{if(e.target===m)m.remove();});
 }
 
@@ -1651,7 +1796,7 @@ function renderDashboard() {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
   const bal=inc-exp;
-  const savePct=inc>0?Math.round((bal/inc)*100):0;
+  const savePct=inc>0?Math.round((bal/inc)*100):null;
   const activeGoal=DATA.goals.find(g=>g.id===DATA.activeGoalId);
 
   document.getElementById('content').innerHTML=`
@@ -1664,7 +1809,7 @@ function renderDashboard() {
             <span style="color:var(--green);"><i class="fas fa-arrow-up"></i> ${fmtAmt(inc)}</span>
             <span style="color:var(--red);"><i class="fas fa-arrow-down"></i> ${fmtAmt(exp)}</span>
           </div>
-          <div style="margin-top:6px;font-size:11px;color:${savePct>=20?'var(--green)':savePct>=0?'var(--tx2)':'var(--red)'};">${t('savingsRate')}: ${savePct}%</div>
+          <div style="margin-top:6px;font-size:11px;color:${savePct>=20?'var(--green)':savePct>=0?'var(--tx2)':'var(--red)'};">${t('savingsRate')}: ${savePct===null?'—':savePct+'%'}</div>
         </div>
       </div>
       <div class="card">
@@ -1682,7 +1827,7 @@ function renderDashboard() {
         ${activeGoal?`
           <div style="text-align:center;padding:8px 0;">
             <div style="font-size:26px;">${activeGoal.emoji}</div>
-            <div style="font-size:13px;font-weight:700;margin:4px 0;">${activeGoal.name}</div>
+            <div style="font-size:13px;font-weight:700;margin:4px 0;">${esc(activeGoal.name)}</div>
             <div style="font-size:11px;color:var(--tx3);">${fmtAmt(activeGoal.saved)} / ${fmtAmt(activeGoal.target)}</div>
             <div style="height:5px;background:var(--bg4);border-radius:4px;margin:7px 0;overflow:hidden;">
               <div style="height:100%;width:${Math.min(100,Math.round(activeGoal.saved/activeGoal.target*100))}%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;"></div>
@@ -1696,7 +1841,7 @@ function renderDashboard() {
       <div class="card-hdr"><div class="clbl"><i class="fas fa-credit-card"></i> ${t('myCards')}</div></div>
       <div class="mini-cards-row">${DATA.cards.slice(0,4).map(c=>`
         <div class="mini-card" style="background:${CARD_BG[c.color]||CARD_BG.purple};">
-          <div class="mc-top"><span>${c.bank}</span><span>${c.type.toUpperCase()}</span></div>
+          <div class="mc-top"><span>${esc(c.bank)}</span><span>${esc(c.type).toUpperCase()}</span></div>
           <div class="mc-num">**** ${c.number}</div>
           <div class="mc-bal">${fmtAmt(cardSpent(c.id))}</div>
         </div>`).join('')}</div>
@@ -2131,7 +2276,7 @@ function renderCardsList() {
             return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--brd);">
               <div class="tx-ic ${tx.type}" style="width:26px;height:26px;border-radius:7px;flex-shrink:0;font-size:10px;"><i class="fas fa-${tx.type==='income'?'arrow-down':'arrow-up'}"></i></div>
               <div style="flex:1;min-width:0;">
-                <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tx.text}</div>
+                <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tx.text)}</div>
                 <div style="font-size:10px;color:var(--tx3);">${d} · ${tx.category}</div>
               </div>
               <div style="font-size:12px;font-weight:700;color:${tx.type==='income'?'var(--green)':'var(--red)'};">
@@ -2218,46 +2363,15 @@ async function importPDFForCard(file, cardId) {
       }]
     };
 
-    // 1) Пробуем серверный прокси (/api/ai) — ключ остаётся на сервере и
-    //    никогда не попадает в браузер. 2) Если прокси недоступен/не настроен —
-    //    падаем на BYOK (свой ключ пользователя из Profile), как явный фолбэк.
-    let rawText = '';
-    try {
-      const proxyRes = await fetch(AI_PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(getToken() ? {Authorization: 'Bearer ' + getToken()} : {}) },
-        body: JSON.stringify({ system: systemPrompt, messages: [userMessage], max_tokens: 4000 })
-      });
-      if (proxyRes.ok) {
-        const data = await proxyRes.json();
-        if (!data.error) rawText = data.content?.[0]?.text || '';
-      }
-    } catch (e) { /* прокси недоступен — пробуем BYOK ниже */ }
-
-    if (!rawText) {
-      const cardApiKey = localStorage.getItem('mw_api_key') || '';
-      if (!cardApiKey) throw new Error('Сервер не настроен для ИИ, и нет своего API-ключа (Профиль → API-ключ)');
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'anthropic-version': '2023-06-01',
-          'anthropic-beta': 'pdfs-2024-09-25',
-          'anthropic-dangerous-direct-browser-access': 'true',
-          'x-api-key': cardApiKey
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 4000,
-          system: systemPrompt,
-          messages: [userMessage]
-        })
-      });
-      const data = await response.json();
-      if (data.error) throw new Error(data.error.message || 'Ошибка API: ' + JSON.stringify(data.error));
-      rawText = data.content?.[0]?.text || '';
-    }
-    if (!rawText) throw new Error('Пустой ответ от API');
+    // PDF statements contain sensitive financial information. Only send them
+    // through the authenticated server proxy; never ask users to paste API keys.
+    if(!API_BASE || !getToken()) throw new Error(t('aiUnavailable'));
+    const aiData = await apiFetch('/ai', {
+      method:'POST',
+      body:JSON.stringify({system:systemPrompt,messages:[userMessage],max_tokens:4000})
+    });
+    const rawText = aiData.content?.[0]?.text || '';
+    if(!rawText) throw new Error('Empty AI response');
 
     // Robust JSON extraction
     let parsed = null;
@@ -2796,7 +2910,7 @@ function renderAITab() {
         <div id="aiAnalysisBox" style="margin-top:8px;min-height:80px;">
           <div style="display:flex;gap:5px;align-items:center;padding:14px;background:var(--bg3);border-radius:var(--r);">
             <div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>
-            <span style="font-size:12px;color:var(--tx3);margin-left:5px;">Анализирую...</span>
+            <span style="font-size:12px;color:var(--tx3);margin-left:5px;">${t('aiLoading')}</span>
           </div>
         </div>
       </div>
@@ -2850,51 +2964,25 @@ function buildCtx() {
   return `Пользователь: ${CUR_USER.name}. Доходы: ${inc.toLocaleString()}₸, Расходы: ${exp.toLocaleString()}₸, Баланс: ${(inc-exp).toLocaleString()}₸. Топ расходы: ${top||'нет'}. Карт: ${DATA.cards.length}. Цели: ${goals||'нет'}. Депозитов: ${DATA.deposits.length}. Уровень: ${DATA.level}, XP: ${DATA.xp}.`;
 }
 
-// AI call strategy, in order of preference:
-//  1. Our own backend proxy (server.js) — best for production: users don't
-//     need their own API key, and the real key never touches the browser.
-//  2. BYOK (bring your own key) — user pasted THEIR OWN Anthropic key in
-//     Profile settings. That's their own key/their own risk, so calling
-//     Anthropic directly with it is fine — this is just an MVP convenience
-//     so the team doesn't have to run/pay for a backend yet.
-//  3. localAnalysis()/localTips()/localAIReply() — rule-based fallback so
-//     the app still feels alive with zero setup.
-// Never hardcode YOUR OWN key here or read it from anywhere but the user's
-// own input field — that's the mistake that leaks a shared key to everyone.
-const AI_PROXY_URL = '/api/ai'; // same-origin path served by server.js, if deployed
-
+// AI is optional and must run through the authenticated server proxy.
+// Never collect or persist provider API keys in browser storage.
 async function aiCall(systemPrompt, userMsg, maxTokens=500) {
-  try {
-    const res=await fetch(AI_PROXY_URL,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
-    });
-    if(res.ok){
-      const data=await res.json();
-      if(!data.error) return data.content?.[0]?.text||'';
-    }
-  } catch(e) { /* no backend deployed — fall through to BYOK */ }
-
-  const storedKey = localStorage.getItem('mw_api_key') || '';
-  if(!storedKey) throw new Error('no backend and no personal API key set');
-  const res2=await fetch('https://api.anthropic.com/v1/messages',{
+  if(!API_BASE || !getToken()) throw new Error(t('aiUnavailable'));
+  const data = await apiFetch('/ai', {
     method:'POST',
-    headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','x-api-key':storedKey},
-    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:maxTokens,system:systemPrompt,messages:[{role:'user',content:userMsg}]})
+    body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
   });
-  const data=await res2.json();
-  if (data.error) throw new Error(data.error.message || 'API error');
-  return data.content?.[0]?.text||'';
+  if(data.error) throw new Error(data.error.message || 'AI service error');
+  return data.content?.[0]?.text || '';
 }
 
 async function runAnalysis() {
   const box=document.getElementById('aiAnalysisBox'); if(!box) return;
   box.innerHTML=`<div style="display:flex;gap:5px;padding:14px;background:var(--bg3);border-radius:var(--r);"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span style="font-size:12px;color:var(--tx3);margin-left:5px;">Анализирую...</span></div>`;
-  const sys=`Ты финансовый ИИ-аналитик приложения My Way. Анализируй финансы и давай персонализированные инсайты. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}. Используй эмодзи. Будь конкретным. Формат: 3-4 коротких абзаца.`;
+  const sys=`Ты помощник по финансовой грамотности MY WAY. Объясняй закономерности в данных, указывай ограничения выборки и предлагай нейтральные образовательные шаги. Не обещай доходность и не советуй покупать конкретные активы, брать кредит или раскрывать банковские данные. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}. Формат: 3-4 коротких абзаца.`;
   try {
     const text=await aiCall(sys,`Сделай анализ:\n${buildCtx()}`);
-    box.innerHTML=`<div class="ai-insights">${text.split('\n').filter(l=>l.trim()).map(l=>`<p>${l}</p>`).join('')}</div>`;
+    box.innerHTML=`<div class="ai-insights">${text.split('\n').filter(l=>l.trim()).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
   } catch(e) {
     box.innerHTML=localAnalysis();
   }
@@ -2902,11 +2990,11 @@ async function runAnalysis() {
 
 async function loadTips() {
   const box=document.getElementById('aiTipsBox'); if(!box) return;
-  const sys=`Ты финансовый советник. Дай 4 конкретных практических совета. Каждый — 1 предложение с эмодзи. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}.`;
+  const sys=`Ты помощник по финансовой грамотности. Дай 4 нейтральных образовательных совета по планированию бюджета и пониманию расходов. Не обещай доходность и не советуй конкретные инвестиции или кредиты. Каждый совет — одно короткое предложение с эмодзи. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}.`;
   try {
     const text=await aiCall(sys,`Советы для: ${buildCtx()}`);
     const tips=text.split('\n').filter(l=>l.trim()).slice(0,5);
-    box.innerHTML=tips.map(t=>`<div style="padding:8px 10px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--brd);margin-bottom:5px;font-size:12px;line-height:1.5;">${t}</div>`).join('');
+    box.innerHTML=tips.map(t=>`<div style="padding:8px 10px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--brd);margin-bottom:5px;font-size:12px;line-height:1.5;">${esc(t)}</div>`).join('');
   } catch(e) {
     box.innerHTML=localTips().map(t=>`<div style="padding:8px 10px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--brd);margin-bottom:5px;font-size:12px;line-height:1.5;">${t}</div>`).join('');
   }
@@ -2915,23 +3003,26 @@ async function loadTips() {
 function localAnalysis() {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  const save=inc>0?Math.round((inc-exp)/inc*100):0;
-  return `<div class="ai-insights">
-    <p>💡 <strong>Норма сбережений:</strong> ${save}%. ${save>=20?'Отлично — откладываете достаточно!':save>=0?'Стремитесь к 20%.':'Расходы превышают доходы!'}</p>
-    <p>📊 <strong>Транзакций:</strong> ${DATA.transactions.length}. Продолжайте вести учёт — это ключ к финансовому порядку.</p>
-    <p>🎯 <strong>Цели:</strong> ${DATA.goals.length>0?`${DATA.goals.length} активных целей. Пополняйте регулярно!`:'Создайте первую финансовую цель!'}</p>
-  </div>`;
+  const count=DATA.transactions.length, goalCount=DATA.goals.length;
+  const save=inc>0?Math.round((inc-exp)/inc*100):null;
+  const copy={
+    ru:{rate:'Доля остатка от учтённых доходов',noRate:'Недостаточно данных о доходах для расчёта доли сбережений.',tx:'Операций в журнале',goals:'Финансовых целей',note:'Расчёт основан только на данных, которые вы внесли.'},
+    kz:{rate:'Енгізілген кірістерден қалған үлес',noRate:'Жинақ үлесін есептеу үшін кіріс деректері жеткіліксіз.',tx:'Журналдағы операциялар',goals:'Қаржылық мақсаттар',note:'Есеп тек өзіңіз енгізген деректерге негізделген.'},
+    en:{rate:'Share remaining from recorded income',noRate:'There is not enough income data to calculate a savings share.',tx:'Recorded transactions',goals:'Financial goals',note:'This calculation uses only the data you entered.'}
+  }[LANG]||{rate:'Recorded income balance share',noRate:'Not enough income data to calculate a savings share.',tx:'Recorded transactions',goals:'Financial goals',note:'Based only on the data you entered.'};
+  return `<div class="ai-insights"><p>💡 <strong>${copy.rate}:</strong> ${save===null?copy.noRate:save+'%'}</p><p>📊 <strong>${copy.tx}:</strong> ${count}</p><p>🎯 <strong>${copy.goals}:</strong> ${goalCount}</p><p class="muted-note">${copy.note}</p></div>`;
 }
 
 function localTips() {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  return [
-    `💰 Откладывайте 20% от каждого дохода сразу — правило «сначала заплати себе»`,
-    `📱 Проверьте подписки — найдите ненужные и отмените их`,
-    `🎯 ${DATA.goals[0]?`До цели «${DATA.goals[0].name}» осталось ${fmtAmt(DATA.goals[0].target-DATA.goals[0].saved)}`:'-— создайте финансовую цель прямо сейчас!'}`,
-    `📊 Ваш баланс: ${fmtAmt(inc-exp)}. ${inc>exp?'Вы в плюсе — молодец!':'Сократите расходы на 10%'}`,
-  ];
+  const goal=DATA.goals[0], left=goal?fmtAmt(Math.max(0,goal.target-goal.saved)):'';
+  const copy={
+    ru:[`💰 Сравнивайте планируемые расходы с реально учтёнными доходами.`,`📱 Раз в месяц проверяйте, какими подписками вы действительно пользуетесь.`,goal?`🎯 До цели «${esc(goal.name)}» осталось ${left}.`:'🎯 Создайте цель с конкретной суммой и сроком.',`📊 Учтённый баланс: ${fmtAmt(inc-exp)}. Проверьте, все ли операции внесены.`],
+    kz:[`💰 Жоспарланған шығындарды тіркелген кірістермен салыстырыңыз.`,`📱 Ай сайын шынымен қолданатын жазылымдарыңызды тексеріңіз.`,goal?`🎯 «${esc(goal.name)}» мақсатына ${left} қалды.`:'🎯 Нақты сомасы мен мерзімі бар мақсат қойыңыз.',`📊 Есептелген баланс: ${fmtAmt(inc-exp)}. Барлық операция енгізілгенін тексеріңіз.`],
+    en:[`💰 Compare planned spending with the income you have recorded.`,`📱 Review monthly subscriptions and keep track of the ones you use.`,goal?`🎯 ${left} remains toward “${esc(goal.name)}”.`:'🎯 Set a goal with a clear amount and timeline.',`📊 Recorded balance: ${fmtAmt(inc-exp)}. Check whether all transactions are included.`]
+  };
+  return copy[LANG]||copy.ru;
 }
 
 // ── AI CHAT BUBBLE ─────────────────────
@@ -2967,7 +3058,8 @@ function initAIChat() {
   const doSend=()=>{
     const msg=inp.value.trim(); if(!msg) return; inp.value='';
     const d=document.createElement('div'); d.className='ai-msg ai-msg-user';
-    d.innerHTML=`<div class="ai-msg-bubble">${msg}</div>`; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+    const bubble=document.createElement('div'); bubble.className='ai-msg-bubble'; bubble.textContent=msg;
+    d.appendChild(bubble); msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
     sendAI(msg,msgs);
   };
   send.addEventListener('click',doSend);
@@ -2979,55 +3071,105 @@ async function sendAI(userMsg, container) {
   typing.innerHTML=`<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>`;
   container.appendChild(typing); container.scrollTop=container.scrollHeight;
   _hist.push({role:'user',content:userMsg});
-  const sys=`Ты финансовый ИИ-советник My Way. Помогай пользователю ${CUR_USER.name} управлять финансами. Контекст: ${buildCtx()}. Отвечай на ${LANG==='kz'?'казахском':LANG==='en'?'английском':'русском'}, 2-4 предложения, используй эмодзи.`;
+  const sys=`Ты помощник по финансовой грамотности MY WAY. Контекст приложения: ${buildCtx()}. Отвечай на ${LANG==='kz'?'казахском':LANG==='en'?'английском':'русском'}, 2-4 предложения. Объясняй основы и ограничения, не обещай доходность, не советуй конкретные инвестиции или кредиты, не запрашивай пароли, SMS-коды или реквизиты карт.`;
+  let reply='';
   try {
-    const res=await fetch(AI_PROXY_URL,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system:sys,messages:_hist.slice(-8),max_tokens:350})
-    });
-    const data=await res.json();
-    const reply=data.content?.[0]?.text||localAIReply(userMsg);
-    _hist.push({role:'assistant',content:reply});
-    typing.remove();
-    const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
-    d.innerHTML=`<div class="ai-msg-bubble">${reply}</div>`; container.appendChild(d); container.scrollTop=container.scrollHeight;
-  } catch(e) {
-    const reply=localAIReply(userMsg); _hist.push({role:'assistant',content:reply});
-    typing.remove();
-    const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
-    d.innerHTML=`<div class="ai-msg-bubble">${reply}</div>`; container.appendChild(d); container.scrollTop=container.scrollHeight;
+    if(API_BASE && getToken()) {
+      const data=await apiFetch('/ai',{
+        method:'POST',
+        body:JSON.stringify({system:sys,messages:_hist.slice(-8),max_tokens:350})
+      });
+      reply=data.content?.[0]?.text || '';
+    }
+    if(!reply) reply=localAIReply(userMsg);
+  } catch(error) {
+    reply=localAIReply(userMsg);
   }
+  _hist.push({role:'assistant',content:reply});
+  typing.remove();
+  const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
+  const bubble=document.createElement('div'); bubble.className='ai-msg-bubble'; bubble.textContent=reply;
+  d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
 }
 
 function localAIReply(msg) {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  const low=msg.toLowerCase();
-  if(low.includes('накоп')||low.includes('сберег')||low.includes('save'))
-    return `💰 Откладывайте ${Math.round(inc*0.2).toLocaleString()}₸ (20% дохода) сразу после зарплаты. Текущий баланс: ${fmtAmt(inc-exp)}.`;
-  if(low.includes('расход')||low.includes('трат')||low.includes('expens'))
-    return `📊 Расходы: ${fmtAmt(exp)}. Найдите статьи где можно сократить на 10-15%. Проверьте подписки!`;
-  if(low.includes('цел')||low.includes('goal'))
-    return DATA.goals[0]?`🎯 Цель «${DATA.goals[0].name}»: ${Math.round(DATA.goals[0].saved/DATA.goals[0].target*100)}% накоплено. Откладывайте регулярно!`:`🎯 Создайте финансовую цель в разделе «Цели» — это мотивирует!`;
-  if(low.includes('инвест')||low.includes('invest'))
-    return `📈 Начните с подушки безопасности (3-6 зарплат), затем рассмотрите ETF и депозиты. Диверсифицируйте!`;
-  return `💡 Баланс: ${fmtAmt(inc-exp)}. Норма сбережений: ${inc>0?Math.round((inc-exp)/inc*100):0}%. Спрашивайте о накоплениях, расходах или целях!`;
+  const low=String(msg||'').toLowerCase();
+  const goal=DATA.goals[0];
+  const goalPct=goal&&goal.target>0?Math.round(goal.saved/goal.target*100):0;
+  const copy={
+    ru:{
+      save:`💰 Вы можете сравнить разные суммы регулярных накоплений в разделе «Симулятор будущего». Учтённый баланс сейчас: ${fmtAmt(inc-exp)}.`,
+      expense:`📊 Внесённые расходы: ${fmtAmt(exp)}. Посмотрите раздел «Статистика», чтобы увидеть распределение по категориям.`,
+      goal:goal?`🎯 Цель «${goal.name}» заполнена на ${goalPct}%. Симулятор поможет сравнить варианты регулярных взносов.`:'🎯 Создайте цель с суммой и сроком в разделе «Цели».',
+      invest:'📘 Я могу объяснить базовые понятия риска, диверсификации и инфляции. Это учебная информация, а не рекомендация покупать активы.',
+      general:`💡 Учтённый баланс: ${fmtAmt(inc-exp)}. Я могу объяснить расходы, цели, бюджет и базовые финансовые понятия.`
+    },
+    kz:{
+      save:`💰 «Болашақ симуляторы» бөлімінде тұрақты жинақтың әртүрлі сомаларын салыстыра аласыз. Есептелген баланс: ${fmtAmt(inc-exp)}.`,
+      expense:`📊 Енгізілген шығыстар: ${fmtAmt(exp)}. Санаттар бойынша бөліністі «Статистика» бөлімінен қараңыз.`,
+      goal:goal?`🎯 «${goal.name}» мақсаты ${goalPct}% орындалды. Симулятор тұрақты жарналарды салыстыруға көмектеседі.`:'🎯 «Мақсаттар» бөлімінде сомасы мен мерзімі көрсетілген мақсат жасаңыз.',
+      invest:'📘 Тәуекел, әртараптандыру және инфляция ұғымдарын түсіндіре аламын. Бұл оқу ақпараты, актив сатып алу жөніндегі кеңес емес.',
+      general:`💡 Есептелген баланс: ${fmtAmt(inc-exp)}. Шығыстар, мақсаттар, бюджет және қаржы негіздері туралы сұрай аласыз.`
+    },
+    en:{
+      save:`💰 Compare different regular saving amounts in the Future Simulator. Your recorded balance is ${fmtAmt(inc-exp)}.`,
+      expense:`📊 Recorded expenses: ${fmtAmt(exp)}. Open Statistics to review the category breakdown.`,
+      goal:goal?`🎯 “${goal.name}” is ${goalPct}% complete. The simulator can compare different regular contributions.`:'🎯 Create a goal with a target amount and timeline in the Goals section.',
+      invest:'📘 I can explain risk, diversification, and inflation. This is educational information, not a recommendation to buy assets.',
+      general:`💡 Recorded balance: ${fmtAmt(inc-exp)}. Ask about expenses, goals, budgeting, or basic financial concepts.`
+    }
+  }[LANG]||null;
+  const c=copy||{
+    save:'Compare regular saving amounts in the Future Simulator.',
+    expense:'Review the category breakdown in Statistics.',
+    goal:'Create a goal with a target and timeline.',
+    invest:'I can explain financial concepts, not recommend assets.',
+    general:'Ask about expenses, goals, and budgeting.'
+  };
+  if(low.includes('накоп')||low.includes('сберег')||low.includes('save')) return c.save;
+  if(low.includes('расход')||low.includes('трат')||low.includes('expens')) return c.expense;
+  if(low.includes('цел')||low.includes('goal')) return c.goal;
+  if(low.includes('инвест')||low.includes('invest')) return c.invest;
+  return c.general;
 }
 
 // ── WISDOM TIPS TAB ────────────────────
 function renderTipsTab() {
-  const wisdomTips=[
-    {person:'Warren Buffett', emoji:'🧓', title:'Правило №1', tip:'Никогда не теряй деньги. Правило №2: не забывай правило №1.', detail:'Инвестируйте только в то, что понимаете. Сохранение капитала важнее его роста.'},
-    {person:'Robert Kiyosaki', emoji:'📚', title:'Активы vs Пассивы', tip:'Богатые покупают активы. Бедные и средний класс покупают пассивы, думая, что это активы.', detail:'Актив приносит деньги в ваш карман. Пассив — забирает. Стройте пассивный доход.'},
-    {person:'Dave Ramsey', emoji:'💰', title:'Снежный ком долгов', tip:'Платите сначала самый маленький долг, потом направьте эту оплату на следующий.', detail:'Психологическая победа над малым долгом даёт энергию для борьбы с большим.'},
-    {person:'Tony Robbins', emoji:'🚀', title:'Сначала заплати себе', tip:'Автоматически откладывайте 10-15% каждой зарплаты до того, как потратите что-либо.', detail:'Сделайте сбережения автоматическими — так проще придерживаться плана.'},
-    {person:'Benjamin Graham', emoji:'📈', title:'Margin of Safety', tip:'Покупайте активы только тогда, когда их цена значительно ниже реальной стоимости.', detail:'Всегда оставляйте запас прочности в инвестициях и личном бюджете.'},
-    {person:'Nassim Taleb', emoji:'🦢', title:'Чёрный лебедь', tip:'Создайте финансовую подушку для непредвиденных событий — они происходят чаще, чем кажется.', detail:'3-6 месячных зарплат в резерве — это не роскошь, это необходимость.'},
-    {person:'Charlie Munger', emoji:'🧠', title:'Сила привычки', tip:'Экономия — это не о деньгах. Это о контроле над своей жизнью и возможностях.', detail:'Небольшие ежедневные привычки в управлении финансами дают огромный результат через годы.'},
-    {person:'Peter Lynch', emoji:'🔍', title:'Инвестируй в то, что знаешь', tip:'Лучшие инвестиции часто находятся рядом с вами — в товарах и услугах, которые вы используете.', detail:'Наблюдение за потребительскими трендами может дать преимущество перед профессионалами.'},
-  ];
-  document.getElementById('content').innerHTML=`
+  const wisdomByLang = {
+    ru:[
+      {person:'Warren Buffett',emoji:'🧓',title:'Долгосрочное мышление',tip:'Оценивайте не только цену, но и понятную вам ценность.',detail:'Изучайте основы и риски прежде, чем принимать финансовые решения.'},
+      {person:'Robert Kiyosaki',emoji:'📚',title:'Активы и обязательства',tip:'Разделяйте то, что может приносить доход, и то, что требует регулярных расходов.',detail:'Учитывайте обслуживание, комиссии и возможные изменения стоимости.'},
+      {person:'Dave Ramsey',emoji:'💰',title:'План погашения',tip:'Составьте список обязательств и сравните варианты их погашения.',detail:'Учитывайте процент, срок, комиссии и минимальный платёж.'},
+      {person:'Tony Robbins',emoji:'🚀',title:'Сначала план',tip:'Заранее распределяйте доход между расходами, целями и резервом.',detail:'План помогает не принимать финансовые решения в спешке.'},
+      {person:'Benjamin Graham',emoji:'📈',title:'Запас прочности',tip:'Не принимайте решение, основываясь только на оптимистичном сценарии.',detail:'Проверьте, что произойдёт при снижении дохода или росте расходов.'},
+      {person:'Nassim Taleb',emoji:'🦢',title:'Резерв на неожиданное',tip:'Планируйте запас для непредвиденных расходов.',detail:'Размер резерва зависит от стабильности дохода и обязательных платежей.'},
+      {person:'Charlie Munger',emoji:'🧠',title:'Сила привычек',tip:'Небольшие регулярные действия помогают поддерживать финансовый порядок.',detail:'Проверяйте бюджет регулярно, а не только в конце месяца.'},
+      {person:'Peter Lynch',emoji:'🔍',title:'Понимание продукта',tip:'Не используйте финансовый инструмент, пока не понимаете, как он работает.',detail:'Изучайте устройство продукта, возможные риски и комиссии.'}
+    ],
+    kz:[
+      {person:'Warren Buffett',emoji:'🧓',title:'Ұзақ мерзімді ойлау',tip:'Тек бағаны емес, өзіңіз түсінетін құндылықты да бағалаңыз.',detail:'Қаржылық шешім қабылдамас бұрын негіздер мен тәуекелдерді зерттеңіз.'},
+      {person:'Robert Kiyosaki',emoji:'📚',title:'Активтер мен міндеттемелер',tip:'Табыс әкелуі мүмкін нәрселерді тұрақты шығын талап ететін нәрселерден ажыратыңыз.',detail:'Қызмет көрсету шығындарын, комиссияларды және бағаның өзгеруін ескеріңіз.'},
+      {person:'Dave Ramsey',emoji:'💰',title:'Қарызды өтеу жоспары',tip:'Міндеттемелер тізімін жасап, өтеу нұсқаларын салыстырыңыз.',detail:'Пайызды, мерзімді, комиссияны және ең төменгі төлемді ескеріңіз.'},
+      {person:'Tony Robbins',emoji:'🚀',title:'Алдымен жоспар',tip:'Кірісті шығындарға, мақсаттарға және қорға алдын ала бөліңіз.',detail:'Жоспар асығыс қаржылық шешім қабылдамауға көмектеседі.'},
+      {person:'Benjamin Graham',emoji:'📈',title:'Қауіпсіздік қоры',tip:'Тек оптимистік сценарийге сүйеніп шешім қабылдамаңыз.',detail:'Кіріс азайса немесе шығын көбейсе не болатынын тексеріңіз.'},
+      {person:'Nassim Taleb',emoji:'🦢',title:'Күтпеген жағдайға резерв',tip:'Күтпеген шығындарға арналған қор жоспарлаңыз.',detail:'Қор мөлшері кірістің тұрақтылығы мен міндетті төлемдерге байланысты.'},
+      {person:'Charlie Munger',emoji:'🧠',title:'Әдеттердің күші',tip:'Шағын әрі тұрақты әрекеттер қаржылық тәртіпті сақтауға көмектеседі.',detail:'Бюджетті ай соңында ғана емес, үнемі тексеріп отырыңыз.'},
+      {person:'Peter Lynch',emoji:'🔍',title:'Өнімді түсіну',tip:'Қалай жұмыс істейтінін түсінбейтін қаржы құралын қолданбаңыз.',detail:'Өнімнің құрылымын, тәуекелдері мен комиссияларын зерттеңіз.'}
+    ],
+    en:[
+      {person:'Warren Buffett',emoji:'🧓',title:'Long-term thinking',tip:'Look beyond the price and understand the value of what you are considering.',detail:'Learn the basics and risks before making financial decisions.'},
+      {person:'Robert Kiyosaki',emoji:'📚',title:'Assets and obligations',tip:'Separate things that may generate income from things that create recurring costs.',detail:'Consider maintenance, fees, and possible changes in value.'},
+      {person:'Dave Ramsey',emoji:'💰',title:'A repayment plan',tip:'List your obligations and compare possible repayment approaches.',detail:'Consider interest, term, fees, and minimum payments.'},
+      {person:'Tony Robbins',emoji:'🚀',title:'Plan first',tip:'Decide in advance how income is split between expenses, goals, and reserves.',detail:'A plan can help prevent rushed financial decisions.'},
+      {person:'Benjamin Graham',emoji:'📈',title:'Safety margin',tip:'Do not make a decision based only on an optimistic scenario.',detail:'Check what happens if income falls or expenses rise.'},
+      {person:'Nassim Taleb',emoji:'🦢',title:'A reserve for surprises',tip:'Plan a buffer for unexpected expenses.',detail:'The right reserve depends on income stability and essential commitments.'},
+      {person:'Charlie Munger',emoji:'🧠',title:'Habit matters',tip:'Small, consistent actions can support better financial routines.',detail:'Review your budget regularly, not only at the end of the month.'},
+      {person:'Peter Lynch',emoji:'🔍',title:'Understand the product',tip:'Do not use a financial product until you understand how it works.',detail:'Learn how it is structured and what risks and fees it may involve.'}
+    ]
+  };
+  const wisdomTips = wisdomByLang[LANG] || wisdomByLang.ru;  document.getElementById('content').innerHTML=`
     <div style="margin-bottom:16px;">
       <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px;">${t('tipsTitle')}</div>
       <div style="font-size:12px;color:var(--tx3);">${t('tipsDesc')}</div>
@@ -3077,18 +3219,6 @@ function renderImportTab() {
   const drop = document.getElementById('dropZone');
   const fileInp = document.getElementById('importFile');
   let importedTxs = [];
-
-  // Save API key button
-  const saveKeyBtn = document.getElementById('saveApiKeyBtn');
-  if (saveKeyBtn) saveKeyBtn.addEventListener('click', () => {
-    const v = (document.getElementById('pdfApiKey')?.value || '').trim();
-    if (v) {
-      localStorage.setItem('mw_api_key', v);
-      saveKeyBtn.textContent = '✓ Сохранён';
-      saveKeyBtn.style.background = 'var(--green)';
-      setTimeout(() => { saveKeyBtn.textContent = 'Сохранить'; saveKeyBtn.style.background = 'var(--acc)'; }, 2000);
-    } else { alert('Введите API ключ'); }
-  });
 
   drop.addEventListener('click', () => fileInp.click());
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor='var(--acc)'; drop.style.background='rgba(124,58,237,.05)'; });
@@ -3354,7 +3484,7 @@ function showEditTxModal(tx, onSave) {
       <button class="modal-close" onclick="this.closest('.edit-tx-modal').remove()">✕</button>
     </div>
     <div class="fgrp"><label>Описание</label>
-      <input class="finput wf" type="text" id="etDesc" value="${tx.text}"/>
+      <input class="finput wf" type="text" id="etDesc" value="${esc(tx.text)}"/>
     </div>
     <div class="fgrp"><label>Сумма (₸)</label>
       <input class="finput wf" type="number" id="etAmt" value="${tx.amount}" min="1"/>
@@ -3492,7 +3622,7 @@ function renderCreditsTab() {
               const pct = Math.min(100,Math.round(c.paid/c.totalAmount*100));
               return `<div style="margin-bottom:8px;">
                 <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;">
-                  <span>${c.name}</span><span style="color:var(--tx3);">${pct}%</span>
+                  <span>${esc(c.name)}</span><span style="color:var(--tx3);">${pct}%</span>
                 </div>
                 <div style="height:4px;background:var(--bg4);border-radius:4px;overflow:hidden;">
                   <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--acc),var(--cyan));border-radius:4px;"></div>
@@ -3545,7 +3675,7 @@ function renderCreditsList() {
     return `<div style="padding:14px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:9px;">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
         <div>
-          <div style="font-size:14px;font-weight:700;">${typeIcons[c.type]||'📋'} ${c.name}</div>
+          <div style="font-size:14px;font-weight:700;">${typeIcons[c.type]||'📋'} ${esc(c.name)}</div>
           <div style="font-size:11px;color:var(--tx3);margin-top:2px;">${c.rate>0?c.rate+'% год. · ':''}${c.active?'Активный':'✅ Закрыт'}</div>
         </div>
         <div style="text-align:right;">
@@ -3586,7 +3716,7 @@ function showEditCreditModal(id) {
       <h3><i class="fas fa-pen"></i> Изменить кредит</h3>
       <button class="modal-close" onclick="this.closest('.edit-cr-modal').remove()">✕</button>
     </div>
-    <div class="fgrp"><label>Название</label><input class="finput wf" id="ecName" value="${c.name}"/></div>
+    <div class="fgrp"><label>Название</label><input class="finput wf" id="ecName" value="${esc(c.name)}"/></div>
     <div class="fgrp"><label>Общая сумма (₸)</label><input class="finput wf" type="number" id="ecTotal" value="${c.totalAmount}"/></div>
     <div class="fgrp"><label>Уже оплачено (₸)</label><input class="finput wf" type="number" id="ecPaid" value="${c.paid}"/></div>
     <div class="fgrp"><label>Платёж в месяц (₸)</label><input class="finput wf" type="number" id="ecMonthly" value="${c.monthlyPayment}"/></div>
