@@ -32,7 +32,8 @@ function calculateSavingsQuestion(question) {
     new RegExp('(?:расход(?:ы)?|трачу|траты|expenses?|spend(?:ing)?)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i')
   ]);
   const monthlyContribution = amountFrom(text, [
-    new RegExp('(?:откладываю|откладывать|в депозит|на депозит|вклад|ежемесячно|monthly|deposit|save|saving)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i')
+    new RegExp('(?:откладываю|откладывать|отда[её]м|кладу|клад[её]м|пополняю|вношу|в депозит|на депозит|вклад|ежемесячно|monthly|deposit|save|saving)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i'),
+    new RegExp(MONEY + '\\s*(?:в депозит|на депозит|на вклад|депозит|вклад)', 'i')
   ]);
   const months = parsePeriodMonths(text);
   if (income === null && expenses === null && monthlyContribution === null && months === null) return null;
@@ -81,9 +82,14 @@ function localCalculationReply(result, language) {
   }
   const total = formatMoney(result.projectedTotal);
   const principal = formatMoney(result.principal);
-  if (language === 'en') return `At ${formatMoney(result.monthlyContribution)} per month for ${result.months} months, you will contribute ${principal}. Estimated total: ${total}. ${result.annualRate ? 'Estimated interest: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${result.assumptions}`;
-  if (language === 'kz') return `Ай сайын ${formatMoney(result.monthlyContribution) } жинап, ${result.months} айда өз салымыңыз ${principal} болады. Болжамды жалпы сома: ${total}. ${result.annualRate ? 'Болжамды пайыздық табыс: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${result.assumptions}`;
-  return `Если откладывать ${formatMoney(result.monthlyContribution)} каждый месяц в течение ${result.months} месяцев, собственные взносы составят ${principal}. Итог: ${total}. ${result.annualRate ? 'Расчётные проценты: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${result.assumptions}`;
+  const assumptions = language === 'en'
+    ? (result.annualRate ? 'Assumes monthly deposits at month-end and a nominal annual rate divided by 12; taxes, fees and rate changes are excluded.' : 'Excludes interest, inflation, taxes and fees; the monthly contribution stays constant.')
+    : language === 'kz'
+      ? (result.annualRate ? 'Ай сайынғы салым ай соңында енгізіледі; жылдық мөлшерлеме 12-ге бөлінеді. Салықтар, комиссиялар және мөлшерлеме өзгерісі есептелмейді.' : 'Пайыз, инфляция, салық және комиссия есептелмейді; ай сайынғы салым өзгермейді.')
+      : result.assumptions;
+  if (language === 'en') return `At ${formatMoney(result.monthlyContribution)} per month for ${result.months} months, you will contribute ${principal}. Estimated total: ${total}. ${result.annualRate ? 'Estimated interest: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${assumptions}`;
+  if (language === 'kz') return `Ай сайын ${formatMoney(result.monthlyContribution)} жинап, ${result.months} айда өз салымыңыз ${principal} болады. Болжамды жалпы сома: ${total}. ${result.annualRate ? 'Болжамды пайыздық табыс: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${assumptions}`;
+  return `Егер ай сайын ${formatMoney(result.monthlyContribution)} жинасаңыз, ${result.months} айда өз салымыңыз ${principal} болады. Жалпы нәтиже: ${total}. ${result.annualRate ? 'Есептік пайыздық табыс: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${assumptions}`;
 }
 
 module.exports = { calculateSavingsQuestion, localCalculationReply, formatMoney };
