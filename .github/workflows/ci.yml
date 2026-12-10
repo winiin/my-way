@@ -26,6 +26,7 @@ jobs:
           node --check supabase-config.js
           node --check service-worker.js
           node --check server.js
+          node --check financial-ai.js
           node --check db.js
           node --check habits-tasks.js
           node --check rewards-shop.js
