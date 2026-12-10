@@ -7,7 +7,7 @@ function amountFrom(text, patterns) {
   for (const pattern of patterns) {
     const match = text.match(pattern);
     if (match && match[1]) {
-      const raw = match[1].toLowerCase().replace(/\\s/g, '').replace(',', '.');
+      const raw = match[1].toLowerCase().replace(/\s/g, '').replace(',', '.');
       const suffix = /(?:тыс|к|k)/.test(raw);
       const number = Number(raw.replace(/[^0-9.]/g, ''));
       if (Number.isFinite(number) && number > 0) return Math.round(number * (suffix ? 1000 : 1));
@@ -17,9 +17,9 @@ function amountFrom(text, patterns) {
 }
 
 function parsePeriodMonths(text) {
-  const year = text.match(/(\\d+(?:[.,]\\d+)?)\\s*(?:лет|года|год|years?|yrs?)/i);
+  const year = text.match(/(\d+(?:[.,]\d+)?)\s*(?:лет|года|год|years?|yrs?)/i);
   if (year) return Math.round(Number(year[1].replace(',', '.')) * 12);
-  const month = text.match(/(\\d+)\\s*(?:месяц(?:а|ев)?|мес(?:яц)?|ай|months?|mos?)/i);
+  const month = text.match(/(\d+)\s*(?:месяц(?:а|ев)?|мес(?:яц)?|ай|months?|mos?)/i);
   return month ? Number(month[1]) : null;
 }
 
@@ -39,7 +39,7 @@ function calculateSavingsQuestion(question) {
 
   const surplus = income !== null && expenses !== null ? income - expenses : null;
   const contribution = monthlyContribution !== null ? monthlyContribution : surplus !== null ? Math.max(0, surplus) : null;
-  const annualRateMatch = text.match(/(\\d+(?:[.,]\\d+)?)\\s*%/);
+  const annualRateMatch = text.match(/(\d+(?:[.,]\d+)?)\s*%/);
   const annualRate = annualRateMatch ? Number(annualRateMatch[1].replace(',', '.')) : 0;
   if (contribution === null || months === null) {
     return { type: 'needs-details', income, expenses, surplus, monthlyContribution: contribution, months, annualRate };
