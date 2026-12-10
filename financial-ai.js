@@ -1,14 +1,14 @@
 // MY WAY hybrid assistant: deterministic finance calculations before language generation.
 'use strict';
 
-const MONEY = '(\\d[\\d\\s.,]*\\s*(?:тыс(?:яч)?|k|к)?|\\d[\\d.,]*\\s*(?:₸|тг))';
+const MONEY = '(\\d[\\d\\s.,]*\\s*(?:тыс(?:яч)?|мың|k|к)?|\\d[\\d.,]*\\s*(?:₸|тг))';
 
 function amountFrom(text, patterns) {
   for (const pattern of patterns) {
     const match = text.match(pattern);
     if (match && match[1]) {
       const raw = match[1].toLowerCase().replace(/\s/g, '').replace(',', '.');
-      const suffix = /(?:тыс|к|k)/.test(raw);
+      const suffix = /(?:тыс|мың|к|k)/.test(raw);
       const number = Number(raw.replace(/[^0-9.]/g, ''));
       if (Number.isFinite(number) && number > 0) return Math.round(number * (suffix ? 1000 : 1));
     }
@@ -17,7 +17,7 @@ function amountFrom(text, patterns) {
 }
 
 function parsePeriodMonths(text) {
-  const year = text.match(/(\d+(?:[.,]\d+)?)\s*(?:лет|года|год|years?|yrs?)/i);
+  const year = text.match(/(\d+(?:[.,]\d+)?)\s*(?:лет|года|год|жыл(?:ға|да)?|years?|yrs?)/i);
   if (year) return Math.round(Number(year[1].replace(',', '.')) * 12);
   const month = text.match(/(\d+)\s*(?:месяц(?:а|ев)?|мес(?:яц)?|ай|months?|mos?)/i);
   return month ? Number(month[1]) : null;
@@ -26,13 +26,13 @@ function parsePeriodMonths(text) {
 function calculateSavingsQuestion(question) {
   const text = String(question || '').toLowerCase();
   const income = amountFrom(text, [
-    new RegExp('(?:доход|зарабатываю|заработок|зарплата|income|earn(?:ing)?s?)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i')
+    new RegExp('(?:доход|зарабатываю|заработок|зарплата|табыс|кіріс|income|earn(?:ing)?s?)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i')
   ]);
   const expenses = amountFrom(text, [
-    new RegExp('(?:расход(?:ы)?|трачу|траты|expenses?|spend(?:ing)?)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i')
+    new RegExp('(?:расход(?:ы)?|трачу|траты|шығын(?:дар)?|шығыстар|expenses?|spend(?:ing)?)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i')
   ]);
   const monthlyContribution = amountFrom(text, [
-    new RegExp('(?:откладываю|откладывать|отда[её]м|кладу|клад[её]м|пополняю|вношу|в депозит|на депозит|вклад|ежемесячно|monthly|deposit|save|saving)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i'),
+    new RegExp('(?:откладываю|откладывать|отда[её]м|кладу|клад[её]м|пополняю|вношу|в депозит|на депозит|депозитке|вклад|ежемесячно|ай сайын|жинаймын|жинақтаймын|monthly|deposit|save|saving)\\s*(?:[:=—-]\\s*)?' + MONEY, 'i'),
     new RegExp(MONEY + '\\s*(?:в депозит|на депозит|на вклад|депозит|вклад)', 'i')
   ]);
   const months = parsePeriodMonths(text);
