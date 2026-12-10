@@ -524,7 +524,7 @@ async function loadData() {
   if(window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
     try {
       cloudData = await window.MYWAY_CLOUD.loadData(CUR_USER.id);
-      _cloudSyncStatus = 'saved';
+      _cloudSyncStatus = cloudData ? 'saved' : 'pending';
     } catch(error) {
       _cloudSyncStatus = 'error';
       console.warn('[MY WAY] Could not load cloud data; using this device backup if available.', error);
@@ -2969,7 +2969,7 @@ async function aiCall(systemPrompt, userMsg, maxTokens=500) {
 async function runAnalysis() {
   const box=document.getElementById('aiAnalysisBox'); if(!box) return;
   box.innerHTML=`<div style="display:flex;gap:5px;padding:14px;background:var(--bg3);border-radius:var(--r);"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span style="font-size:12px;color:var(--tx3);margin-left:5px;">Анализирую...</span></div>`;
-  const sys=`Ты финансовый ИИ-аналитик приложения My Way. Анализируй финансы и давай персонализированные инсайты. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}. Используй эмодзи. Будь конкретным. Формат: 3-4 коротких абзаца.`;
+  const sys=`Ты помощник по финансовой грамотности MY WAY. Объясняй закономерности в данных, указывай ограничения выборки и предлагай нейтральные образовательные шаги. Не обещай доходность и не советуй покупать конкретные активы, брать кредит или раскрывать банковские данные. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}. Формат: 3-4 коротких абзаца.`;
   try {
     const text=await aiCall(sys,`Сделай анализ:\n${buildCtx()}`);
     box.innerHTML=`<div class="ai-insights">${text.split('\n').filter(l=>l.trim()).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
@@ -2980,7 +2980,7 @@ async function runAnalysis() {
 
 async function loadTips() {
   const box=document.getElementById('aiTipsBox'); if(!box) return;
-  const sys=`Ты финансовый советник. Дай 4 конкретных практических совета. Каждый — 1 предложение с эмодзи. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}.`;
+  const sys=`Ты помощник по финансовой грамотности. Дай 4 нейтральных образовательных совета по планированию бюджета и пониманию расходов. Не обещай доходность и не советуй конкретные инвестиции или кредиты. Каждый совет — одно короткое предложение с эмодзи. Язык: ${LANG==='kz'?'казахский':LANG==='en'?'английский':'русский'}.`;
   try {
     const text=await aiCall(sys,`Советы для: ${buildCtx()}`);
     const tips=text.split('\n').filter(l=>l.trim()).slice(0,5);
@@ -2993,23 +2993,26 @@ async function loadTips() {
 function localAnalysis() {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  const save=inc>0?Math.round((inc-exp)/inc*100):0;
-  return `<div class="ai-insights">
-    <p>💡 <strong>Норма сбережений:</strong> ${save}%. ${save>=20?'Отлично — откладываете достаточно!':save>=0?'Стремитесь к 20%.':'Расходы превышают доходы!'}</p>
-    <p>📊 <strong>Транзакций:</strong> ${DATA.transactions.length}. Продолжайте вести учёт — это ключ к финансовому порядку.</p>
-    <p>🎯 <strong>Цели:</strong> ${DATA.goals.length>0?`${DATA.goals.length} активных целей. Пополняйте регулярно!`:'Создайте первую финансовую цель!'}</p>
-  </div>`;
+  const count=DATA.transactions.length, goalCount=DATA.goals.length;
+  const save=inc>0?Math.round((inc-exp)/inc*100):null;
+  const copy={
+    ru:{rate:'Доля остатка от учтённых доходов',noRate:'Недостаточно данных о доходах для расчёта доли сбережений.',tx:'Операций в журнале',goals:'Финансовых целей',note:'Расчёт основан только на данных, которые вы внесли.'},
+    kz:{rate:'Енгізілген кірістерден қалған үлес',noRate:'Жинақ үлесін есептеу үшін кіріс деректері жеткіліксіз.',tx:'Журналдағы операциялар',goals:'Қаржылық мақсаттар',note:'Есеп тек өзіңіз енгізген деректерге негізделген.'},
+    en:{rate:'Share remaining from recorded income',noRate:'There is not enough income data to calculate a savings share.',tx:'Recorded transactions',goals:'Financial goals',note:'This calculation uses only the data you entered.'}
+  }[LANG]||{rate:'Recorded income balance share',noRate:'Not enough income data to calculate a savings share.',tx:'Recorded transactions',goals:'Financial goals',note:'Based only on the data you entered.'};
+  return `<div class="ai-insights"><p>💡 <strong>${copy.rate}:</strong> ${save===null?copy.noRate:save+'%'}</p><p>📊 <strong>${copy.tx}:</strong> ${count}</p><p>🎯 <strong>${copy.goals}:</strong> ${goalCount}</p><p class="muted-note">${copy.note}</p></div>`;
 }
 
 function localTips() {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  return [
-    `💰 Откладывайте 20% от каждого дохода сразу — правило «сначала заплати себе»`,
-    `📱 Проверьте подписки — найдите ненужные и отмените их`,
-    `🎯 ${DATA.goals[0]?`До цели «${esc(DATA.goals[0].name)}» осталось ${fmtAmt(DATA.goals[0].target-DATA.goals[0].saved)}`:'-— создайте финансовую цель прямо сейчас!'}`,
-    `📊 Ваш баланс: ${fmtAmt(inc-exp)}. ${inc>exp?'Вы в плюсе — молодец!':'Сократите расходы на 10%'}`,
-  ];
+  const goal=DATA.goals[0], left=goal?fmtAmt(Math.max(0,goal.target-goal.saved)):'';
+  const copy={
+    ru:[`💰 Сравнивайте планируемые расходы с реально учтёнными доходами.`,`📱 Раз в месяц проверяйте, какими подписками вы действительно пользуетесь.`,goal?`🎯 До цели «${esc(goal.name)}» осталось ${left}.`:'🎯 Создайте цель с конкретной суммой и сроком.',`📊 Учтённый баланс: ${fmtAmt(inc-exp)}. Проверьте, все ли операции внесены.`],
+    kz:[`💰 Жоспарланған шығындарды тіркелген кірістермен салыстырыңыз.`,`📱 Ай сайын шынымен қолданатын жазылымдарыңызды тексеріңіз.`,goal?`🎯 «${esc(goal.name)}» мақсатына ${left} қалды.`:'🎯 Нақты сомасы мен мерзімі бар мақсат қойыңыз.',`📊 Есептелген баланс: ${fmtAmt(inc-exp)}. Барлық операция енгізілгенін тексеріңіз.`],
+    en:[`💰 Compare planned spending with the income you have recorded.`,`📱 Review monthly subscriptions and keep track of the ones you use.`,goal?`🎯 ${left} remains toward “${esc(goal.name)}”.`:'🎯 Set a goal with a clear amount and timeline.',`📊 Recorded balance: ${fmtAmt(inc-exp)}. Check whether all transactions are included.`]
+  };
+  return copy[LANG]||copy.ru;
 }
 
 // ── AI CHAT BUBBLE ─────────────────────
