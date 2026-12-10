@@ -6,7 +6,7 @@
     en:{title:'Future Simulator',sub:'Compare three savings scenarios for your goal.',target:'Target amount (₸)',current:'Already saved (₸)',monthly:'Planned monthly contribution (₸)',run:'Calculate scenarios',conservative:'Conservative',baseline:'Baseline',ambitious:'Accelerated',months:'months',unreachable:'Cannot calculate with a zero contribution',done:'Goal already reached',assumptions:'Model assumptions',note:'The calculation excludes interest, inflation, income changes, unexpected expenses and fees. This is a scenario model, not a promise.',invalid:'Check the values: target must be positive and other amounts cannot be negative.',remaining:'Remaining to save'}
   };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money = value => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(value)+' ₸';
+  const money = (value,lang) => new Intl.NumberFormat(lang==='en'?'en-US':lang==='kz'?'kk-KZ':'ru-RU',{maximumFractionDigits:0}).format(value)+' ₸';
   function render(lang) {
     const c = COPY[lang] || COPY.ru;
     const host = document.getElementById('content');
@@ -22,7 +22,7 @@
         const labels = {conservative:c.conservative,baseline:c.baseline,ambitious:c.ambitious};
         host.querySelector('#fsResults').innerHTML = result.scenarios.map(item => {
           const duration = item.months === null ? c.unreachable : item.months === 0 ? c.done : item.months+' '+c.months;
-          return '<div class="card"><div class="clbl">'+esc(labels[item.id])+'</div><div class="bal-amount" style="font-size:22px;margin:10px 0;">'+esc(duration)+'</div><div style="font-size:12px;color:var(--tx2);margin-top:8px;">'+esc(money(item.monthlyContribution))+' / '+esc(c.months)+'</div></div>';
+          return '<div class="card"><div class="clbl">'+esc(labels[item.id])+'</div><div class="bal-amount" style="font-size:22px;margin:10px 0;">'+esc(duration)+'</div><div style="font-size:12px;color:var(--tx2);margin-top:8px;">'+esc(money(item.monthlyContribution,lang))+' / '+esc(c.months)+'</div></div>';
         }).join('');
       } catch (err) {
         error.textContent = c.invalid;
