@@ -23,3 +23,11 @@ test('calculates compound interest estimate when rate is supplied', () => {
   assert.equal(result.type, 'savings-projection');
   assert.ok(result.projectedTotal > result.principal);
 });
+
+test('understands a Kazakh savings question', () => {
+  const result = calculateSavingsQuestion('Айлық табыс 300 мың, шығын 170 мың, депозитке ай сайын 80 мың, 2 жыл');
+  assert.equal(result.type, 'savings-projection');
+  assert.equal(result.monthlyContribution, 80000);
+  assert.equal(result.months, 24);
+  assert.equal(result.projectedTotal, 1920000);
+});
