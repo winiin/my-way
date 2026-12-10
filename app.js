@@ -1332,14 +1332,6 @@ function showProfile() {
       <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span style="color:var(--tx3);">Ранг</span><strong style="color:var(--gold);">🏅 ${esc(DATA.rank)}</strong></div>
       <div style="display:flex;justify-content:space-between;"><span style="color:var(--tx3);">XP</span><strong style="color:var(--acc2);">${DATA.xp} XP</strong></div>
     </div>
-    <div style="margin-top:12px;padding:12px;background:var(--bg3);border-radius:var(--r);">
-      <div style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:6px;">🔑 API ключ для ИИ-функций</div>
-      <div style="display:flex;gap:6px;">
-        <input type="password" id="profileApiKey" placeholder="sk-ant-..." value="${localStorage.getItem('mw_api_key')||''}" style="flex:1;padding:8px 10px;background:var(--bg2);border:1px solid var(--brd2);border-radius:8px;font-size:12px;color:var(--tx);outline:none;"/>
-        <button id="saveProfileKey" style="padding:8px 12px;background:var(--acc);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">Сохранить</button>
-      </div>
-      <div style="font-size:10px;color:var(--tx3);margin-top:3px;">Нужен для PDF-анализа · <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--acc2);">Получить ключ</a></div>
-    </div>
     <button class="btn btn-danger wf" style="margin-top:12px;" onclick="document.getElementById('profileModal').remove();doLogout()"><i class="fas fa-sign-out-alt"></i> ${t('logout')}</button>
   </div>`;
   document.body.appendChild(m);
@@ -1360,11 +1352,6 @@ function showProfile() {
     };reader.readAsDataURL(file);
   });
   document.getElementById('profileAvatarRemove')?.addEventListener('click',()=>{DATA.profilePhoto='';saveData();renderSBUser();m.remove();showProfile();});
-  const skBtn=document.getElementById('saveProfileKey');
-  if(skBtn)skBtn.addEventListener('click',()=>{
-    const v=(document.getElementById('profileApiKey')?.value||'').trim();
-    if(v){localStorage.setItem('mw_api_key',v);skBtn.textContent='✓';skBtn.style.background='var(--green)';setTimeout(()=>{skBtn.textContent='Сохранить';skBtn.style.background='var(--acc)';},2000);}else alert('Введите ключ');
-  });
   m.addEventListener('click',e=>{if(e.target===m)m.remove();});
 }
 
@@ -2218,45 +2205,16 @@ async function importPDFForCard(file, cardId) {
       }]
     };
 
-    // 1) Пробуем серверный прокси (/api/ai) — ключ остаётся на сервере и
-    //    никогда не попадает в браузер. 2) Если прокси недоступен/не настроен —
-    //    падаем на BYOK (свой ключ пользователя из Profile), как явный фолбэк.
-    let rawText = '';
-    try {
-      const proxyRes = await fetch(AI_PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(getToken() ? {Authorization: 'Bearer ' + getToken()} : {}) },
-        body: JSON.stringify({ system: systemPrompt, messages: [userMessage], max_tokens: 4000 })
-      });
-      if (proxyRes.ok) {
-        const data = await proxyRes.json();
-        if (!data.error) rawText = data.content?.[0]?.text || '';
-      }
-    } catch (e) { /* прокси недоступен — пробуем BYOK ниже */ }
-
-    if (!rawText) {
-      const cardApiKey = localStorage.getItem('mw_api_key') || '';
-      if (!cardApiKey) throw new Error('Сервер не настроен для ИИ, и нет своего API-ключа (Профиль → API-ключ)');
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'anthropic-version': '2023-06-01',
-          'anthropic-beta': 'pdfs-2024-09-25',
-          'anthropic-dangerous-direct-browser-access': 'true',
-          'x-api-key': cardApiKey
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 4000,
-          system: systemPrompt,
-          messages: [userMessage]
-        })
-      });
-      const data = await response.json();
-      if (data.error) throw new Error(data.error.message || 'Ошибка API: ' + JSON.stringify(data.error));
-      rawText = data.content?.[0]?.text || '';
-    }
+    const token = typeof getToken === 'function' ? getToken() : '';
+    if (!token) throw new Error('Для защищённого анализа выписки войдите в аккаунт серверной версии MY WAY.');
+    const proxyRes = await fetch(AI_PROXY_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json', Authorization:'Bearer '+token},
+      body:JSON.stringify({system:systemPrompt,messages:[userMessage],max_tokens:4000})
+    });
+    const proxyData = await proxyRes.json().catch(()=>({}));
+    if (!proxyRes.ok) throw new Error(proxyData.error || 'Серверный ИИ временно недоступен.');
+    const rawText = proxyData.content?.[0]?.text || '';
     if (!rawText) throw new Error('Пустой ответ от API');
 
     // Robust JSON extraction
@@ -3072,18 +3030,6 @@ function renderImportTab() {
   const drop = document.getElementById('dropZone');
   const fileInp = document.getElementById('importFile');
   let importedTxs = [];
-
-  // Save API key button
-  const saveKeyBtn = document.getElementById('saveApiKeyBtn');
-  if (saveKeyBtn) saveKeyBtn.addEventListener('click', () => {
-    const v = (document.getElementById('pdfApiKey')?.value || '').trim();
-    if (v) {
-      localStorage.setItem('mw_api_key', v);
-      saveKeyBtn.textContent = '✓ Сохранён';
-      saveKeyBtn.style.background = 'var(--green)';
-      setTimeout(() => { saveKeyBtn.textContent = 'Сохранить'; saveKeyBtn.style.background = 'var(--acc)'; }, 2000);
-    } else { alert('Введите API ключ'); }
-  });
 
   drop.addEventListener('click', () => fileInp.click());
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor='var(--acc)'; drop.style.background='rgba(124,58,237,.05)'; });
