@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-way-shell-v2";
+const CACHE_NAME = "my-way-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,8 @@ const APP_SHELL = [
   "./habits-tasks.js",
   "./rewards-shop.js",
   "./pwa.js",
+  "./supabase-config.js",
+  "./cloud-sync.js",
   "./engine/financial-dna-engine.js",
   "./modules/financial-dna-ui.js",
   "./engine/future-simulator-engine.js",
