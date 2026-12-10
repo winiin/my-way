@@ -32,6 +32,10 @@ npm start
 
 Open http://localhost:3000.
 
+## Cloud accounts and sync
+
+The Supabase adapter and SQL schema are included as an optional cloud-storage path. Cloud accounts become active only after following the setup guide in `supabase/SETUP.md` and configuring the public project URL plus publishable/anon key in `supabase-config.js`. Until then, the no-signup demo and local browser accounts remain device-local. Never put a `service_role` key in frontend code.
+
 ## Data and deployment status
 
 - GitHub Pages is a static host. It does not run the Express backend.
