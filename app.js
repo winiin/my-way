@@ -2864,28 +2864,16 @@ function buildCtx() {
 const AI_PROXY_URL = '/api/ai'; // same-origin path served by server.js, if deployed
 
 async function aiCall(systemPrompt, userMsg, maxTokens=500) {
-  try {
-    const res=await fetch(AI_PROXY_URL,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
-    });
-    if(res.ok){
-      const data=await res.json();
-      if(!data.error) return data.content?.[0]?.text||'';
-    }
-  } catch(e) { /* no backend deployed — fall through to BYOK */ }
-
-  const storedKey = localStorage.getItem('mw_api_key') || '';
-  if(!storedKey) throw new Error('no backend and no personal API key set');
-  const res2=await fetch('https://api.anthropic.com/v1/messages',{
+  const token = typeof getToken === 'function' ? getToken() : '';
+  if (!token) throw new Error('Для защищённого ИИ войдите в аккаунт на серверной версии MY WAY.');
+  const res = await fetch(AI_PROXY_URL, {
     method:'POST',
-    headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','x-api-key':storedKey},
-    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:maxTokens,system:systemPrompt,messages:[{role:'user',content:userMsg}]})
+    headers:{'Content-Type':'application/json', Authorization:'Bearer '+token},
+    body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
   });
-  const data=await res2.json();
-  if (data.error) throw new Error(data.error.message || 'API error');
-  return data.content?.[0]?.text||'';
+  const data = await res.json().catch(()=>({}));
+  if (!res.ok) throw new Error(data.error || 'Сервис ИИ временно недоступен.');
+  return data.content?.[0]?.text || '';
 }
 
 async function runAnalysis() {
@@ -2975,31 +2963,38 @@ function initAIChat() {
 }
 
 async function sendAI(userMsg, container) {
-  const typing=document.createElement('div'); typing.className='ai-msg ai-msg-bot';
-  typing.innerHTML=`<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>`;
-  container.appendChild(typing); container.scrollTop=container.scrollHeight;
+  const typing=document.createElement('div');
+  typing.className='ai-msg ai-msg-bot';
+  typing.textContent = LANG==='kz' ? 'Жауап дайындалуда…' : LANG==='en' ? 'Preparing an answer…' : 'Готовлю ответ…';
+  container.appendChild(typing);
+  container.scrollTop=container.scrollHeight;
+  const previousHistory = _hist.slice(-6);
   _hist.push({role:'user',content:userMsg});
-  const sys=`Ты финансовый ИИ-советник My Way. Помогай пользователю ${CUR_USER.name} управлять финансами. Контекст: ${buildCtx()}. Отвечай на ${LANG==='kz'?'казахском':LANG==='en'?'английском':'русском'}, 2-4 предложения, используй эмодзи.`;
   try {
-    const res=await fetch(AI_PROXY_URL,{
+    const token = typeof getToken === 'function' ? getToken() : '';
+    if (!token) throw new Error(LANG==='kz' ? 'Қорғалған ЖИ үшін серверлік нұсқаға кіріңіз.' : LANG==='en' ? 'Sign in to the server-hosted app to use protected AI.' : 'Для защищённого ИИ войдите в аккаунт серверной версии приложения.');
+    const response = await fetch('/api/assistant', {
       method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system:sys,messages:_hist.slice(-8),max_tokens:350})
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({question:userMsg,language:LANG,context:buildCtx(),history:previousHistory})
     });
-    const data=await res.json();
-    const reply=data.content?.[0]?.text||localAIReply(userMsg);
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.error || 'AI service unavailable');
+    const reply = String(data.reply || '');
+    if (!reply) throw new Error('Пустой ответ от ИИ');
     _hist.push({role:'assistant',content:reply});
     typing.remove();
-    const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
-    d.innerHTML=`<div class="ai-msg-bubble">${reply}</div>`; container.appendChild(d); container.scrollTop=container.scrollHeight;
-  } catch(e) {
-    const reply=localAIReply(userMsg); _hist.push({role:'assistant',content:reply});
+    const bubble=document.createElement('div'); bubble.className='ai-msg ai-msg-bot';
+    const content=document.createElement('div'); content.className='ai-msg-bubble'; content.textContent=reply;
+    bubble.appendChild(content); container.appendChild(bubble); container.scrollTop=container.scrollHeight;
+  } catch(error) {
     typing.remove();
-    const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
-    d.innerHTML=`<div class="ai-msg-bubble">${reply}</div>`; container.appendChild(d); container.scrollTop=container.scrollHeight;
+    const bubble=document.createElement('div'); bubble.className='ai-msg ai-msg-bot';
+    const content=document.createElement('div'); content.className='ai-msg-bubble';
+    content.textContent=error.message || (LANG==='kz' ? 'Қате пайда болды.' : LANG==='en' ? 'Something went wrong.' : 'Не удалось получить ответ.');
+    bubble.appendChild(content); container.appendChild(bubble); container.scrollTop=container.scrollHeight;
   }
 }
-
 function localAIReply(msg) {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
