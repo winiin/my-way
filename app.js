@@ -6,7 +6,7 @@
 const L = {
   ru:{
     appSub:'Твой финансовый путь',
-    demoAccess:'Попробовать демо без регистрации', demoDescription:'Демо использует вымышленные данные. Изменения сохраняются только на этом устройстве.', demoUser:'Демо-пользователь', demoData:'Демонстрационные данные', localMode:'Локальный режим', cloudMode:'Облачная синхронизация', exportBackup:'Скачать резервную копию',
+    demoAccess:'Попробовать демо без регистрации', demoDescription:'Демо использует вымышленные данные. Изменения сохраняются только на этом устройстве.', demoUser:'Демо-пользователь', demoData:'Демонстрационные данные', localMode:'Локальный режим', cloudMode:'Облачная синхронизация', cloudPending:'Синхронизация…', cloudError:'Нет связи с облаком', cloudSaved:'Сохранено в облаке', exportBackup:'Скачать резервную копию', aiUnavailable:'ИИ-сервис не подключён. Аналитика работает в локальном режиме.', emailConfirmation:'Проверьте почту и подтвердите адрес, чтобы завершить регистрацию.',
     login:'Войти', register:'Регистрация',
     loginBtn:'Войти', registerBtn:'Создать аккаунт',
     emailPh:'Email', passPh:'Пароль', namePh:'Ваше имя', passPh2:'Пароль',
@@ -60,7 +60,7 @@ const L = {
   },
   kz:{
     appSub:'Сенің қаржылық жолың',
-    demoAccess:'Тіркелусіз демоны көру', demoDescription:'Демода ойдан шығарылған деректер қолданылады. Өзгерістер тек осы құрылғыда сақталады.', demoUser:'Демо пайдаланушы', demoData:'Демонстрациялық деректер', localMode:'Жергілікті режим', cloudMode:'Бұлтпен синхрондау', exportBackup:'Сақтық көшірмені жүктеу',
+    demoAccess:'Тіркелусіз демоны көру', demoDescription:'Демода ойдан шығарылған деректер қолданылады. Өзгерістер тек осы құрылғыда сақталады.', demoUser:'Демо пайдаланушы', demoData:'Демонстрациялық деректер', localMode:'Жергілікті режим', cloudMode:'Бұлтпен синхрондау', cloudPending:'Синхрондалуда…', cloudError:'Бұлтпен байланыс жоқ', cloudSaved:'Бұлтта сақталды', exportBackup:'Сақтық көшірмені жүктеу', aiUnavailable:'ЖИ қызметі қосылмаған. Талдау жергілікті режимде орындалады.', emailConfirmation:'Тіркелуді аяқтау үшін поштаңызды тексеріп, мекенжайды растаңыз.',
     login:'Кіру', register:'Тіркелу',
     loginBtn:'Кіру', registerBtn:'Аккаунт жасау',
     emailPh:'Email', passPh:'Құпия сөз', namePh:'Атыңыз', passPh2:'Құпия сөз',
@@ -114,7 +114,7 @@ const L = {
   },
   en:{
     appSub:'Your financial path',
-    demoAccess:'Explore demo without signing up', demoDescription:'The demo uses fictional data. Changes are saved only on this device.', demoUser:'Demo user', demoData:'Demo data', localMode:'Local mode', cloudMode:'Cloud sync', exportBackup:'Download backup',
+    demoAccess:'Explore demo without signing up', demoDescription:'The demo uses fictional data. Changes are saved only on this device.', demoUser:'Demo user', demoData:'Demo data', localMode:'Local mode', cloudMode:'Cloud sync', cloudPending:'Syncing…', cloudError:'Cloud connection unavailable', cloudSaved:'Saved to cloud', exportBackup:'Download backup', aiUnavailable:'AI service is not connected. Insights are running in local mode.', emailConfirmation:'Check your email and confirm your address to finish signing up.',
     login:'Login', register:'Register',
     loginBtn:'Login', registerBtn:'Create account',
     emailPh:'Email', passPh:'Password', namePh:'Your name', passPh2:'Password',
@@ -461,6 +461,7 @@ function defaultData() {
 let DATA = defaultData();
 let _saveDebounce = null;
 let _lastSyncFailed = false;
+let _cloudSyncStatus = 'local';
 
 // saveData() остаётся синхронной (её вызывают из десятков мест в коде
 // сразу после изменения DATA), поэтому: 1) мгновенно пишем в локальный
@@ -481,8 +482,26 @@ function saveData() {
     }
   }catch{}
 
-  if(CUR_USER.isGuest || !API_BASE) return;
+  if(CUR_USER.isGuest) return;
 
+  if(window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
+    _cloudSyncStatus = 'pending';
+    clearTimeout(_saveDebounce);
+    _saveDebounce = setTimeout(async()=>{
+      try {
+        await window.MYWAY_CLOUD.saveData(CUR_USER.id, DATA);
+        _cloudSyncStatus = 'saved';
+        setLocalCache(CUR_USER.email, DATA);
+      } catch(error) {
+        _cloudSyncStatus = 'error';
+        console.warn('[MY WAY] Cloud sync failed; local backup remains on this device.', error);
+      }
+      if(document.getElementById('app') && !document.getElementById('app').classList.contains('hidden')) renderFooter();
+    }, 650);
+    return;
+  }
+
+  if(!API_BASE) return;
   clearTimeout(_saveDebounce);
   _saveDebounce = setTimeout(()=>{
     apiFetch('/data', {method:'PUT', body:JSON.stringify({data:DATA})})
@@ -501,7 +520,17 @@ async function loadData() {
   DATA = defaultData();
 
   let serverData = null;
-  if(!CUR_USER.isGuest && API_BASE){
+  let cloudData = null;
+  if(window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
+    try {
+      cloudData = await window.MYWAY_CLOUD.loadData(CUR_USER.id);
+      _cloudSyncStatus = 'saved';
+    } catch(error) {
+      _cloudSyncStatus = 'error';
+      console.warn('[MY WAY] Could not load cloud data; using this device backup if available.', error);
+    }
+  }
+  if(!cloudData && !window.MYWAY_CLOUD?.isConfigured && !CUR_USER.isGuest && API_BASE){
     try{
       const res = await apiFetch('/data');
       serverData = res.data;
@@ -512,7 +541,7 @@ async function loadData() {
 
   const accounts=getAccounts();
   const account=accounts[CUR_USER.email];
-  const src = serverData || getLocalCache(CUR_USER.email) || account?.data || null;
+  const src = cloudData || serverData || getLocalCache(CUR_USER.email) || account?.data || null;
   if(src) {
     DATA = Object.assign(defaultData(), src);
     if(src.trialStart) DATA.trialStart = src.trialStart;
@@ -524,7 +553,7 @@ async function loadData() {
   if(!DATA.cards) DATA.cards=[];
   CUR_KEY = localStorage.getItem('mw_cur_'+CUR_USER.email)||'KZT';
   LANG = DATA.lang||localStorage.getItem('mw_lang')||'ru';
-  if(serverData) setLocalCache(CUR_USER.email, DATA);
+  if(serverData || cloudData) setLocalCache(CUR_USER.email, DATA);
 }
 
 function isPremium() {
@@ -615,8 +644,35 @@ function getSubscriptionStatus() {
 async function initAuth() {
   initAuthUI();
 
-  // Restore a previously signed-in local account on this browser.
+  // Demo sessions are device-local and remain available even when cloud auth is configured.
   const email = getSession();
+  if(email === 'guest@myway.local') {
+    CUR_USER = {name:t('demoUser'),email,avatar:'✦',isGuest:true};
+    await loadData();
+    if(!DATA.demoMode) { DATA = makeDemoData(); saveData(); }
+    showApp();
+    return;
+  }
+
+  // Restore a real Supabase session when project credentials are configured.
+  if(window.MYWAY_CLOUD?.isConfigured) {
+    try {
+      const user = await window.MYWAY_CLOUD.getUser();
+      if(user) {
+        CUR_USER = {id:user.id,name:user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',email:user.email,avatar:(user.user_metadata?.full_name || user.email || 'U').charAt(0).toUpperCase()};
+        await loadData();
+        showApp();
+        return;
+      }
+    } catch(error) { console.warn('[MY WAY] Cloud session restore failed.', error); }
+    setSession(null);
+    document.getElementById('authScreen')?.classList.remove('hidden');
+    document.getElementById('app')?.classList.add('hidden');
+    document.getElementById('aiChat')?.classList.add('hidden');
+    updateAuthLang();
+    return;
+  }
+
   const accounts = getAccounts();
 
   if(email === 'guest@myway.local') {
@@ -824,7 +880,15 @@ async function doLogin() {
   const pass=document.getElementById('loginPassword').value;
   if(!email||!pass){showErr('loginError',t('fillAll'));return;}
 
-  // GitHub Pages is static; use the local account store there.
+  if(window.MYWAY_CLOUD?.isConfigured) {
+    try {
+      const user = await window.MYWAY_CLOUD.signIn(email, pass);
+      CUR_USER = {id:user.id,name:user.user_metadata?.full_name || user.email?.split('@')[0] || 'User',email:user.email,avatar:(user.user_metadata?.full_name || user.email || 'U').charAt(0).toUpperCase()};
+      setSession(email); await loadData(); showApp(); return;
+    } catch(error) { showErr('loginError',error.message || t('wrongPass')); return; }
+  }
+
+  // Without a configured cloud provider, accounts are device-local only.
   if(API_BASE) try {
     const res = await fetch(API_BASE+'/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password:pass})});
     const data = await res.json();
@@ -858,7 +922,21 @@ async function doRegister() {
   const passCheck=validatePass(pass);
   if(!passCheck.ok){showErr('registerError','❌ '+passCheck.msg);return;}
 
-  // GitHub Pages is static; use the local account store there.
+  if(window.MYWAY_CLOUD?.isConfigured) {
+    try {
+      const result = await window.MYWAY_CLOUD.signUp(email, pass, name);
+      if(!result.session) {
+        const success=document.getElementById('registerSuccess');
+        if(success){success.textContent=t('emailConfirmation');success.classList.remove('hidden');}
+        return;
+      }
+      const user=result.user;
+      CUR_USER = {id:user.id,name:user.user_metadata?.full_name || name,email:user.email || email,avatar:name.charAt(0).toUpperCase()};
+      setSession(email); await loadData(); showApp(); return;
+    } catch(error) { showErr('registerError',error.message || t('fillAll')); return; }
+  }
+
+  // Without a configured cloud provider, accounts are device-local only.
   if(API_BASE) try {
     const res = await fetch(API_BASE+'/register', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,email,password:pass})});
     const data = await res.json();
@@ -884,7 +962,10 @@ async function doRegister() {
   setSession(email); await loadData(); showApp();
 }
 
-function doLogout() {
+async function doLogout() {
+  if(window.MYWAY_CLOUD?.isConfigured) {
+    try { await window.MYWAY_CLOUD.signOut(); } catch(error) { console.warn('[MY WAY] Sign-out error.', error); }
+  }
   setSession(null);
   setToken(null);
   showAuth();
@@ -1351,8 +1432,8 @@ function renderActiveTab(tab) {
 }
 
 function renderFooter() {
-  const cloudReady = Boolean(API_BASE && getToken() && !CUR_USER?.isGuest);
-  const modeLabel = cloudReady ? t('cloudMode') : t('localMode');
+  const cloudReady = Boolean(window.MYWAY_CLOUD?.isConfigured && CUR_USER?.id);
+  const modeLabel = cloudReady ? (_cloudSyncStatus==='pending'?t('cloudPending'):_cloudSyncStatus==='error'?t('cloudError'):t('cloudSaved')) : t('localMode');
   document.getElementById('footer').innerHTML=`
     <div style="display:flex;align-items:center;gap:7px;">
       <span class="dot-live" style="background:${cloudReady?'var(--green)':'var(--gold)'}"></span>
@@ -2272,46 +2353,15 @@ async function importPDFForCard(file, cardId) {
       }]
     };
 
-    // 1) Пробуем серверный прокси (/api/ai) — ключ остаётся на сервере и
-    //    никогда не попадает в браузер. 2) Если прокси недоступен/не настроен —
-    //    падаем на BYOK (свой ключ пользователя из Profile), как явный фолбэк.
-    let rawText = '';
-    try {
-      const proxyRes = await fetch(AI_PROXY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(getToken() ? {Authorization: 'Bearer ' + getToken()} : {}) },
-        body: JSON.stringify({ system: systemPrompt, messages: [userMessage], max_tokens: 4000 })
-      });
-      if (proxyRes.ok) {
-        const data = await proxyRes.json();
-        if (!data.error) rawText = data.content?.[0]?.text || '';
-      }
-    } catch (e) { /* прокси недоступен — пробуем BYOK ниже */ }
-
-    if (!rawText) {
-      const cardApiKey = localStorage.getItem('mw_api_key') || '';
-      if (!cardApiKey) throw new Error('Сервер не настроен для ИИ, и нет своего API-ключа (Профиль → API-ключ)');
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'anthropic-version': '2023-06-01',
-          'anthropic-beta': 'pdfs-2024-09-25',
-          'anthropic-dangerous-direct-browser-access': 'true',
-          'x-api-key': cardApiKey
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 4000,
-          system: systemPrompt,
-          messages: [userMessage]
-        })
-      });
-      const data = await response.json();
-      if (data.error) throw new Error(data.error.message || 'Ошибка API: ' + JSON.stringify(data.error));
-      rawText = data.content?.[0]?.text || '';
-    }
-    if (!rawText) throw new Error('Пустой ответ от API');
+    // PDF statements contain sensitive financial information. Only send them
+    // through the authenticated server proxy; never ask users to paste API keys.
+    if(!API_BASE || !getToken()) throw new Error(t('aiUnavailable'));
+    const aiData = await apiFetch('/ai', {
+      method:'POST',
+      body:JSON.stringify({system:systemPrompt,messages:[userMessage],max_tokens:4000})
+    });
+    const rawText = aiData.content?.[0]?.text || '';
+    if(!rawText) throw new Error('Empty AI response');
 
     // Robust JSON extraction
     let parsed = null;
@@ -2907,7 +2957,7 @@ function buildCtx() {
 // AI is optional and must run through the authenticated server proxy.
 // Never collect or persist provider API keys in browser storage.
 async function aiCall(systemPrompt, userMsg, maxTokens=500) {
-  if(!API_BASE || !getToken()) throw new Error('AI service is not configured for this session');
+  if(!API_BASE || !getToken()) throw new Error(t('aiUnavailable'));
   const data = await apiFetch('/ai', {
     method:'POST',
     body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
