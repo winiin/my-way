@@ -10,7 +10,7 @@ const L = {
     loginBtn:'Войти', registerBtn:'Создать аккаунт',
     emailPh:'Email', passPh:'Пароль', namePh:'Ваше имя', passPh2:'Пароль',
     demo:'На GitHub Pages аккаунт хранится в этом браузере.',
-    nav:{dashboard:'Дашборд',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты'},
+    nav:{dashboard:'Дашборд',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего'},
     balance:'Баланс', income:'Доходы', expense:'Расходы',
     txTitle:'Добавить операцию', txPh:'"Кофе 350" или "Зарплата 200000"',
     addBtn:'Добавить', clearBtn:'Очистить',
@@ -63,7 +63,7 @@ const L = {
     loginBtn:'Кіру', registerBtn:'Аккаунт жасау',
     emailPh:'Email', passPh:'Құпия сөз', namePh:'Атыңыз', passPh2:'Құпия сөз',
     demo:'GitHub Pages нұсқасында аккаунт осы браузерде сақталады.',
-    nav:{dashboard:'Басты',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер'},
+    nav:{dashboard:'Басты',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы'},
     balance:'Баланс', income:'Кірістер', expense:'Шығыстар',
     txTitle:'Операция қосу', txPh:'"Кофе 350" немесе "Жалақы 200000"',
     addBtn:'Қосу', clearBtn:'Тазалау',
@@ -116,7 +116,7 @@ const L = {
     loginBtn:'Login', registerBtn:'Create account',
     emailPh:'Email', passPh:'Password', namePh:'Your name', passPh2:'Password',
     demo:'On GitHub Pages, your account stays in this browser.',
-    nav:{dashboard:'Dashboard',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits'},
+    nav:{dashboard:'Dashboard',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator'},
     balance:'Balance', income:'Income', expense:'Expenses',
     txTitle:'Add transaction', txPh:'"Coffee 350" or "Salary 200000"',
     addBtn:'Add', clearBtn:'Clear',
@@ -1147,6 +1147,8 @@ const TABS=[
   {id:'cards',        icon:'fa-credit-card'},
   {id:'deposits',     icon:'fa-piggy-bank'},
   {id:'stats',        icon:'fa-chart-bar'},
+  {id:'financialDNA',  icon:'fa-fingerprint'},
+  {id:'futureSimulator',icon:'fa-chart-line'},
   {id:'goals',        icon:'fa-bullseye'},
   {id:'gamification', icon:'fa-gamepad'},
   {id:'ai',           icon:'fa-robot'},
@@ -1167,16 +1169,41 @@ function renderAll() {
 
 function renderNav() {
   const nav=document.getElementById('nav');
-  nav.innerHTML=TABS.map(({id,icon})=>`
+  const mobileNav=document.getElementById('mobileNav');
+  const buttons=TABS.map(({id,icon})=>`
     <button class="nav-btn ${id===TAB?'active':''}" data-tab="${id}">
       <i class="fas ${icon}"></i> ${tn('nav',id)}
     </button>`).join('');
-  nav.querySelectorAll('.nav-btn').forEach(btn=>{
-    btn.addEventListener('click',function(){
-      nav.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-      this.classList.add('active'); TAB=this.dataset.tab;
-      renderHeader(); renderActiveTab(TAB);
-      document.getElementById('sidebar').classList.remove('open');
+  nav.innerHTML=buttons;
+
+  if(mobileNav){
+    const primary=['dashboard','transactions','goals','stats'];
+    const moreLabel=LANG==='kz'?'Тағы':LANG==='en'?'More':'Ещё';
+    mobileNav.innerHTML=primary.map(id=>{
+      const item=TABS.find(x=>x.id===id);
+      if(!item) return '';
+      return `<button class="mobile-nav-btn ${id===TAB?'active':''}" data-tab="${id}" aria-label="${tn('nav',id)}">
+        <i class="fas ${item.icon}"></i><span>${tn('nav',id)}</span>
+      </button>`;
+    }).join('')+`<button class="mobile-nav-btn" data-tab="__more" aria-label="${moreLabel}">
+      <i class="fas fa-ellipsis"></i><span>${moreLabel}</span>
+    </button>`;
+  }
+
+  [nav,mobileNav].filter(Boolean).forEach(container=>{
+    container.querySelectorAll('[data-tab]').forEach(btn=>{
+      btn.addEventListener('click',function(){
+        const id=this.dataset.tab;
+        if(id==='__more'){
+          document.getElementById('sidebar').classList.add('open');
+          return;
+        }
+        TAB=id;
+        renderNav();
+        renderHeader();
+        renderActiveTab(TAB);
+        document.getElementById('sidebar').classList.remove('open');
+      });
     });
   });
 }
@@ -1252,6 +1279,8 @@ function renderActiveTab(tab) {
     deposits:renderDepositsTab,stats:renderStatsTab,goals:renderGoalsTab,
     gamification:renderGamTab,ai:renderAITab,tips:renderTipsTab,import:renderImportTab,
     credits:renderCreditsTab,
+    financialDNA:()=>window.MYWAY_FINANCIAL_DNA?.render(DATA,fmtAmt,LANG),
+    futureSimulator:()=>window.MYWAY_FUTURE_SIMULATOR?.render(LANG),
     habits:()=>window.MYWAY_GUEST_TABS?.habits?.(),
     tasks:()=>window.MYWAY_GUEST_TABS?.tasks?.(),
     games:()=>window.MYWAY_GUEST_TABS?.games?.(),

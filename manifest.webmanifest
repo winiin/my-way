@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "MY WAY — Financial Decision Intelligence",
+  "short_name": "MY WAY",
+  "description": "Your personal financial literacy and life-navigation app.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#08101e",
+  "theme_color": "#08101e",
+  "icons": [
+    { "src": "./app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "categories": ["finance", "education", "lifestyle"]
+}

@@ -142,6 +142,20 @@
     ["Мои цели","Менің мақсаттарым","My goals"],["Нет целей","Мақсаттар жоқ","No goals"],
     ["Новый депозит","Жаңа депозит","New deposit"],["Мои депозиты","Менің депозиттерім","My deposits"],
     ["Нет депозитов","Депозиттер жоқ","No deposits"],["Новый депозит","Жаңа депозит","New deposit"]
+
+    ["Сохранить","Сақтау","Save"],["Отмена","Болдырмау","Cancel"],
+    ["Закрыть","Жабу","Close"],["Назад","Артқа","Back"],
+    ["Продолжить","Жалғастыру","Continue"],["Загрузка...","Жүктелуде...","Loading..."],
+    ["Ошибка","Қате","Error"],["Повторить","Қайталау","Try again"],
+    ["Настройки","Баптаулар","Settings"],["Выбрать язык","Тілді таңдау","Choose language"],
+    ["Финансовый профиль","Қаржылық профиль","Financial profile"],
+    ["Симулятор будущего","Болашақ симуляторы","Future simulator"],
+    ["Активные дни","Белсенді күндер","Active days"],
+    ["Структура расходов","Шығыстар құрылымы","Spending breakdown"],
+    ["Качество данных","Деректер сапасы","Data quality"],
+    ["Недостаточно данных","Деректер жеткіліксіз","Not enough data"],
+    ["Рассчитать","Есептеу","Calculate"],
+    ["Сумма должна быть больше нуля","Сома нөлден жоғары болуы керек","Amount must be greater than zero"],
   ];
 
   const phraseMap = { kz: new Map(), en: new Map() };
@@ -151,6 +165,8 @@
     en: [...phraseMap.en.entries()].sort((a,b)=>b[0].length-a[0].length)
   };
 
+  const originalText = new WeakMap();
+  const originalAttributes = new WeakMap();
   function translate(value, lang) {
     if (!value || !ordered[lang]) return value;
     let result = value;
@@ -162,43 +178,59 @@
 
   function apply() {
     const lang = typeof LANG === "string" ? LANG : "ru";
-    if (lang === "ru") return;
+    document.documentElement.lang = lang === "kz" ? "kk" : lang;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
+
     nodes.forEach(node => {
       if (!node.nodeValue.trim()) return;
       if (node.parentElement && node.parentElement.closest("script,style,noscript,textarea,input,pre,code")) return;
-      const next = translate(node.nodeValue, lang);
+      let state = originalText.get(node);
+      if (!state) {
+        state = { source: node.nodeValue, last: node.nodeValue };
+        originalText.set(node,state);
+      } else if (node.nodeValue !== state.last) {
+        state.source = node.nodeValue;
+      }
+      const next = translate(state.source,lang);
       if (next !== node.nodeValue) node.nodeValue = next;
+      state.last = next;
     });
+
     document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => {
+      let state = originalAttributes.get(el);
+      if (!state) { state = {}; originalAttributes.set(el,state); }
       ["placeholder","title","aria-label"].forEach(attr => {
-        const value = el.getAttribute(attr);
-        if (value) {
-          const next = translate(value, lang);
-          if (next !== value) el.setAttribute(attr,next);
-        }
+        const current = el.getAttribute(attr);
+        if (current === null) return;
+        let item = state[attr];
+        if (!item) item = state[attr] = { source:current, last:current };
+        else if (current !== item.last) item.source = current;
+        const next = translate(item.source,lang);
+        if (next !== current) el.setAttribute(attr,next);
+        item.last = next;
       });
     });
   }
 
-  let running = false;
-  const observer = new MutationObserver(() => {
-    if (running) return;
-    running = true;
-    apply();
-    running = false;
-  });
+  let scheduled = false;
+  function scheduleApply() {
+    if (scheduled) return;
+    scheduled = true;
+    queueMicrotask(() => { scheduled = false; apply(); });
+  }
+  const observer = new MutationObserver(scheduleApply);
   document.addEventListener("DOMContentLoaded", () => {
     apply();
     observer.observe(document.body,{subtree:true,childList:true,characterData:true});
   });
   document.addEventListener("change", event => {
-    if (event.target && event.target.id === "langSel") queueMicrotask(apply);
+    if (event.target && event.target.id === "langSel") scheduleApply();
   });
   document.addEventListener("click", event => {
-    if (event.target.closest && event.target.closest(".lang-pill")) queueMicrotask(apply);
+    if (event.target.closest && event.target.closest(".lang-pill")) scheduleApply();
   });
-  window.MYWAY_TRANSLATIONS = { apply };
+  window.MYWAY_TRANSLATIONS = { apply, translate };
+
 })();
