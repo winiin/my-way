@@ -27,7 +27,7 @@ const PORT = process.env.PORT || 3000;
 
 // В проде обязательно задайте свой JWT_SECRET через переменную окружения —
 // этот дефолт годится только для локальной разработки/демо.
-const JWT_SECRET = process.env.JWT_SECRET || '';
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-only-secret-change-me-in-development');
 if (process.env.NODE_ENV === 'production' && JWT_SECRET.length < 32) {
   throw new Error('[MY WAY] Production requires a JWT_SECRET of at least 32 characters.');
 }
@@ -88,7 +88,7 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '15mb' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true, service: 'my-way-api' }));
 
