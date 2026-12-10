@@ -493,3 +493,13 @@ button,a,select{-webkit-tap-highlight-color:transparent}
   .topbar{padding-top:env(safe-area-inset-top)}
   .mobile-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 }
+
+
+/* Competition demo entry */
+.auth-demo-entry{margin-top:18px;padding-top:14px;border-top:1px solid var(--brd)}
+.auth-demo-divider{font-size:10px;line-height:1.5;text-align:center;color:var(--tx3);margin-bottom:10px}
+.auth-demo-entry .btn{min-height:44px;justify-content:center}
+@media(max-width:480px){
+  .auth-demo-entry{margin-top:14px;padding-top:12px}
+  .auth-demo-entry .btn{font-size:12px}
+}
