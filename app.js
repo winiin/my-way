@@ -6,6 +6,7 @@
 const L = {
   ru:{
     appSub:'Твой финансовый путь',
+    aiLoading:'Анализирую…',
     demoAccess:'Попробовать демо без регистрации', demoDescription:'Демо использует вымышленные данные. Изменения сохраняются только на этом устройстве.', demoUser:'Демо-пользователь', demoData:'Демонстрационные данные', localMode:'Локальный режим', cloudMode:'Облачная синхронизация', cloudPending:'Синхронизация…', cloudError:'Нет связи с облаком', cloudSaved:'Сохранено в облаке', exportBackup:'Скачать резервную копию', aiUnavailable:'ИИ-сервис не подключён. Аналитика работает в локальном режиме.', emailConfirmation:'Проверьте почту и подтвердите адрес, чтобы завершить регистрацию.',
     login:'Войти', register:'Регистрация',
     loginBtn:'Войти', registerBtn:'Создать аккаунт',
@@ -60,6 +61,7 @@ const L = {
   },
   kz:{
     appSub:'Сенің қаржылық жолың',
+    aiLoading:'Талдап жатырмын…',
     demoAccess:'Тіркелусіз демоны көру', demoDescription:'Демода ойдан шығарылған деректер қолданылады. Өзгерістер тек осы құрылғыда сақталады.', demoUser:'Демо пайдаланушы', demoData:'Демонстрациялық деректер', localMode:'Жергілікті режим', cloudMode:'Бұлтпен синхрондау', cloudPending:'Синхрондалуда…', cloudError:'Бұлтпен байланыс жоқ', cloudSaved:'Бұлтта сақталды', exportBackup:'Сақтық көшірмені жүктеу', aiUnavailable:'ЖИ қызметі қосылмаған. Талдау жергілікті режимде орындалады.', emailConfirmation:'Тіркелуді аяқтау үшін поштаңызды тексеріп, мекенжайды растаңыз.',
     login:'Кіру', register:'Тіркелу',
     loginBtn:'Кіру', registerBtn:'Аккаунт жасау',
@@ -114,6 +116,7 @@ const L = {
   },
   en:{
     appSub:'Your financial path',
+    aiLoading:'Analyzing…',
     demoAccess:'Explore demo without signing up', demoDescription:'The demo uses fictional data. Changes are saved only on this device.', demoUser:'Demo user', demoData:'Demo data', localMode:'Local mode', cloudMode:'Cloud sync', cloudPending:'Syncing…', cloudError:'Cloud connection unavailable', cloudSaved:'Saved to cloud', exportBackup:'Download backup', aiUnavailable:'AI service is not connected. Insights are running in local mode.', emailConfirmation:'Check your email and confirm your address to finish signing up.',
     login:'Login', register:'Register',
     loginBtn:'Login', registerBtn:'Create account',
@@ -2907,7 +2910,7 @@ function renderAITab() {
         <div id="aiAnalysisBox" style="margin-top:8px;min-height:80px;">
           <div style="display:flex;gap:5px;align-items:center;padding:14px;background:var(--bg3);border-radius:var(--r);">
             <div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>
-            <span style="font-size:12px;color:var(--tx3);margin-left:5px;">Анализирую...</span>
+            <span style="font-size:12px;color:var(--tx3);margin-left:5px;">${t('aiLoading')}</span>
           </div>
         </div>
       </div>
@@ -3134,17 +3137,39 @@ function localAIReply(msg) {
 
 // ── WISDOM TIPS TAB ────────────────────
 function renderTipsTab() {
-  const wisdomTips=[
-    {person:'Warren Buffett', emoji:'🧓', title:'Правило №1', tip:'Никогда не теряй деньги. Правило №2: не забывай правило №1.', detail:'Инвестируйте только в то, что понимаете. Сохранение капитала важнее его роста.'},
-    {person:'Robert Kiyosaki', emoji:'📚', title:'Активы vs Пассивы', tip:'Богатые покупают активы. Бедные и средний класс покупают пассивы, думая, что это активы.', detail:'Актив приносит деньги в ваш карман. Пассив — забирает. Стройте пассивный доход.'},
-    {person:'Dave Ramsey', emoji:'💰', title:'Снежный ком долгов', tip:'Платите сначала самый маленький долг, потом направьте эту оплату на следующий.', detail:'Психологическая победа над малым долгом даёт энергию для борьбы с большим.'},
-    {person:'Tony Robbins', emoji:'🚀', title:'Сначала заплати себе', tip:'Автоматически откладывайте 10-15% каждой зарплаты до того, как потратите что-либо.', detail:'Сделайте сбережения автоматическими — так проще придерживаться плана.'},
-    {person:'Benjamin Graham', emoji:'📈', title:'Margin of Safety', tip:'Покупайте активы только тогда, когда их цена значительно ниже реальной стоимости.', detail:'Всегда оставляйте запас прочности в инвестициях и личном бюджете.'},
-    {person:'Nassim Taleb', emoji:'🦢', title:'Чёрный лебедь', tip:'Создайте финансовую подушку для непредвиденных событий — они происходят чаще, чем кажется.', detail:'3-6 месячных зарплат в резерве — это не роскошь, это необходимость.'},
-    {person:'Charlie Munger', emoji:'🧠', title:'Сила привычки', tip:'Экономия — это не о деньгах. Это о контроле над своей жизнью и возможностях.', detail:'Небольшие ежедневные привычки в управлении финансами дают огромный результат через годы.'},
-    {person:'Peter Lynch', emoji:'🔍', title:'Инвестируй в то, что знаешь', tip:'Лучшие инвестиции часто находятся рядом с вами — в товарах и услугах, которые вы используете.', detail:'Наблюдение за потребительскими трендами может дать преимущество перед профессионалами.'},
-  ];
-  document.getElementById('content').innerHTML=`
+  const wisdomByLang = {
+    ru:[
+      {person:'Warren Buffett',emoji:'🧓',title:'Долгосрочное мышление',tip:'Оценивайте не только цену, но и понятную вам ценность.',detail:'Изучайте основы и риски прежде, чем принимать финансовые решения.'},
+      {person:'Robert Kiyosaki',emoji:'📚',title:'Активы и обязательства',tip:'Разделяйте то, что может приносить доход, и то, что требует регулярных расходов.',detail:'Учитывайте обслуживание, комиссии и возможные изменения стоимости.'},
+      {person:'Dave Ramsey',emoji:'💰',title:'План погашения',tip:'Составьте список обязательств и сравните варианты их погашения.',detail:'Учитывайте процент, срок, комиссии и минимальный платёж.'},
+      {person:'Tony Robbins',emoji:'🚀',title:'Сначала план',tip:'Заранее распределяйте доход между расходами, целями и резервом.',detail:'План помогает не принимать финансовые решения в спешке.'},
+      {person:'Benjamin Graham',emoji:'📈',title:'Запас прочности',tip:'Не принимайте решение, основываясь только на оптимистичном сценарии.',detail:'Проверьте, что произойдёт при снижении дохода или росте расходов.'},
+      {person:'Nassim Taleb',emoji:'🦢',title:'Резерв на неожиданное',tip:'Планируйте запас для непредвиденных расходов.',detail:'Размер резерва зависит от стабильности дохода и обязательных платежей.'},
+      {person:'Charlie Munger',emoji:'🧠',title:'Сила привычек',tip:'Небольшие регулярные действия помогают поддерживать финансовый порядок.',detail:'Проверяйте бюджет регулярно, а не только в конце месяца.'},
+      {person:'Peter Lynch',emoji:'🔍',title:'Понимание продукта',tip:'Не используйте финансовый инструмент, пока не понимаете, как он работает.',detail:'Изучайте устройство продукта, возможные риски и комиссии.'}
+    ],
+    kz:[
+      {person:'Warren Buffett',emoji:'🧓',title:'Ұзақ мерзімді ойлау',tip:'Тек бағаны емес, өзіңіз түсінетін құндылықты да бағалаңыз.',detail:'Қаржылық шешім қабылдамас бұрын негіздер мен тәуекелдерді зерттеңіз.'},
+      {person:'Robert Kiyosaki',emoji:'📚',title:'Активтер мен міндеттемелер',tip:'Табыс әкелуі мүмкін нәрселерді тұрақты шығын талап ететін нәрселерден ажыратыңыз.',detail:'Қызмет көрсету шығындарын, комиссияларды және бағаның өзгеруін ескеріңіз.'},
+      {person:'Dave Ramsey',emoji:'💰',title:'Қарызды өтеу жоспары',tip:'Міндеттемелер тізімін жасап, өтеу нұсқаларын салыстырыңыз.',detail:'Пайызды, мерзімді, комиссияны және ең төменгі төлемді ескеріңіз.'},
+      {person:'Tony Robbins',emoji:'🚀',title:'Алдымен жоспар',tip:'Кірісті шығындарға, мақсаттарға және қорға алдын ала бөліңіз.',detail:'Жоспар асығыс қаржылық шешім қабылдамауға көмектеседі.'},
+      {person:'Benjamin Graham',emoji:'📈',title:'Қауіпсіздік қоры',tip:'Тек оптимистік сценарийге сүйеніп шешім қабылдамаңыз.',detail:'Кіріс азайса немесе шығын көбейсе не болатынын тексеріңіз.'},
+      {person:'Nassim Taleb',emoji:'🦢',title:'Күтпеген жағдайға резерв',tip:'Күтпеген шығындарға арналған қор жоспарлаңыз.',detail:'Қор мөлшері кірістің тұрақтылығы мен міндетті төлемдерге байланысты.'},
+      {person:'Charlie Munger',emoji:'🧠',title:'Әдеттердің күші',tip:'Шағын әрі тұрақты әрекеттер қаржылық тәртіпті сақтауға көмектеседі.',detail:'Бюджетті ай соңында ғана емес, үнемі тексеріп отырыңыз.'},
+      {person:'Peter Lynch',emoji:'🔍',title:'Өнімді түсіну',tip:'Қалай жұмыс істейтінін түсінбейтін қаржы құралын қолданбаңыз.',detail:'Өнімнің құрылымын, тәуекелдері мен комиссияларын зерттеңіз.'}
+    ],
+    en:[
+      {person:'Warren Buffett',emoji:'🧓',title:'Long-term thinking',tip:'Look beyond the price and understand the value of what you are considering.',detail:'Learn the basics and risks before making financial decisions.'},
+      {person:'Robert Kiyosaki',emoji:'📚',title:'Assets and obligations',tip:'Separate things that may generate income from things that create recurring costs.',detail:'Consider maintenance, fees, and possible changes in value.'},
+      {person:'Dave Ramsey',emoji:'💰',title:'A repayment plan',tip:'List your obligations and compare possible repayment approaches.',detail:'Consider interest, term, fees, and minimum payments.'},
+      {person:'Tony Robbins',emoji:'🚀',title:'Plan first',tip:'Decide in advance how income is split between expenses, goals, and reserves.',detail:'A plan can help prevent rushed financial decisions.'},
+      {person:'Benjamin Graham',emoji:'📈',title:'Safety margin',tip:'Do not make a decision based only on an optimistic scenario.',detail:'Check what happens if income falls or expenses rise.'},
+      {person:'Nassim Taleb',emoji:'🦢',title:'A reserve for surprises',tip:'Plan a buffer for unexpected expenses.',detail:'The right reserve depends on income stability and essential commitments.'},
+      {person:'Charlie Munger',emoji:'🧠',title:'Habit matters',tip:'Small, consistent actions can support better financial routines.',detail:'Review your budget regularly, not only at the end of the month.'},
+      {person:'Peter Lynch',emoji:'🔍',title:'Understand the product',tip:'Do not use a financial product until you understand how it works.',detail:'Learn how it is structured and what risks and fees it may involve.'}
+    ]
+  };
+  const wisdomTips = wisdomByLang[LANG] || wisdomByLang.ru;  document.getElementById('content').innerHTML=`
     <div style="margin-bottom:16px;">
       <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px;">${t('tipsTitle')}</div>
       <div style="font-size:12px;color:var(--tx3);">${t('tipsDesc')}</div>
