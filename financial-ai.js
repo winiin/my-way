@@ -89,7 +89,7 @@ function localCalculationReply(result, language) {
       : result.assumptions;
   if (language === 'en') return `At ${formatMoney(result.monthlyContribution)} per month for ${result.months} months, you will contribute ${principal}. Estimated total: ${total}. ${result.annualRate ? 'Estimated interest: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${assumptions}`;
   if (language === 'kz') return `Ай сайын ${formatMoney(result.monthlyContribution)} жинап, ${result.months} айда өз салымыңыз ${principal} болады. Болжамды жалпы сома: ${total}. ${result.annualRate ? 'Болжамды пайыздық табыс: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${assumptions}`;
-  return `Егер ай сайын ${formatMoney(result.monthlyContribution)} жинасаңыз, ${result.months} айда өз салымыңыз ${principal} болады. Жалпы нәтиже: ${total}. ${result.annualRate ? 'Есептік пайыздық табыс: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${assumptions}`;
+  return `Если откладывать ${formatMoney(result.monthlyContribution)} каждый месяц в течение ${result.months} месяцев, собственные взносы составят ${principal}. Итог: ${total}. ${result.annualRate ? 'Расчётные проценты: ' + formatMoney(result.estimatedInterest) + '. ' : ''}${assumptions}`;
 }
 
 module.exports = { calculateSavingsQuestion, localCalculationReply, formatMoney };
