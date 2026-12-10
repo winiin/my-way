@@ -1433,7 +1433,7 @@ function renderActiveTab(tab) {
 
 function renderFooter() {
   const cloudReady = Boolean(window.MYWAY_CLOUD?.isConfigured && CUR_USER?.id);
-  const modeLabel = cloudReady ? (_cloudSyncStatus==='pending'?t('cloudPending'):_cloudSyncStatus==='error'?t('cloudError'):t('cloudSaved')) : t('localMode');
+  const modeLabel = CUR_USER?.isGuest ? t('demoData') : cloudReady ? (_cloudSyncStatus==='pending'?t('cloudPending'):_cloudSyncStatus==='error'?t('cloudError'):t('cloudSaved')) : t('localMode');
   document.getElementById('footer').innerHTML=`
     <div style="display:flex;align-items:center;gap:7px;">
       <span class="dot-live" style="background:${cloudReady?'var(--green)':'var(--gold)'}"></span>
@@ -3048,7 +3048,8 @@ function initAIChat() {
   const doSend=()=>{
     const msg=inp.value.trim(); if(!msg) return; inp.value='';
     const d=document.createElement('div'); d.className='ai-msg ai-msg-user';
-    d.innerHTML=`<div class="ai-msg-bubble">${msg}</div>`; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+    const bubble=document.createElement('div'); bubble.className='ai-msg-bubble'; bubble.textContent=msg;
+    d.appendChild(bubble); msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
     sendAI(msg,msgs);
   };
   send.addEventListener('click',doSend);
@@ -3060,40 +3061,68 @@ async function sendAI(userMsg, container) {
   typing.innerHTML=`<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>`;
   container.appendChild(typing); container.scrollTop=container.scrollHeight;
   _hist.push({role:'user',content:userMsg});
-  const sys=`Ты финансовый ИИ-советник My Way. Помогай пользователю ${CUR_USER.name} управлять финансами. Контекст: ${buildCtx()}. Отвечай на ${LANG==='kz'?'казахском':LANG==='en'?'английском':'русском'}, 2-4 предложения, используй эмодзи.`;
+  const sys=`Ты помощник по финансовой грамотности MY WAY. Контекст приложения: ${buildCtx()}. Отвечай на ${LANG==='kz'?'казахском':LANG==='en'?'английском':'русском'}, 2-4 предложения. Объясняй основы и ограничения, не обещай доходность, не советуй конкретные инвестиции или кредиты, не запрашивай пароли, SMS-коды или реквизиты карт.`;
+  let reply='';
   try {
-    const res=await fetch(AI_PROXY_URL,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system:sys,messages:_hist.slice(-8),max_tokens:350})
-    });
-    const data=await res.json();
-    const reply=data.content?.[0]?.text||localAIReply(userMsg);
-    _hist.push({role:'assistant',content:reply});
-    typing.remove();
-    const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
-    d.innerHTML=`<div class="ai-msg-bubble">${reply}</div>`; container.appendChild(d); container.scrollTop=container.scrollHeight;
-  } catch(e) {
-    const reply=localAIReply(userMsg); _hist.push({role:'assistant',content:reply});
-    typing.remove();
-    const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
-    d.innerHTML=`<div class="ai-msg-bubble">${reply}</div>`; container.appendChild(d); container.scrollTop=container.scrollHeight;
+    if(API_BASE && getToken()) {
+      const data=await apiFetch('/ai',{
+        method:'POST',
+        body:JSON.stringify({system:sys,messages:_hist.slice(-8),max_tokens:350})
+      });
+      reply=data.content?.[0]?.text || '';
+    }
+    if(!reply) reply=localAIReply(userMsg);
+  } catch(error) {
+    reply=localAIReply(userMsg);
   }
+  _hist.push({role:'assistant',content:reply});
+  typing.remove();
+  const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
+  const bubble=document.createElement('div'); bubble.className='ai-msg-bubble'; bubble.textContent=reply;
+  d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
 }
 
 function localAIReply(msg) {
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
   const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  const low=msg.toLowerCase();
-  if(low.includes('накоп')||low.includes('сберег')||low.includes('save'))
-    return `💰 Откладывайте ${Math.round(inc*0.2).toLocaleString()}₸ (20% дохода) сразу после зарплаты. Текущий баланс: ${fmtAmt(inc-exp)}.`;
-  if(low.includes('расход')||low.includes('трат')||low.includes('expens'))
-    return `📊 Расходы: ${fmtAmt(exp)}. Найдите статьи где можно сократить на 10-15%. Проверьте подписки!`;
-  if(low.includes('цел')||low.includes('goal'))
-    return DATA.goals[0]?`🎯 Цель «${DATA.goals[0].name}»: ${Math.round(DATA.goals[0].saved/DATA.goals[0].target*100)}% накоплено. Откладывайте регулярно!`:`🎯 Создайте финансовую цель в разделе «Цели» — это мотивирует!`;
-  if(low.includes('инвест')||low.includes('invest'))
-    return `📈 Начните с подушки безопасности (3-6 зарплат), затем рассмотрите ETF и депозиты. Диверсифицируйте!`;
-  return `💡 Баланс: ${fmtAmt(inc-exp)}. Норма сбережений: ${inc>0?Math.round((inc-exp)/inc*100):0}%. Спрашивайте о накоплениях, расходах или целях!`;
+  const low=String(msg||'').toLowerCase();
+  const goal=DATA.goals[0];
+  const goalPct=goal&&goal.target>0?Math.round(goal.saved/goal.target*100):0;
+  const copy={
+    ru:{
+      save:`💰 Вы можете сравнить разные суммы регулярных накоплений в разделе «Симулятор будущего». Учтённый баланс сейчас: ${fmtAmt(inc-exp)}.`,
+      expense:`📊 Внесённые расходы: ${fmtAmt(exp)}. Посмотрите раздел «Статистика», чтобы увидеть распределение по категориям.`,
+      goal:goal?`🎯 Цель «${goal.name}» заполнена на ${goalPct}%. Симулятор поможет сравнить варианты регулярных взносов.`:'🎯 Создайте цель с суммой и сроком в разделе «Цели».',
+      invest:'📘 Я могу объяснить базовые понятия риска, диверсификации и инфляции. Это учебная информация, а не рекомендация покупать активы.',
+      general:`💡 Учтённый баланс: ${fmtAmt(inc-exp)}. Я могу объяснить расходы, цели, бюджет и базовые финансовые понятия.`
+    },
+    kz:{
+      save:`💰 «Болашақ симуляторы» бөлімінде тұрақты жинақтың әртүрлі сомаларын салыстыра аласыз. Есептелген баланс: ${fmtAmt(inc-exp)}.`,
+      expense:`📊 Енгізілген шығыстар: ${fmtAmt(exp)}. Санаттар бойынша бөліністі «Статистика» бөлімінен қараңыз.`,
+      goal:goal?`🎯 «${goal.name}» мақсаты ${goalPct}% орындалды. Симулятор тұрақты жарналарды салыстыруға көмектеседі.`:'🎯 «Мақсаттар» бөлімінде сомасы мен мерзімі көрсетілген мақсат жасаңыз.',
+      invest:'📘 Тәуекел, әртараптандыру және инфляция ұғымдарын түсіндіре аламын. Бұл оқу ақпараты, актив сатып алу жөніндегі кеңес емес.',
+      general:`💡 Есептелген баланс: ${fmtAmt(inc-exp)}. Шығыстар, мақсаттар, бюджет және қаржы негіздері туралы сұрай аласыз.`
+    },
+    en:{
+      save:`💰 Compare different regular saving amounts in the Future Simulator. Your recorded balance is ${fmtAmt(inc-exp)}.`,
+      expense:`📊 Recorded expenses: ${fmtAmt(exp)}. Open Statistics to review the category breakdown.`,
+      goal:goal?`🎯 “${goal.name}” is ${goalPct}% complete. The simulator can compare different regular contributions.`:'🎯 Create a goal with a target amount and timeline in the Goals section.',
+      invest:'📘 I can explain risk, diversification, and inflation. This is educational information, not a recommendation to buy assets.',
+      general:`💡 Recorded balance: ${fmtAmt(inc-exp)}. Ask about expenses, goals, budgeting, or basic financial concepts.`
+    }
+  }[LANG]||null;
+  const c=copy||{
+    save:'Compare regular saving amounts in the Future Simulator.',
+    expense:'Review the category breakdown in Statistics.',
+    goal:'Create a goal with a target and timeline.',
+    invest:'I can explain financial concepts, not recommend assets.',
+    general:'Ask about expenses, goals, and budgeting.'
+  };
+  if(low.includes('накоп')||low.includes('сберег')||low.includes('save')) return c.save;
+  if(low.includes('расход')||low.includes('трат')||low.includes('expens')) return c.expense;
+  if(low.includes('цел')||low.includes('goal')) return c.goal;
+  if(low.includes('инвест')||low.includes('invest')) return c.invest;
+  return c.general;
 }
 
 // ── WISDOM TIPS TAB ────────────────────
@@ -3158,18 +3187,6 @@ function renderImportTab() {
   const drop = document.getElementById('dropZone');
   const fileInp = document.getElementById('importFile');
   let importedTxs = [];
-
-  // Save API key button
-  const saveKeyBtn = document.getElementById('saveApiKeyBtn');
-  if (saveKeyBtn) saveKeyBtn.addEventListener('click', () => {
-    const v = (document.getElementById('pdfApiKey')?.value || '').trim();
-    if (v) {
-      localStorage.setItem('mw_api_key', v);
-      saveKeyBtn.textContent = '✓ Сохранён';
-      saveKeyBtn.style.background = 'var(--green)';
-      setTimeout(() => { saveKeyBtn.textContent = 'Сохранить'; saveKeyBtn.style.background = 'var(--acc)'; }, 2000);
-    } else { alert('Введите API ключ'); }
-  });
 
   drop.addEventListener('click', () => fileInp.click());
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor='var(--acc)'; drop.style.background='rgba(124,58,237,.05)'; });
