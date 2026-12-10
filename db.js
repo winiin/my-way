@@ -3,7 +3,8 @@
 const path = require('path');
 const Database = require('better-sqlite3');
 
-const db = new Database(path.join(__dirname, 'myway.db'));
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'myway.db');
+const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 // Без этой прагмы better-sqlite3 не проверяет FOREIGN KEY при вставках/обновлениях,
 // и объявленные в схеме связи users<->user_data/payments ничего не гарантируют.
