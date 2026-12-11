@@ -3107,45 +3107,64 @@ async function sendAI(userMsg, container) {
   }
 }
 function localAIReply(msg) {
-  const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
-  const exp=DATA.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-  const low=String(msg||'').toLowerCase();
-  const goal=DATA.goals[0];
-  const goalPct=goal&&goal.target>0?Math.round(goal.saved/goal.target*100):0;
-  const copy={
+  const transactions=Array.isArray(DATA.transactions)?DATA.transactions:[];
+  const inc=transactions.filter(x=>x.type==="income").reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const exp=transactions.filter(x=>x.type==="expense").reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const balance=inc-exp;
+  const goal=(Array.isArray(DATA.goals)?DATA.goals:[])[0];
+  const low=String(msg||"").toLowerCase();
+  const lang=LANG||"ru";
+  const is=(...words)=>words.some(w=>low.includes(w));
+  const money=fmtAmt;
+  const pct=inc>0?Math.round(balance/inc*100):null;
+  const labels={
     ru:{
-      save:`💰 Вы можете сравнить разные суммы регулярных накоплений в разделе «Симулятор будущего». Учтённый баланс сейчас: ${fmtAmt(inc-exp)}.`,
-      expense:`📊 Внесённые расходы: ${fmtAmt(exp)}. Посмотрите раздел «Статистика», чтобы увидеть распределение по категориям.`,
-      goal:goal?`🎯 Цель «${goal.name}» заполнена на ${goalPct}%. Симулятор поможет сравнить варианты регулярных взносов.`:'🎯 Создайте цель с суммой и сроком в разделе «Цели».',
-      invest:'📘 Я могу объяснить базовые понятия риска, диверсификации и инфляции. Это учебная информация, а не рекомендация покупать активы.',
-      general:`💡 Учтённый баланс: ${fmtAmt(inc-exp)}. Я могу объяснить расходы, цели, бюджет и базовые финансовые понятия.`
+      greeting:"Я могу разобрать твой бюджет по введённым данным, объяснить финансовые понятия и помочь составить план. Уточни сумму, срок или категорию — тогда расчёт будет точнее.",
+      budget:"Твой учтённый итог: доходы "+money(inc)+", расходы "+money(exp)+", разница "+money(balance)+". "+(pct===null?"Пока мало данных о доходах, чтобы оценить долю остатка.":"От доходов осталось около "+pct+"%.")+" Проверь, что внесены все операции за один и тот же период. Затем раздели расходы на обязательные и гибкие и выбери одну категорию, которую можно пересмотреть без ущерба базовым потребностям.",
+      saving:"Для плана накоплений задай три параметра: цель, срок и посильный регулярный взнос. "+(goal?"Твоя первая цель — «"+goal.name+"»: уже накоплено "+money(goal.saved)+" из "+money(goal.target)+".":"У тебя пока нет финансовой цели — её можно создать в разделе «Цели».")+" Не откладывай деньги, которые нужны на необходимые расходы; сначала оцени реальный свободный остаток.",
+      goal:goal?"Первая цель «"+goal.name+"» выполнена на "+(goal.target>0?Math.round(goal.saved/goal.target*100):0)+"%. Осталось "+money(Math.max(0,goal.target-goal.saved))+". Раздели остаток на число месяцев до срока — так получишь ориентир ежемесячного взноса.":"Создай цель в разделе «Цели»: укажи название, сумму и желаемый срок. После этого можно рассчитать регулярный взнос.",
+      spending:"Учтённые расходы составляют "+money(exp)+". Открой «Статистика» и отсортируй категории по сумме. Сначала проверь регулярные списания и подписки, которыми не пользуешься. Не сокращай необходимые траты на здоровье, питание или безопасность ради красивого процента.",
+      inflation:"Инфляция — общий рост цен, из-за которого на ту же сумму со временем можно купить меньше. Чтобы сравнить варианты хранения денег, учитывай не только номинальный процент, но и инфляцию, комиссии, налоги, срок и возможность снять средства. Любая оценка будущей доходности остаётся неопределённой.",
+      credit:"Перед кредитным обязательством сравни полную стоимость, ставку, срок, комиссии, штрафы, график и условия досрочного погашения. Проверь, останутся ли деньги на необходимые расходы при каждом платеже. Не подписывай договор, который не понимаешь; попроси взрослого или независимого специалиста помочь прочитать условия.",
+      safety:"Не сообщай никому PIN, пароль и одноразовые коды из SMS или приложения. Не переходи по неожиданным ссылкам и не устанавливай приложения по просьбе звонящего. Самостоятельно открой официальное приложение банка или позвони по номеру с карты/официального сайта.",
+      invest:"Инвестиции связаны с риском: стоимость может снижаться, а прошлые результаты не гарантируют будущих. Для начала изучи риск, диверсификацию, ликвидность, комиссии и инфляцию. Не вкладывай заёмные или необходимые на повседневную жизнь деньги и не воспринимай это как персональную рекомендацию купить актив.",
+      general:"Сейчас по внесённым данным: доходы "+money(inc)+", расходы "+money(exp)+", баланс "+money(balance)+". Могу помочь с бюджетом, накоплениями, целями, расходами, инфляцией, кредитами и финансовой безопасностью. Напиши конкретный вопрос или сумму и срок."
     },
     kz:{
-      save:`💰 «Болашақ симуляторы» бөлімінде тұрақты жинақтың әртүрлі сомаларын салыстыра аласыз. Есептелген баланс: ${fmtAmt(inc-exp)}.`,
-      expense:`📊 Енгізілген шығыстар: ${fmtAmt(exp)}. Санаттар бойынша бөліністі «Статистика» бөлімінен қараңыз.`,
-      goal:goal?`🎯 «${goal.name}» мақсаты ${goalPct}% орындалды. Симулятор тұрақты жарналарды салыстыруға көмектеседі.`:'🎯 «Мақсаттар» бөлімінде сомасы мен мерзімі көрсетілген мақсат жасаңыз.',
-      invest:'📘 Тәуекел, әртараптандыру және инфляция ұғымдарын түсіндіре аламын. Бұл оқу ақпараты, актив сатып алу жөніндегі кеңес емес.',
-      general:`💡 Есептелген баланс: ${fmtAmt(inc-exp)}. Шығыстар, мақсаттар, бюджет және қаржы негіздері туралы сұрай аласыз.`
+      greeting:"Мен енгізілген деректер бойынша бюджетті талдап, қаржы ұғымдарын түсіндіріп, жоспар құруға көмектесе аламын. Нақты сома мен мерзімді жазсаң, есеп дәлірек болады.",
+      budget:"Енгізілген кіріс: "+money(inc),+" шығыс: "+money(exp)+", айырма: "+money(balance)+". "+(pct===null?"Кіріс үлесін есептеуге дерек жеткіліксіз.":"Кірістің шамамен "+pct+"% қалды.")+" Барлық операция бір кезеңге енгізілгенін тексер.",
+      saving:"Жинақ жоспары үшін мақсатты, мерзімді және тұрақты жарнаны анықта. "+(goal?"Бірінші мақсатың — «"+goal.name+"»: "+money(goal.saved)+" / "+money(goal.target)+".":"Әзірге «Мақсаттар» бөлімінде қаржылық мақсат жасалмаған.")+" Қажетті шығындарға арналған ақшаны жинаққа қоспа.",
+      goal:goal?"«"+goal.name+"» мақсаты "+(goal.target>0?Math.round(goal.saved/goal.target*100):0)+"% орындалды. Қалғаны: "+money(Math.max(0,goal.target-goal.saved))+".":"«Мақсаттар» бөлімінде атауын, сомасын және мерзімін көрсетіп мақсат жаса.",
+      spending:"Енгізілген шығын: "+money(exp)+". «Статистика» бөлімінде санаттарды салыстыр. Алдымен пайдаланбайтын жазылымдар мен тұрақты төлемдерді тексер. Денсаулық пен негізгі қажеттіліктерге зиян келтіретін үнем жасама.",
+      inflation:"Инфляция — тауарлар мен қызметтердің жалпы бағасының өсуі. Ақшаның сатып алу қабілеті төмендеуі мүмкін. Қаржы нұсқаларын салыстырғанда инфляцияны, комиссияны, салықты, мерзімді және ақшаға қол жеткізу шарттарын ескер.",
+      credit:"Несие алдында толық құнын, мөлшерлемесін, мерзімін, комиссиясын, айыппұлын және мерзімінен бұрын өтеу шарттарын салыстыр. Төлемнен кейін негізгі қажеттіліктерге ақша қалатынын тексер. Түсініксіз шартқа қол қойма.",
+      safety:"PIN, құпиясөз және SMS-кодты ешкімге берме. Күмәнді сілтемелерді ашпа. Банкпен тек ресми қосымша немесе ресми сайттағы нөмір арқылы байланыс.",
+      invest:"Инвестицияда тәуекел бар: құны төмендеуі мүмкін, ал өткен нәтиже болашаққа кепіл емес. Тәуекел, әртараптандыру, өтімділік, комиссия және инфляцияны зертте. Қарызға алынған немесе күнделікті қажет ақшаны салма.",
+      general:"Енгізілген деректер: кіріс "+money(inc)+", шығыс "+money(exp)+", айырма "+money(balance)+". Бюджет, жинақ, мақсат, инфляция, несие және қаржылық қауіпсіздік туралы сұрай аласың."
     },
     en:{
-      save:`💰 Compare different regular saving amounts in the Future Simulator. Your recorded balance is ${fmtAmt(inc-exp)}.`,
-      expense:`📊 Recorded expenses: ${fmtAmt(exp)}. Open Statistics to review the category breakdown.`,
-      goal:goal?`🎯 “${goal.name}” is ${goalPct}% complete. The simulator can compare different regular contributions.`:'🎯 Create a goal with a target amount and timeline in the Goals section.',
-      invest:'📘 I can explain risk, diversification, and inflation. This is educational information, not a recommendation to buy assets.',
-      general:`💡 Recorded balance: ${fmtAmt(inc-exp)}. Ask about expenses, goals, budgeting, or basic financial concepts.`
+      greeting:"I can review the data you entered, explain financial concepts, and help build a plan. Include an amount, timeline, or category for a more useful calculation.",
+      budget:"Recorded income: "+money(inc)+", expenses: "+money(exp)+", difference: "+money(balance)+". "+(pct===null?"There is not enough income data to estimate the remaining share.":"About "+pct+"% of recorded income remains.")+" Make sure the transactions cover the same period, then separate essential and flexible expenses.",
+      saving:"Set a goal, timeline, and sustainable regular contribution. "+(goal?"Your first goal is “"+goal.name+"”: "+money(goal.saved)+" saved out of "+money(goal.target)+".":"You have not created a goal yet; use the Goals section.")+" Do not save money needed for essentials.",
+      goal:goal?"Your first goal, “"+goal.name+"”, is "+(goal.target>0?Math.round(goal.saved/goal.target*100):0)+"% complete. Remaining: "+money(Math.max(0,goal.target-goal.saved))+".":"Create a goal with a name, target amount, and timeline in Goals.",
+      spending:"Recorded expenses total "+money(exp)+". Open Statistics and compare categories. Check recurring charges and subscriptions you no longer use. Do not cut essential spending on health, food, or safety just to improve a metric.",
+      inflation:"Inflation is a general rise in prices, which can reduce what the same amount of money can buy. Compare options after considering inflation, fees, taxes, timeline, access, and risk. Future returns are uncertain.",
+      credit:"Before taking on credit, compare total cost, rate, term, fees, penalties, payment schedule, and early repayment terms. Check that essentials remain affordable after each payment. Do not sign terms you do not understand.",
+      safety:"Never share your PIN, password, or one-time codes. Avoid unexpected links and apps suggested by callers. Contact your bank only through its official app or independently verified contact details.",
+      invest:"Investing involves risk: values can fall, and past results do not guarantee future returns. Learn about risk, diversification, liquidity, fees, and inflation. Do not invest borrowed or essential living money.",
+      general:"Based on your entries: income "+money(inc)+", expenses "+money(exp)+", balance "+money(balance)+". Ask about budgeting, saving, goals, spending, inflation, credit, or financial safety."
     }
-  }[LANG]||null;
-  const c=copy||{
-    save:'Compare regular saving amounts in the Future Simulator.',
-    expense:'Review the category breakdown in Statistics.',
-    goal:'Create a goal with a target and timeline.',
-    invest:'I can explain financial concepts, not recommend assets.',
-    general:'Ask about expenses, goals, and budgeting.'
   };
-  if(low.includes('накоп')||low.includes('сберег')||low.includes('save')) return c.save;
-  if(low.includes('расход')||low.includes('трат')||low.includes('expens')) return c.expense;
-  if(low.includes('цел')||low.includes('goal')) return c.goal;
-  if(low.includes('инвест')||low.includes('invest')) return c.invest;
+  const c=labels[lang]||labels.ru;
+  if(is("привет","здравств","hello","hi ","сәлем")) return c.greeting;
+  if(is("бюдж","budget","распредел")) return c.budget;
+  if(is("накоп","сберег","save","saving")) return c.saving;
+  if(is("цел","goal","мақсат")) return c.goal;
+  if(is("расход","трат","покуп","подпис","spend","expense")) return c.spending;
+  if(is("инфляц","inflation")) return c.inflation;
+  if(is("кредит","заём","займ","loan","credit")) return c.credit;
+  if(is("мошен","безопас","код из","sms","скам","scam","қауіпсіз")) return c.safety;
+  if(is("инвест","invest","акци","облигац")) return c.invest;
   return c.general;
 }
 
