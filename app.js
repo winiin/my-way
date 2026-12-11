@@ -1003,17 +1003,17 @@ function showApp() {
 // ── TRANSACTION PARSER ─────────────────
 function parseTx(text) {
   text = String(text || '').trim();
-  const amountMatch = text.match(/(?:^|\\s)(\\d[\\d\\s]*(?:[.,]\\d{1,3})*(?:\\s*(?:тыс(?:яч)?|мың|k|к))?(?:\\s*(?:₸|тг|KZT|USD|EUR))?)(?=$|\\s)/i);
+  const amountMatch = text.match(/(?:^|\s)(\d[\d\s]*(?:[.,]\d{1,3})*(?:\s*(?:тыс(?:яч)?|мың|k|к))?(?:\s*(?:₸|тг|KZT|USD|EUR))?)(?=$|\s)/i);
   if (!amountMatch) return null;
 
   function parseTransactionAmount(value) {
-    let raw = String(value || '').toLowerCase().replace(/\\s/g, '');
+    let raw = String(value || '').toLowerCase().replace(/\s/g, '');
     const multiplier = /(?:тыс(?:яч)?|мың|k|к)/.test(raw) ? 1000 : 1;
     raw = raw.replace(/(?:тыс(?:яч)?|мың|k|к)/g, '').replace(/[^0-9.,]/g, '');
-    if (!raw || !/\\d/.test(raw)) return null;
+    if (!raw || !/\d/.test(raw)) return null;
 
     const commas = (raw.match(/,/g) || []).length;
-    const dots = (raw.match(/\\./g) || []).length;
+    const dots = (raw.match(/\./g) || []).length;
     let normalized;
     if (commas && dots) {
       const decimalIndex = Math.max(raw.lastIndexOf(','), raw.lastIndexOf('.'));
@@ -1040,7 +1040,7 @@ function parseTx(text) {
 
   const amount = parseTransactionAmount(amountMatch[1]);
   if (amount === null) return null;
-  let desc = text.replace(amountMatch[1], '').replace(/(?:₸|тг|KZT|USD|EUR)/gi, '').trim() || 'Покупка';
+  const desc = text.replace(amountMatch[1], '').replace(/(?:₸|тг|KZT|USD|EUR)/gi, '').trim() || 'Покупка';
   const low = desc.toLowerCase();
   const incKW = ['зарплат','salary','жалақы','доход','income','табыс','премия','аванс','кешбэк','cashback','возврат','refund','пришло','стипендия','stipend','перевод от','transfer from'];
   let type = 'expense', cat = 'Прочее';
