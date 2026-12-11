@@ -1840,7 +1840,11 @@ function renderDashboard() {
   const bal=inc-exp;
   const savePct=inc>0?Math.round((bal/inc)*100):null;
   const activeGoal=DATA.goals.find(g=>g.id===DATA.activeGoalId);
-  const waypointPct=activeGoal?Math.min(100,Math.round((activeGoal.saved/Math.max(1,activeGoal.target))*100)):Math.max(0,Math.min(100,savePct||0));
+  const waypointPct=activeGoal?Math.min(100,Math.max(0,Math.round((activeGoal.saved/Math.max(1,activeGoal.target))*100))):0;
+  const nextWaypoint=activeGoal?([25,50,75,100].find(mark=>waypointPct<mark)||100):25;
+  const waypointCheckpoint=activeGoal
+    ? (LANG==='kz'?('КЕЛЕСІ БЕЛЕС · '+nextWaypoint+'%'):LANG==='en'?('NEXT CHECKPOINT · '+nextWaypoint+'%'):('СЛЕДУЮЩАЯ ВЕХА · '+nextWaypoint+'%'))
+    : (LANG==='kz'?'АЛҒАШҚЫ БЕЛЕС · 25%':LANG==='en'?'FIRST CHECKPOINT · 25%':'ПЕРВАЯ ВЕХА · 25%');
   const waypointTitle=activeGoal
     ? (LANG==='kz'?'Сенің басты бағытың':LANG==='en'?'Your north star':'Твоя северная звезда')
     : (LANG==='kz'?'Бағытыңды таңда':LANG==='en'?'Choose your direction':'Выбери свою северную звезду');
@@ -1899,8 +1903,9 @@ function renderDashboard() {
         <div class="waypoint-title">${waypointTitle}</div>
         <div class="waypoint-detail">${activeGoal?esc(activeGoal.name)+' · ':''}${waypointDetail}</div>
         <div class="waypoint-track"><span style="width:${waypointPct}%"></span></div>
+        <div class="waypoint-checkpoint"><i class="fas fa-diamond"></i> ${waypointCheckpoint}</div>
       </div>
-      <div class="waypoint-progress"><strong>${waypointPct}%</strong><span>${LANG==='kz'?'ЖОЛ':LANG==='en'?'ROUTE':'ПУТЬ'}</span></div>
+      <div class="waypoint-progress"><strong>${activeGoal?waypointPct+'%':'—'}</strong><span>${LANG==='kz'?'ЖОЛ':LANG==='en'?'ROUTE':'ПУТЬ'}</span></div>
     </section>
     ${DATA.cards.length?`
     <div class="card" style="margin-bottom:14px;">
