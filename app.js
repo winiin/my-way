@@ -3068,6 +3068,7 @@ function initAIChat() {
   const win=document.getElementById('aiWindow');
   const tog=document.getElementById('aiToggle');
   const cls=document.getElementById('aiClose');
+  const memoryClear=document.getElementById('aiMemoryClear');
   const send=document.getElementById('aiSend');
   const inp=document.getElementById('aiInput');
   const msgs=document.getElementById('aiMessages');
@@ -3091,6 +3092,9 @@ function initAIChat() {
     if(show)win.style.flexDirection='column';
   });
   if(cls) cls.addEventListener('click',()=>{if(win)win.style.display='none';});
+  if(memoryClear) memoryClear.addEventListener('click',()=>{
+    if(confirm(LANG==='kz'?'Жеке AI жадын тазалайсыз ба?':LANG==='en'?'Clear personal AI memory?':'Очистить личную память ИИ?')) clearAIMemory();
+  });
 
   const doSend=()=>{
     const msg=inp.value.trim(); if(!msg) return; inp.value='';
@@ -3104,6 +3108,7 @@ function initAIChat() {
 }
 
 async function sendAI(userMsg, container) {
+  await loadAIMemory();
   const typing=document.createElement('div');
   typing.className='ai-msg ai-msg-bot';
   typing.innerHTML='<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>';
