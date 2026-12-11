@@ -472,6 +472,50 @@ let _saveDebounce = null;
 let _lastSyncFailed = false;
 let _cloudSyncStatus = 'local';
 
+function createCloudSaveQueue(saveFn) {
+  let pending = Promise.resolve();
+  return {
+    enqueue(userId, snapshot) {
+      const task = pending.catch(() => {}).then(() => saveFn(userId, snapshot));
+      pending = task;
+      return task;
+    },
+    flush() { return pending; }
+  };
+}
+const _cloudSaveQueue = createCloudSaveQueue((userId, snapshot) => window.MYWAY_CLOUD.saveData(userId, snapshot));
+
+async function flushPendingCloudSave() {
+  if (_saveDebounce) {
+    clearTimeout(_saveDebounce);
+    _saveDebounce = null;
+    if (CUR_USER && !CUR_USER.isGuest && window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
+      const userId = CUR_USER.id;
+      const snapshot = JSON.parse(JSON.stringify(DATA));
+      try {
+        await _cloudSaveQueue.enqueue(userId, snapshot);
+        if (CUR_USER?.id === userId) _cloudSyncStatus = 'saved';
+      } catch (error) {
+        if (CUR_USER?.id === userId) _cloudSyncStatus = 'error';
+        console.warn('[MY WAY] Final cloud save failed; local backup remains on this device.', error);
+        return false;
+      }
+    } else if (CUR_USER && !CUR_USER.isGuest && API_BASE) {
+      try {
+        await apiFetch('/data', {method:'PUT', body:JSON.stringify({data:DATA})});
+      } catch (error) {
+        console.warn('[MY WAY] Final server save failed; local backup remains on this device.', error);
+        return false;
+      }
+    }
+  }
+  try { await _cloudSaveQueue.flush(); return true; }
+  catch (error) {
+    console.warn('[MY WAY] Pending cloud save failed; local backup remains on this device.', error);
+    return false;
+  }
+}
+
 // saveData() остаётся синхронной (её вызывают из десятков мест в коде
 // сразу после изменения DATA), поэтому: 1) мгновенно пишем в локальный
 // кэш, чтобы UI не терял данные при обрыве связи, 2) с debounce
@@ -496,16 +540,22 @@ function saveData() {
   if(window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
     _cloudSyncStatus = 'pending';
     clearTimeout(_saveDebounce);
+    const userId = CUR_USER.id;
+    const userEmail = CUR_USER.email;
+    const snapshot = JSON.parse(JSON.stringify(DATA));
     _saveDebounce = setTimeout(async()=>{
+      _saveDebounce = null;
       try {
-        await window.MYWAY_CLOUD.saveData(CUR_USER.id, DATA);
-        _cloudSyncStatus = 'saved';
-        setLocalCache(CUR_USER.email, DATA);
+        await _cloudSaveQueue.enqueue(userId, snapshot);
+        if(CUR_USER?.id === userId) {
+          _cloudSyncStatus = 'saved';
+          setLocalCache(userEmail, snapshot);
+        }
       } catch(error) {
-        _cloudSyncStatus = 'error';
+        if(CUR_USER?.id === userId) _cloudSyncStatus = 'error';
         console.warn('[MY WAY] Cloud sync failed; local backup remains on this device.', error);
       }
-      if(document.getElementById('app') && !document.getElementById('app').classList.contains('hidden')) renderFooter();
+      if(CUR_USER?.id === userId && document.getElementById('app') && !document.getElementById('app').classList.contains('hidden')) renderFooter();
     }, 650);
     return;
   }
@@ -1027,6 +1077,8 @@ async function doRegister() {
 }
 
 async function doLogout() {
+  const cloudSaveOk = await flushPendingCloudSave();
+  if (!cloudSaveOk) alert('Не удалось подтвердить сохранение в облаке. Локальная копия осталась на этом устройстве; перед входом на другом устройстве скачайте резервную копию.');
   if(window.MYWAY_CLOUD?.isConfigured) {
     try { await window.MYWAY_CLOUD.signOut(); } catch(error) { console.warn('[MY WAY] Sign-out error.', error); }
   }
