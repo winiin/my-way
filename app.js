@@ -1323,6 +1323,7 @@ const TABS=[
 let TAB='dashboard';
 
 function renderAll() {
+  initTabNavigation();
   renderNav();
   renderSBUser();
   renderHeader();
@@ -1354,22 +1355,37 @@ function renderNav() {
     </button>`;
   }
 
-  [nav,mobileNav].filter(Boolean).forEach(container=>{
-    container.querySelectorAll('[data-tab]').forEach(btn=>{
-      btn.addEventListener('click',function(){
-        const id=this.dataset.tab;
-        if(id==='__more'){
-          document.getElementById('sidebar').classList.add('open');
-          return;
-        }
-        TAB=id;
-        renderNav();
-        renderHeader();
-        renderActiveTab(TAB);
-        document.getElementById('sidebar').classList.remove('open');
-      });
-    });
-  });
+}
+
+// Use one capture-phase delegated handler so tab clicks keep working after
+// navigation markup is rebuilt (including the mobile navigation).
+let _tabNavigationInitialized = false;
+function initTabNavigation() {
+  if (_tabNavigationInitialized) return;
+  _tabNavigationInitialized = true;
+  document.addEventListener('click', function(event) {
+    const button = event.target && event.target.closest
+      ? event.target.closest('[data-tab]')
+      : null;
+    if (!button) return;
+    const nav = document.getElementById('nav');
+    const mobileNav = document.getElementById('mobileNav');
+    if (!(nav && nav.contains(button)) && !(mobileNav && mobileNav.contains(button))) return;
+    const id = button.dataset.tab;
+    if (!id) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (id === '__more') {
+      document.getElementById('sidebar')?.classList.add('open');
+      return;
+    }
+    if (!TABS.some(item => item.id === id)) return;
+    TAB = id;
+    renderNav();
+    renderHeader();
+    renderActiveTab(TAB);
+    document.getElementById('sidebar')?.classList.remove('open');
+  }, true);
 }
 
 function renderSBUser() {
