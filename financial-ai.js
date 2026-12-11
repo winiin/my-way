@@ -3,19 +3,53 @@
 
 const MONEY = '(\\d[\\d\\s.,]*\\s*(?:тыс(?:яч)?|мың|k|к)?|\\d[\\d.,]*\\s*(?:₸|тг))';
 
+function parseLocalizedAmount(value) {
+  const raw = String(value || '').toLowerCase().replace(/\s/g, '');
+  const multiplier = /(?:тыс(?:яч)?|мың|к|k)/.test(raw) ? 1000 : 1;
+  const numeric = raw.replace(/[^0-9.,]/g, '');
+  if (!numeric || !/\d/.test(numeric)) return null;
+
+  const commaCount = (numeric.match(/,/g) || []).length;
+  const dotCount = (numeric.match(/\./g) || []).length;
+  let normalized;
+
+  if (commaCount && dotCount) {
+    // When both separators appear, the last one is treated as the decimal mark.
+    const decimalIndex = Math.max(numeric.lastIndexOf(','), numeric.lastIndexOf('.'));
+    const integerPart = numeric.slice(0, decimalIndex).replace(/[.,]/g, '');
+    const fractionPart = numeric.slice(decimalIndex + 1).replace(/[.,]/g, '');
+    normalized = fractionPart ? integerPart + '.' + fractionPart : integerPart;
+  } else {
+    const separator = commaCount ? ',' : dotCount ? '.' : null;
+    if (!separator) {
+      normalized = numeric;
+    } else {
+      const parts = numeric.split(separator);
+      const trailing = parts[parts.length - 1];
+      const isGroupedThousands = parts.length > 1 &&
+        parts.slice(1).every(part => part.length === 3) &&
+        parts[0].length >= 1 && !(parts[0] === '0' && parts.length === 2);
+      if (isGroupedThousands) normalized = parts.join('');
+      else if (parts.length > 2) normalized = parts.slice(0, -1).join('') + '.' + trailing;
+      else normalized = parts[0] + '.' + trailing;
+    }
+  }
+
+  const number = Number(normalized);
+  if (!Number.isFinite(number) || number <= 0) return null;
+  return Math.round(number * multiplier);
+}
+
 function amountFrom(text, patterns) {
   for (const pattern of patterns) {
     const match = text.match(pattern);
     if (match && match[1]) {
-      const raw = match[1].toLowerCase().replace(/\s/g, '').replace(',', '.');
-      const suffix = /(?:тыс|мың|к|k)/.test(raw);
-      const number = Number(raw.replace(/[^0-9.]/g, ''));
-      if (Number.isFinite(number) && number > 0) return Math.round(number * (suffix ? 1000 : 1));
+      const amount = parseLocalizedAmount(match[1]);
+      if (amount !== null) return amount;
     }
   }
   return null;
 }
-
 function parsePeriodMonths(text) {
   const year = text.match(/(\d+(?:[.,]\d+)?)\s*(?:лет|года|год|жыл(?:ға|да)?|years?|yrs?)/i);
   if (year) return Math.round(Number(year[1].replace(',', '.')) * 12);
