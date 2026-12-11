@@ -1007,9 +1007,9 @@ function parseTx(text) {
   if (!amountMatch) return null;
 
   function parseTransactionAmount(value) {
-    let raw = String(value || '').toLowerCase().replace(/\s/g, '');
-    const multiplier = /(?:тыс(?:яч)?|мың|k|к)/.test(raw) ? 1000 : 1;
-    raw = raw.replace(/(?:тыс(?:яч)?|мың|k|к)/g, '').replace(/[^0-9.,]/g, '');
+    let raw = String(value || '').toLowerCase().replace(/\s/g, '').replace(/(?:₸|тг|kzt|usd|eur)$/i, '');
+    const multiplier = /(?:тыс(?:яч)?|мың|k|к)$/.test(raw) ? 1000 : 1;
+    raw = raw.replace(/(?:тыс(?:яч)?|мың|k|к)$/, '').replace(/[^0-9.,]/g, '');
     if (!raw || !/\d/.test(raw)) return null;
 
     const commas = (raw.match(/,/g) || []).length;
