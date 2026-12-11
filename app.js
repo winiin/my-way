@@ -12,7 +12,7 @@ const L = {
     loginBtn:'Войти', registerBtn:'Создать аккаунт',
     emailPh:'Email', passPh:'Пароль', namePh:'Ваше имя', passPh2:'Пароль',
     demo:'На GitHub Pages аккаунт хранится в этом браузере.',
-    nav:{dashboard:'Дашборд',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего',habits:'Привычки',tasks:'Задачи',games:'Мини-игры',learning:'Обучение',shop:'Магазин',more:'Ещё'},
+    nav:{dashboard:'Дашборд',universe:'Вселенная MY WAY',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего',habits:'Привычки',tasks:'Задачи',games:'Мини-игры',learning:'Обучение',shop:'Магазин',more:'Ещё'},
     balance:'Баланс', income:'Доходы', expense:'Расходы',
     txTitle:'Добавить операцию', txPh:'"Кофе 350" или "Зарплата 200000"',
     addBtn:'Добавить', clearBtn:'Очистить',
@@ -67,7 +67,7 @@ const L = {
     loginBtn:'Кіру', registerBtn:'Аккаунт жасау',
     emailPh:'Email', passPh:'Құпия сөз', namePh:'Атыңыз', passPh2:'Құпия сөз',
     demo:'GitHub Pages нұсқасында аккаунт осы браузерде сақталады.',
-    nav:{dashboard:'Басты',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы',habits:'Әдеттер',tasks:'Тапсырмалар',games:'Шағын ойындар',learning:'Оқу',shop:'Дүкен',more:'Тағы'},
+    nav:{dashboard:'Басты',universe:'MY WAY әлемі',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы',habits:'Әдеттер',tasks:'Тапсырмалар',games:'Шағын ойындар',learning:'Оқу',shop:'Дүкен',more:'Тағы'},
     balance:'Баланс', income:'Кірістер', expense:'Шығыстар',
     txTitle:'Операция қосу', txPh:'"Кофе 350" немесе "Жалақы 200000"',
     addBtn:'Қосу', clearBtn:'Тазалау',
@@ -122,7 +122,7 @@ const L = {
     loginBtn:'Login', registerBtn:'Create account',
     emailPh:'Email', passPh:'Password', namePh:'Your name', passPh2:'Password',
     demo:'On GitHub Pages, your account stays in this browser.',
-    nav:{dashboard:'Dashboard',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator',habits:'Habits',tasks:'Tasks',games:'Mini-games',learning:'Learning',shop:'Shop',more:'More'},
+    nav:{dashboard:'Dashboard',universe:'MY WAY Universe',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator',habits:'Habits',tasks:'Tasks',games:'Mini-games',learning:'Learning',shop:'Shop',more:'More'},
     balance:'Balance', income:'Income', expense:'Expenses',
     txTitle:'Add transaction', txPh:'"Coffee 350" or "Salary 200000"',
     addBtn:'Add', clearBtn:'Clear',
@@ -1299,9 +1299,96 @@ function exportReport() {
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`MyWay_${Date.now()}.txt`; a.click(); URL.revokeObjectURL(a.href);
 }
 
+// ── FINANCIAL UNIVERSE ──────────────────
+function renderUniverseTab() {
+  const goals=Array.isArray(DATA.goals)?DATA.goals:[];
+  const habits=Array.isArray(DATA.habits)?DATA.habits:[];
+  const tasks=Array.isArray(DATA.tasks)?DATA.tasks:[];
+  const tx=Array.isArray(DATA.transactions)?DATA.transactions:[];
+  const completedTasks=tasks.filter(x=>x.completed).length;
+  const completedHabits=habits.filter(x=>(x.completedDates||[]).length>0).length;
+  const achieved=Object.values(DATA.achievements||{}).filter(Boolean).length;
+  const active=goals.find(g=>g.id===DATA.activeGoalId)||goals[0]||null;
+  const goalPct=active?Math.max(0,Math.min(100,Math.round((Number(active.saved)||0)/Math.max(1,Number(active.target)||1)*100))):0;
+  const income=tx.filter(x=>x.type==='income').reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const expense=tx.filter(x=>x.type==='expense').reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const savingsRate=income>0?Math.round((income-expense)/income*100):0;
+  const lang=LANG||'ru';
+  const copy={
+    ru:{eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Твоя вселенная решений',desc:'Каждая цель, привычка и полезное действие — часть твоего маршрута.',goal:'ЦЕЛЬ',habits:'ПРИВЫЧКИ',tasks:'ЗАДАЧИ',achievements:'ДОСТИЖЕНИЯ',activity:'ФИНАНАНСОВАЯ АКТИВНОСТЬ',empty:'Создай первую цель — и здесь загорится твоя первая звезда.',openGoal:'Открыть цели',goalProgress:'Прогресс главной цели',noGoal:'Главная звезда ещё не выбрана',explore:'Исследуй свои модули',goals:'Цели',routine:'Привычки',focus:'Задачи',dna:'Финансовый профиль',simulator:'Симулятор будущего',next:'Следующий шаг',nextText:'Выбери одну небольшую цель и двигайся к ней постепенно.',route:'ТВОЙ МАРШРУТ',planetGoal:'Главная цель',planetHabits:'Ежедневный ритм',planetTasks:'Фокус и действия',planetWisdom:'Финансовые знания'},
+    kz:{eyebrow:'MY WAY · СЕНІҢ ҚАРЖЫ ӘЛЕМІҢ',title:'Сенің қаржылық әлемің',desc:'Әр мақсат, әдет және пайдалы әрекет — сенің жолыңның бір бөлігі.',goal:'МАҚСАТ',habits:'ӘДЕТТЕР',tasks:'ТАПСЫРМАЛАР',achievements:'ЖЕТІСТІКТЕР',activity:'ҚАРЖЫЛЫҚ БЕЛСЕНДІЛІК',empty:'Алғашқы мақсатыңды құр — бірінші жұлдызың жанады.',openGoal:'Мақсаттарды ашу',goalProgress:'Басты мақсаттың барысы',noGoal:'Басты жұлдыз әлі таңдалмады',explore:'Модульдерді зертте',goals:'Мақсаттар',routine:'Әдеттер',focus:'Тапсырмалар',dna:'Қаржылық профиль',simulator:'Болашақ симуляторы',next:'Келесі қадам',nextText:'Бір шағын мақсат таңдап, оған біртіндеп жақында.',route:'СЕНІҢ ЖОЛЫҢ',planetGoal:'Басты мақсат',planetHabits:'Күнделікті ырғақ',planetTasks:'Назар мен әрекет',planetWisdom:'Қаржы білімі'},
+    en:{eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Your universe of decisions',desc:'Every goal, habit and useful action becomes part of your route.',goal:'GOAL',habits:'HABITS',tasks:'TASKS',achievements:'ACHIEVEMENTS',activity:'FINANCIAL ACTIVITY',empty:'Create your first goal and light up your first star.',openGoal:'Open goals',goalProgress:'Main goal progress',noGoal:'Your north star is waiting to be chosen',explore:'Explore your modules',goals:'Goals',routine:'Habits',focus:'Tasks',dna:'Financial DNA',simulator:'Future simulator',next:'Your next step',nextText:'Choose one small goal and move towards it steadily.',route:'YOUR ROUTE',planetGoal:'Main goal',planetHabits:'Daily rhythm',planetTasks:'Focus and action',planetWisdom:'Financial knowledge'}
+  }[lang]||null;
+  const x=copy||{
+    eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Your universe of decisions',desc:'Every goal, habit and useful action becomes part of your route.',
+    goal:'GOAL',habits:'HABITS',tasks:'TASKS',achievements:'ACHIEVEMENTS',activity:'FINANCIAL ACTIVITY',empty:'Create your first goal and light up your first star.',
+    openGoal:'Open goals',goalProgress:'Main goal progress',noGoal:'Your north star is waiting to be chosen',explore:'Explore your modules',goals:'Goals',routine:'Habits',focus:'Tasks',dna:'Financial DNA',simulator:'Future simulator',
+    next:'Your next step',nextText:'Choose one small goal and move towards it steadily.',route:'YOUR ROUTE',planetGoal:'Main goal',planetHabits:'Daily rhythm',planetTasks:'Focus and action',planetWisdom:'Financial knowledge'
+  };
+  const nodes=[
+    {id:'goals',icon:'✦',name:x.planetGoal,detail:active?esc(active.name):x.noGoal,stat:active?goalPct+'%':'—',className:'planet-goal'},
+    {id:'habits',icon:'☼',name:x.planetHabits,detail:habits.length+' · '+x.habits.toLowerCase(),stat:completedHabits+'/'+habits.length,className:'planet-habits'},
+    {id:'tasks',icon:'⌁',name:x.planetTasks,detail:tasks.length+' · '+x.tasks.toLowerCase(),stat:completedTasks+'/'+tasks.length,className:'planet-tasks'},
+    {id:'financialDNA',icon:'◇',name:x.planetWisdom,detail:x.dna,stat:achieved+'/9',className:'planet-wisdom'}
+  ];
+  const incLabel=fmtAmt(income), expLabel=fmtAmt(expense);
+  document.getElementById('content').innerHTML=`
+    <section class="universe-hero">
+      <div class="universe-stars" aria-hidden="true"></div>
+      <div class="universe-heading">
+        <div class="universe-eyebrow"><span></span>${x.eyebrow}</div>
+        <h2>${x.title}</h2><p>${x.desc}</p>
+      </div>
+      <div class="universe-map" role="group" aria-label="Financial universe map">
+        <svg class="universe-links" viewBox="0 0 600 330" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M300 165 L145 76 L455 76 L145 254 L455 254 L300 165" />
+          <path d="M145 76 L455 254 M455 76 L145 254" class="universe-link-soft"/>
+        </svg>
+        <div class="universe-sun"><span>✦</span><small>MY WAY</small></div>
+        ${nodes.map((n,i)=>`<button type="button" class="universe-node ${n.className}" data-universe-tab="${n.id}" aria-label="${esc(n.name)}">
+          <span class="universe-node-orbit"></span><span class="universe-node-core">${n.icon}</span>
+          <strong>${esc(n.name)}</strong><small>${n.stat}</small>
+        </button>`).join('')}
+      </div>
+      <div class="universe-route-label"><span></span>${x.route}<span></span></div>
+    </section>
+    <div class="universe-stats">
+      <article class="card universe-stat"><span>${x.goal}</span><strong>${goals.length}</strong><small>${active?goalPct+'% · '+esc(active.name):x.noGoal}</small></article>
+      <article class="card universe-stat"><span>${x.habits}</span><strong>${habits.length}</strong><small>${completedHabits} with progress</small></article>
+      <article class="card universe-stat"><span>${x.tasks}</span><strong>${completedTasks}/${tasks.length}</strong><small>${x.achievements}: ${achieved}/9</small></article>
+    </div>
+    <div class="grid2 universe-bottom">
+      <section class="card universe-insight">
+        <div class="clbl"><i class="fas fa-compass"></i> ${x.next}</div>
+        <p>${active?(lang==='kz'?'Мақсатқа дейін ':lang==='en'?'Next milestone: ':'До следующей вехи: ')+fmtAmt(Math.max(0,Number(active.target)-Number(active.saved))):(x.nextText)}</p>
+        ${active?`<div class="universe-progress"><span style="width:${goalPct}%"></span></div><small>${x.goalProgress}: ${goalPct}%</small>`: `<button class="btn btn-primary" type="button" data-universe-tab="goals">${x.openGoal}</button>`}
+      </section>
+      <section class="card universe-insight">
+        <div class="clbl"><i class="fas fa-chart-line"></i> ${x.activity}</div>
+        <div class="universe-money"><span>↗ ${incLabel}</span><span>↘ ${expLabel}</span></div>
+        <small>${lang==='kz'?'Жинақ үлесі':lang==='en'?'Savings rate':'Норма сбережений'}: ${income>0?savingsRate+'%':'—'}</small>
+      </section>
+    </div>
+    <div class="card universe-explore">
+      <div class="card-hdr"><div class="clbl"><i class="fas fa-satellite"></i> ${x.explore}</div></div>
+      <div class="universe-shortcuts">
+        <button type="button" data-universe-tab="financialDNA"><i class="fas fa-fingerprint"></i><span>${x.dna}</span><i class="fas fa-arrow-up-right-from-square"></i></button>
+        <button type="button" data-universe-tab="futureSimulator"><i class="fas fa-chart-line"></i><span>${x.simulator}</span><i class="fas fa-arrow-up-right-from-square"></i></button>
+        <button type="button" data-universe-tab="goals"><i class="fas fa-bullseye"></i><span>${x.goals}</span><i class="fas fa-arrow-up-right-from-square"></i></button>
+      </div>
+    </div>`;
+  document.querySelectorAll('[data-universe-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+    const tab=btn.dataset.universeTab;
+    if(!TABS.some(item=>item.id===tab)) return;
+    TAB=tab;renderNav();renderHeader();renderActiveTab(tab);
+    document.getElementById('sidebar')?.classList.remove('open');
+  }));
+}
+
 // ── NAVIGATION ─────────────────────────
 const TABS=[
   {id:'dashboard',    icon:'fa-chart-pie'},
+  {id:'universe',     icon:'fa-star'},
   {id:'transactions', icon:'fa-list-ul'},
   {id:'cards',        icon:'fa-credit-card'},
   {id:'deposits',     icon:'fa-piggy-bank'},
@@ -1458,7 +1545,7 @@ function initMobileToggle() {
 
 function renderActiveTab(tab) {
   const content=document.getElementById('content');
-  const fns={dashboard:renderDashboard,transactions:renderTxTab,cards:renderCardsTab,
+  const fns={dashboard:renderDashboard,universe:renderUniverseTab,transactions:renderTxTab,cards:renderCardsTab,
     deposits:renderDepositsTab,stats:renderStatsTab,goals:renderGoalsTab,
     gamification:renderGamTab,ai:renderAITab,tips:renderTipsTab,import:renderImportTab,
     credits:renderCreditsTab,
