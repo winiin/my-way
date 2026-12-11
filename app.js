@@ -3270,65 +3270,102 @@ async function sendAI(userMsg, container) {
   }
 }
 function localAIReply(msg) {
-  const transactions=Array.isArray(DATA.transactions)?DATA.transactions:[];
-  const inc=transactions.filter(x=>x.type==="income").reduce((s,x)=>s+(Number(x.amount)||0),0);
-  const exp=transactions.filter(x=>x.type==="expense").reduce((s,x)=>s+(Number(x.amount)||0),0);
-  const balance=inc-exp;
-  const goal=(Array.isArray(DATA.goals)?DATA.goals:[])[0];
-  const low=String(msg||"").toLowerCase();
-  const lang=LANG||"ru";
-  const is=(...words)=>words.some(w=>low.includes(w));
-  const money=fmtAmt;
-  const pct=inc>0?Math.round(balance/inc*100):null;
-  const labels={
-    ru:{
-      greeting:"Я могу разобрать твой бюджет по введённым данным, объяснить финансовые понятия и помочь составить план. Уточни сумму, срок или категорию — тогда расчёт будет точнее.",
-      budget:"Твой учтённый итог: доходы "+money(inc)+", расходы "+money(exp)+", разница "+money(balance)+". "+(pct===null?"Пока мало данных о доходах, чтобы оценить долю остатка.":"От доходов осталось около "+pct+"%.")+" Проверь, что внесены все операции за один и тот же период. Затем раздели расходы на обязательные и гибкие и выбери одну категорию, которую можно пересмотреть без ущерба базовым потребностям.",
-      saving:"Для плана накоплений задай три параметра: цель, срок и посильный регулярный взнос. "+(goal?"Твоя первая цель — «"+goal.name+"»: уже накоплено "+money(goal.saved)+" из "+money(goal.target)+".":"У тебя пока нет финансовой цели — её можно создать в разделе «Цели».")+" Не откладывай деньги, которые нужны на необходимые расходы; сначала оцени реальный свободный остаток.",
-      goal:goal?"Первая цель «"+goal.name+"» выполнена на "+(goal.target>0?Math.round(goal.saved/goal.target*100):0)+"%. Осталось "+money(Math.max(0,goal.target-goal.saved))+". Раздели остаток на число месяцев до срока — так получишь ориентир ежемесячного взноса.":"Создай цель в разделе «Цели»: укажи название, сумму и желаемый срок. После этого можно рассчитать регулярный взнос.",
-      spending:"Учтённые расходы составляют "+money(exp)+". Открой «Статистика» и отсортируй категории по сумме. Сначала проверь регулярные списания и подписки, которыми не пользуешься. Не сокращай необходимые траты на здоровье, питание или безопасность ради красивого процента.",
-      inflation:"Инфляция — общий рост цен, из-за которого на ту же сумму со временем можно купить меньше. Чтобы сравнить варианты хранения денег, учитывай не только номинальный процент, но и инфляцию, комиссии, налоги, срок и возможность снять средства. Любая оценка будущей доходности остаётся неопределённой.",
-      credit:"Перед кредитным обязательством сравни полную стоимость, ставку, срок, комиссии, штрафы, график и условия досрочного погашения. Проверь, останутся ли деньги на необходимые расходы при каждом платеже. Не подписывай договор, который не понимаешь; попроси взрослого или независимого специалиста помочь прочитать условия.",
-      safety:"Не сообщай никому PIN, пароль и одноразовые коды из SMS или приложения. Не переходи по неожиданным ссылкам и не устанавливай приложения по просьбе звонящего. Самостоятельно открой официальное приложение банка или позвони по номеру с карты/официального сайта.",
-      invest:"Инвестиции связаны с риском: стоимость может снижаться, а прошлые результаты не гарантируют будущих. Для начала изучи риск, диверсификацию, ликвидность, комиссии и инфляцию. Не вкладывай заёмные или необходимые на повседневную жизнь деньги и не воспринимай это как персональную рекомендацию купить актив.",
-      general:"Сейчас по внесённым данным: доходы "+money(inc)+", расходы "+money(exp)+", баланс "+money(balance)+". Могу помочь с бюджетом, накоплениями, целями, расходами, инфляцией, кредитами и финансовой безопасностью. Напиши конкретный вопрос или сумму и срок."
+  const transactions = Array.isArray(DATA.transactions) ? DATA.transactions : [];
+  const goals = Array.isArray(DATA.goals) ? DATA.goals : [];
+  const low = String(msg || "").toLowerCase().replace(/ё/g, "е");
+  const lang = LANG || "ru";
+  const is = (...words) => words.some(w => low.includes(w));
+  const money = value => fmtAmt(Number(value) || 0);
+  const num = value => Number(value) || 0;
+  const incomes = transactions.filter(x => x.type === "income");
+  const expenses = transactions.filter(x => x.type === "expense");
+  const inc = incomes.reduce((sum, x) => sum + num(x.amount), 0);
+  const exp = expenses.reduce((sum, x) => sum + num(x.amount), 0);
+  const balance = inc - exp;
+  const goal = goals.find(g => num(g.target) > 0) || goals[0];
+  const remaining = goal ? Math.max(0, num(goal.target) - num(goal.saved)) : 0;
+  const progress = goal && num(goal.target) > 0 ? Math.min(100, Math.round(num(goal.saved) / num(goal.target) * 100)) : 0;
+  const categories = {};
+  expenses.forEach(x => {
+    const name = String(x.category || x.cat || (lang === "kz" ? "Басқа" : lang === "en" ? "Other" : "Прочее"));
+    categories[name] = (categories[name] || 0) + num(x.amount);
+  });
+  const topCategories = Object.entries(categories).sort((a,b) => b[1] - a[1]).slice(0,3);
+  const categorySummary = topCategories.length
+    ? topCategories.map(([name, amount]) => name + " — " + money(amount)).join("; ")
+    : "";
+  const pct = inc > 0 ? Math.round(balance / inc * 100) : null;
+  const monthsMatch = low.match(/(\d+)\s*(?:мес|месяц|ай|month)/i);
+  const months = monthsMatch ? Math.max(1, Number(monthsMatch[1])) : 0;
+  const amountMatch = low.match(/(\d[\d\s]*(?:[.,]\d{1,2})?)/);
+  const askedAmount = amountMatch ? Number(amountMatch[1].replace(/\s/g,"").replace(",", ".")) : 0;
+
+  const text = {
+    ru: {
+      intro: "Я работаю в локальном режиме MY WAY: анализирую внесённые операции и помогаю с финансовыми расчётами. Могу ошибаться в понимании свободного текста — если вопрос неоднозначный, уточню.",
+      budget: "По всем операциям, которые сейчас внесены в MY WAY:\n• Доходы: " + money(inc) + "\n• Расходы: " + money(exp) + "\n• Разница: " + money(balance) + (pct === null ? "\nПока нет данных о доходах для расчёта процента остатка." : "\nОстаток относительно внесённых доходов: " + pct + "%.") + "\n\nЭто сумма всех доступных записей, а не обязательно статистика за текущий месяц. Проверь даты операций.",
+      savings: "Чтобы накопить без риска для необходимых расходов, сначала определи реальный свободный остаток после обязательных платежей. " + (goal ? "Текущая цель «" + goal.name + "»: " + money(goal.saved) + " из " + money(goal.target) + " (" + progress + "%). Осталось " + money(remaining) + "." : "У тебя пока нет цели с суммой в разделе «Цели».") + " Выбери посильный взнос и пересматривай его, если меняются доходы или расходы.",
+      goal: goal ? "Твоя цель «" + goal.name + "»:\n• Накоплено: " + money(goal.saved) + "\n• Нужно всего: " + money(goal.target) + "\n• Осталось: " + money(remaining) + "\n• Выполнено: " + progress + "%" : "В разделе «Цели» пока нет цели с суммой. Добавь название и целевую сумму — тогда я смогу считать прогресс и остаток.",
+      spending: "Всего внесено расходов: " + money(exp) + "." + (categorySummary ? "\nСамые крупные категории:\n• " + categorySummary.replace(/; /g, "\n• ") : "\nПока недостаточно данных по категориям.") + "\n\nСравни расходы за одинаковый период. Не урезай необходимые траты на здоровье, питание и безопасность.",
+      inflation: "Инфляция — это общий рост цен, из-за которого одинаковая сумма со временем покупает меньше. Для оценки реальной доходности вычитай влияние инфляции и учитывай комиссии, налоги, срок и риск. Будущую доходность нельзя гарантировать.",
+      credit: "Перед любым кредитным обязательством важно понять полную сумму выплат, ставку, срок, комиссии, штрафы и условия досрочного погашения. Проверь, останутся ли средства на обязательные расходы. Не подписывай непонятные условия — попроси надёжного взрослого или независимого специалиста помочь их разобрать.",
+      safety: "Никому не сообщай PIN, пароль и одноразовые коды. Не открывай неожиданные ссылки и не устанавливай приложения по просьбе незнакомцев. Для связи с банком самостоятельно открой официальное приложение или используй номер с официального сайта.",
+      invest: "Инвестиции могут привести к потере части вложенных денег. Перед изучением инструментов разберись в риске, диверсификации, ликвидности, комиссиях и сроке. Не используй заёмные деньги или средства, необходимые для повседневной жизни. Это объяснение, а не рекомендация покупать актив.",
+      help: "Могу помочь с такими задачами:\n• разобрать доходы и расходы;\n• найти самые крупные категории трат;\n• посчитать прогресс финансовой цели;\n• рассчитать регулярный взнос для накоплений;\n• объяснить инфляцию, кредиты и финансовую безопасность.\n\nНапиши вопрос обычными словами — например: «Сколько нужно откладывать, чтобы накопить 50 000 за 5 месяцев?»"
     },
-    kz:{
-      greeting:"Мен енгізілген деректер бойынша бюджетті талдап, қаржы ұғымдарын түсіндіріп, жоспар құруға көмектесе аламын. Нақты сома мен мерзімді жазсаң, есеп дәлірек болады.",
-      budget:"Енгізілген кіріс: "+money(inc)+", шығыс: "+money(exp)+", айырма: "+money(balance)+". "+(pct===null?"Кіріс үлесін есептеуге дерек жеткіліксіз.":"Кірістің шамамен "+pct+"% қалды.")+" Барлық операция бір кезеңге енгізілгенін тексер.",
-      saving:"Жинақ жоспары үшін мақсатты, мерзімді және тұрақты жарнаны анықта. "+(goal?"Бірінші мақсатың — «"+goal.name+"»: "+money(goal.saved)+" / "+money(goal.target)+".":"Әзірге «Мақсаттар» бөлімінде қаржылық мақсат жасалмаған.")+" Қажетті шығындарға арналған ақшаны жинаққа қоспа.",
-      goal:goal?"«"+goal.name+"» мақсаты "+(goal.target>0?Math.round(goal.saved/goal.target*100):0)+"% орындалды. Қалғаны: "+money(Math.max(0,goal.target-goal.saved))+".":"«Мақсаттар» бөлімінде атауын, сомасын және мерзімін көрсетіп мақсат жаса.",
-      spending:"Енгізілген шығын: "+money(exp)+". «Статистика» бөлімінде санаттарды салыстыр. Алдымен пайдаланбайтын жазылымдар мен тұрақты төлемдерді тексер. Денсаулық пен негізгі қажеттіліктерге зиян келтіретін үнем жасама.",
-      inflation:"Инфляция — тауарлар мен қызметтердің жалпы бағасының өсуі. Ақшаның сатып алу қабілеті төмендеуі мүмкін. Қаржы нұсқаларын салыстырғанда инфляцияны, комиссияны, салықты, мерзімді және ақшаға қол жеткізу шарттарын ескер.",
-      credit:"Несие алдында толық құнын, мөлшерлемесін, мерзімін, комиссиясын, айыппұлын және мерзімінен бұрын өтеу шарттарын салыстыр. Төлемнен кейін негізгі қажеттіліктерге ақша қалатынын тексер. Түсініксіз шартқа қол қойма.",
-      safety:"PIN, құпиясөз және SMS-кодты ешкімге берме. Күмәнді сілтемелерді ашпа. Банкпен тек ресми қосымша немесе ресми сайттағы нөмір арқылы байланыс.",
-      invest:"Инвестицияда тәуекел бар: құны төмендеуі мүмкін, ал өткен нәтиже болашаққа кепіл емес. Тәуекел, әртараптандыру, өтімділік, комиссия және инфляцияны зертте. Қарызға алынған немесе күнделікті қажет ақшаны салма.",
-      general:"Енгізілген деректер: кіріс "+money(inc)+", шығыс "+money(exp)+", айырма "+money(balance)+". Бюджет, жинақ, мақсат, инфляция, несие және қаржылық қауіпсіздік туралы сұрай аласың."
+    kz: {
+      intro: "Мен MY WAY жергілікті режимінде жұмыс істеймін: енгізілген операцияларды талдап, қаржылық есептеулерге көмектесемін. Сұрақ түсініксіз болса, нақтылаймын.",
+      budget: "MY WAY жүйесіне енгізілген барлық операция бойынша:\n• Кіріс: " + money(inc) + "\n• Шығыс: " + money(exp) + "\n• Айырма: " + money(balance) + (pct === null ? "\nПайызды есептеу үшін кіріс дерегі жеткіліксіз." : "\nКіріске қатысты қалдық: " + pct + "%.") + "\n\nБұл барлық енгізілген жазбалардың жиынтығы, тек ағымдағы ай емес. Операциялардың күндерін тексер.",
+      savings: "Жинақ бастамас бұрын міндетті төлемдерден кейін нақты қанша ақша қалатынын есепте. " + (goal ? "Қазіргі мақсатың «" + goal.name + "»: " + money(goal.saved) + " / " + money(goal.target) + " (" + progress + "%). Қалғаны: " + money(remaining) + "." : "Әзірге «Мақсаттар» бөлімінде сомасы көрсетілген мақсат жоқ.") + " Қажетті шығындарға арналған ақшаны жинаққа қоспа.",
+      goal: goal ? "«" + goal.name + "» мақсаты:\n• Жиналды: " + money(goal.saved) + "\n• Мақсат сомасы: " + money(goal.target) + "\n• Қалды: " + money(remaining) + "\n• Орындалды: " + progress + "%" : "«Мақсаттар» бөлімінде сомасы бар мақсат жоқ. Атауы мен қажетті соманы енгіз — прогресті есептей аламын.",
+      spending: "Енгізілген шығын: " + money(exp) + "." + (categorySummary ? "\nЕң үлкен шығын санаттары:\n• " + categorySummary.replace(/; /g, "\n• ") : "\nСанаттар бойынша дерек жеткіліксіз.") + "\n\nБірдей кезеңдерді салыстыр. Денсаулық пен негізгі қажеттіліктерге зиян келтіретін үнем жасама.",
+      inflation: "Инфляция — бағалардың жалпы өсуі, соның салдарынан ақшаға сатып алуға болатын тауар азаяды. Қаржы құралдарын салыстырғанда инфляцияны, комиссияны, салықты, мерзім мен тәуекелді ескер.",
+      credit: "Несие алдында толық төлем сомасын, мөлшерлемені, мерзімді, комиссияны, айыппұлды және мерзімінен бұрын өтеу шарттарын түсін. Міндетті шығындарға ақша қалатынын тексер. Түсініксіз шартқа қол қойма.",
+      safety: "PIN, құпиясөз және бір реттік кодтарды ешкімге берме. Күмәнді сілтемелерді ашпа. Банкке тек ресми қосымша немесе ресми сайттағы байланыс арқылы хабарлас.",
+      invest: "Инвестицияда ақша жоғалту қаупі бар. Тәуекел, әртараптандыру, өтімділік, комиссия және мерзімді зертте. Қарызға алынған немесе күнделікті қажет ақшаны салма.",
+      help: "Мына сұрақтар бойынша көмектесе аламын:\n• кіріс пен шығысты талдау;\n• ең үлкен шығын санаттарын табу;\n• мақсаттың орындалуын есептеу;\n• жинақ жарнасын есептеу;\n• инфляция, несие және қаржылық қауіпсіздікті түсіндіру.\n\nСұрағыңды еркін түрде жаз."
     },
-    en:{
-      greeting:"I can review the data you entered, explain financial concepts, and help build a plan. Include an amount, timeline, or category for a more useful calculation.",
-      budget:"Recorded income: "+money(inc)+", expenses: "+money(exp)+", difference: "+money(balance)+". "+(pct===null?"There is not enough income data to estimate the remaining share.":"About "+pct+"% of recorded income remains.")+" Make sure the transactions cover the same period, then separate essential and flexible expenses.",
-      saving:"Set a goal, timeline, and sustainable regular contribution. "+(goal?"Your first goal is “"+goal.name+"”: "+money(goal.saved)+" saved out of "+money(goal.target)+".":"You have not created a goal yet; use the Goals section.")+" Do not save money needed for essentials.",
-      goal:goal?"Your first goal, “"+goal.name+"”, is "+(goal.target>0?Math.round(goal.saved/goal.target*100):0)+"% complete. Remaining: "+money(Math.max(0,goal.target-goal.saved))+".":"Create a goal with a name, target amount, and timeline in Goals.",
-      spending:"Recorded expenses total "+money(exp)+". Open Statistics and compare categories. Check recurring charges and subscriptions you no longer use. Do not cut essential spending on health, food, or safety just to improve a metric.",
-      inflation:"Inflation is a general rise in prices, which can reduce what the same amount of money can buy. Compare options after considering inflation, fees, taxes, timeline, access, and risk. Future returns are uncertain.",
-      credit:"Before taking on credit, compare total cost, rate, term, fees, penalties, payment schedule, and early repayment terms. Check that essentials remain affordable after each payment. Do not sign terms you do not understand.",
-      safety:"Never share your PIN, password, or one-time codes. Avoid unexpected links and apps suggested by callers. Contact your bank only through its official app or independently verified contact details.",
-      invest:"Investing involves risk: values can fall, and past results do not guarantee future returns. Learn about risk, diversification, liquidity, fees, and inflation. Do not invest borrowed or essential living money.",
-      general:"Based on your entries: income "+money(inc)+", expenses "+money(exp)+", balance "+money(balance)+". Ask about budgeting, saving, goals, spending, inflation, credit, or financial safety."
+    en: {
+      intro: "I'm running MY WAY's local assistant mode. I can analyze recorded transactions and do finance calculations. If a question is ambiguous, I'll ask for clarification.",
+      budget: "Across all transactions currently recorded in MY WAY:\n• Income: " + money(inc) + "\n• Expenses: " + money(exp) + "\n• Difference: " + money(balance) + (pct === null ? "\nThere is not enough income data to calculate a remaining percentage." : "\nRemaining share of recorded income: " + pct + "%.") + "\n\nThis includes all available records, not necessarily only this month. Check transaction dates.",
+      savings: "First calculate what remains after essential bills. " + (goal ? "Your current goal, “" + goal.name + "”: " + money(goal.saved) + " of " + money(goal.target) + " (" + progress + "%). Remaining: " + money(remaining) + "." : "You have no goal with a target amount recorded yet.") + " Choose a contribution that does not affect essential spending.",
+      goal: goal ? "Your goal, “" + goal.name + "”:\n• Saved: " + money(goal.saved) + "\n• Target: " + money(goal.target) + "\n• Remaining: " + money(remaining) + "\n• Complete: " + progress + "%" : "There is no goal with a target amount yet. Add a name and target in Goals so I can track progress.",
+      spending: "Recorded expenses total " + money(exp) + "." + (categorySummary ? "\nLargest categories:\n• " + categorySummary.replace(/; /g, "\n• ") : "\nThere is not enough category data yet.") + "\n\nCompare the same time period and do not cut essential health, food, or safety spending.",
+      inflation: "Inflation is a general rise in prices, reducing what the same amount of money can buy. Consider inflation, fees, taxes, time horizon, and risk when comparing financial options. Future returns are uncertain.",
+      credit: "Before taking on credit, understand the total repayment amount, rate, term, fees, penalties, and early repayment rules. Check that essentials remain affordable. Do not sign terms you do not understand.",
+      safety: "Never share your PIN, password, or one-time codes. Avoid unexpected links and apps suggested by strangers. Contact your bank only through its official app or independently verified details.",
+      invest: "Investing can result in losing money. Learn about risk, diversification, liquidity, fees, and time horizon. Do not use borrowed or essential living money. This is educational information, not a recommendation to buy an asset.",
+      help: "I can help you:\n• review recorded income and expenses;\n• find your largest spending categories;\n• calculate goal progress;\n• calculate a regular savings contribution;\n• explain inflation, credit, and financial safety.\n\nAsk in your own words."
     }
   };
-  const c=labels[lang]||labels.ru;
-  if(is("привет","здравств","hello","hi ","сәлем")) return c.greeting;
-  if(is("бюдж","budget","распредел")) return c.budget;
-  if(is("накоп","сберег","save","saving")) return c.saving;
-  if(is("цел","goal","мақсат")) return c.goal;
-  if(is("расход","трат","покуп","подпис","spend","expense")) return c.spending;
-  if(is("инфляц","inflation")) return c.inflation;
-  if(is("кредит","заём","займ","loan","credit")) return c.credit;
-  if(is("мошен","безопас","код из","sms","скам","scam","қауіпсіз")) return c.safety;
-  if(is("инвест","invest","акци","облигац")) return c.invest;
-  return c.general;
+  const c = text[lang] || text.ru;
+
+  if (is("привет","здравств","hello","hi","сәлем","салем")) return c.intro;
+  if (is("бюдж","баланс","доход","кіріс","бюджет","budget","income","balance")) return c.budget;
+  if (is("цель","мақсат","goal","progress","прогресс")) return c.goal;
+  if (is("расход","трат","покуп","подпис","шығын","spend","expense","категор")) return c.spending;
+  if (is("накоп","сберег","откладыв","жина","save","saving")) {
+    if (askedAmount > 0 && months > 0) {
+      const contribution = askedAmount / months;
+      if (lang === "kz") return months + " айда " + money(askedAmount) + " жинау үшін ай сайын шамамен " + money(contribution) + " жинау керек. Бұл есеп пайызсыз және қосымша шығынсыз жасалды. Міндетті төлемдерден кейін мұндай жарна қолжетімді екеніне көз жеткіз.";
+      if (lang === "en") return "To save " + money(askedAmount) + " in " + months + " months, you would need to set aside about " + money(contribution) + " per month, assuming no interest or extra fees. Make sure this fits after essential expenses.";
+      return "Чтобы накопить " + money(askedAmount) + " за " + months + " мес., нужно откладывать примерно " + money(contribution) + " в месяц. Расчёт без процентов и дополнительных расходов. Сначала проверь, что такая сумма остаётся после обязательных платежей.";
+    }
+    if (goal && months > 0) {
+      const contribution = remaining / months;
+      return lang === "en"
+        ? "To reach “" + goal.name + "” in " + months + " months, the simple estimate is " + money(contribution) + " per month, assuming no interest or fees. Check that it is affordable after essentials."
+        : lang === "kz"
+          ? "«" + goal.name + "» мақсатына " + months + " айда жету үшін ай сайын шамамен " + money(contribution) + " жинау керек. Есеп пайызсыз жасалды; қажетті шығындарды ескер."
+          : "Чтобы достичь цели «" + goal.name + "» за " + months + " мес., нужно откладывать примерно " + money(contribution) + " в месяц. Расчёт без процентов; проверь, что сумма посильна после обязательных расходов.";
+    }
+    return c.savings;
+  }
+  if (is("инфляц","inflation")) return c.inflation;
+  if (is("кредит","заем","займ","loan","credit")) return c.credit;
+  if (is("мошен","безопас","код из","sms","скам","scam","қауіпсіз","қауiп")) return c.safety;
+  if (is("инвест","invest","акци","облигац")) return c.invest;
+  return c.help;
 }
 
 // ── WISDOM TIPS TAB ────────────────────
