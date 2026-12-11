@@ -141,7 +141,7 @@
     ["Нет операций","Операциялар жоқ","No transactions"],
     ["Мои цели","Менің мақсаттарым","My goals"],["Нет целей","Мақсаттар жоқ","No goals"],
     ["Новый депозит","Жаңа депозит","New deposit"],["Мои депозиты","Менің депозиттерім","My deposits"],
-    ["Нет депозитов","Депозиттер жоқ","No deposits"],["Новый депозит","Жаңа депозит","New deposit"]
+    ["Нет депозитов","Депозиттер жоқ","No deposits"],["Новый депозит","Жаңа депозит","New deposit"],
 
     ["Сохранить","Сақтау","Save"],["Отмена","Болдырмау","Cancel"],
     ["Закрыть","Жабу","Close"],["Назад","Артқа","Back"],
@@ -243,12 +243,14 @@
   function scheduleApply() {
     if (scheduled) return;
     scheduled = true;
-    queueMicrotask(() => { scheduled = false; apply(); });
+    window.setTimeout(() => { scheduled = false; apply(); }, 90);
   }
+  // Dynamic tabs replace content in batches. Observe added/removed elements only:
+  // translating text nodes does not trigger another full-document scan.
   const observer = new MutationObserver(scheduleApply);
   document.addEventListener("DOMContentLoaded", () => {
     apply();
-    observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+    observer.observe(document.body,{subtree:true,childList:true});
   });
   document.addEventListener("change", event => {
     if (event.target && event.target.id === "langSel") scheduleApply();
