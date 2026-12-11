@@ -1,11 +1,11 @@
 /*
  * MY WAY Supabase public client configuration.
- * The anon/publishable key is designed for browser use; Row Level Security is mandatory.
- * NEVER put a service_role/secret key in this file or in frontend code.
+ * The publishable key is designed for browser use; Row Level Security is mandatory.
+ * NEVER put a secret/service_role key in this file or in frontend code.
  */
 window.MYWAY_SUPABASE_CONFIG = {
-  url: "",
-  anonKey: ""
+  url: "https://gujfloqpffojcwrnrqrk.supabase.co",
+  anonKey: "sb_publishable_HmHpGsiHR9wWaBMayx9nGA_K0aLOEjV"
 };
 
 (() => {
