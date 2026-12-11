@@ -70,7 +70,7 @@ function authRateLimit(req, res, next) {
   next();
 }
 
-const allowedOrigins = (process.env.CORS_ORIGINS || 'https://winiin.github.io,http://localhost:3000,http://127.0.0.1:3000')
+const allowedOrigins = (process.env.CORS_ORIGINS || 'https://my-way-1.onrender.com,https://winiin.github.io,http://localhost:3000,http://127.0.0.1:3000')
   .split(',').map(value => value.trim()).filter(Boolean);
 app.use(cors({
   origin(origin, callback) {
