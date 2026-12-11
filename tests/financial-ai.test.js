@@ -31,3 +31,28 @@ test('understands a Kazakh savings question', () => {
   assert.equal(result.months, 24);
   assert.equal(result.projectedTotal, 1920000);
 });
+
+test('parses comma-separated thousands as full amounts', () => {
+  const result = calculateSavingsQuestion('Income 150,000, expenses 50,000, save 40,000 per month for 2 years');
+  assert.equal(result.type, 'savings-projection');
+  assert.equal(result.income, 150000);
+  assert.equal(result.expenses, 50000);
+  assert.equal(result.monthlyContribution, 40000);
+  assert.equal(result.projectedTotal, 960000);
+});
+
+test('parses decimal comma with a thousands suffix', () => {
+  const result = calculateSavingsQuestion('Откладываю 1,5 тыс в месяц на 2 года');
+  assert.equal(result.type, 'savings-projection');
+  assert.equal(result.monthlyContribution, 1500);
+  assert.equal(result.projectedTotal, 36000);
+});
+
+test('parses dot-separated thousands and multi-group amounts', () => {
+  const result = calculateSavingsQuestion('Доход 1.500.000, расходы 250.000, откладываю 100.000 на 1 год');
+  assert.equal(result.type, 'savings-projection');
+  assert.equal(result.income, 1500000);
+  assert.equal(result.expenses, 250000);
+  assert.equal(result.monthlyContribution, 100000);
+  assert.equal(result.projectedTotal, 1200000);
+});
