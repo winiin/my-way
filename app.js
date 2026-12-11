@@ -3102,7 +3102,7 @@ async function sendAI(userMsg, container) {
       : LANG==='en'
         ? 'Local mode: the full AI service is not connected yet.'
         : 'Локальный режим: полноценный ИИ-сервис пока не подключён.';
-    bubble.textContent = fallback + '\\n\\n' + note;
+    bubble.textContent = fallback + '\n\n' + note;
     d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
   }
 }
