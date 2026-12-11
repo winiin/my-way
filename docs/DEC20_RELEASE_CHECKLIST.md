@@ -32,14 +32,28 @@ This checklist is a release gate, not a claim that the items have already passed
 
 ## P2 — Technical checks
 
-- [ ] `npm test`
-- [ ] `node --check app.js`
-- [ ] `node --check cloud-sync.js`
-- [ ] `node --check service-worker.js`
-- [ ] `node --check server.js`
+- [x] `npm test`
+- [x] `node --check app.js`
+- [x] `node --check cloud-sync.js`
+- [x] `node --check service-worker.js`
+- [x] `node --check server.js`
 - [ ] Verify the browser console has no uncaught errors.
 - [ ] Verify there are no secret keys in tracked files.
 - [ ] Verify the demo works even if the Supabase CDN or cloud project is unavailable.
+
+## Automated verification record
+
+- [x] Unit test suite passed in GitHub Actions on main commit `8fcd5d61ec32fa2df461f50a16eaaeef0708d499`.
+- [x] JavaScript syntax checks passed, including the app, sync adapter, service worker, and server.
+- [x] Manual transaction amount parsing has regression coverage for thousands separators, decimal commas, currency labels, and suffixes.
+- [x] Server-side savings calculations have regression coverage for RU/KZ/EN examples and decimal rates.
+- [ ] Live browser smoke tests and the iPhone Home Screen install still require a real-device check.
+
+## Deployment and data-storage notes
+
+- Supabase project is active; `public.user_data` has RLS enabled and owner-scoped SELECT/INSERT/UPDATE policies verified against `auth.uid()`.
+- Supabase security advisor currently reports leaked-password protection as disabled. Enable it in Auth settings before opening real account registration broadly.
+- The Render API service is on the free plan and has no persistent disk attached. Treat its local SQLite file as temporary; Supabase is the durable account-data path. Do not promise cross-device persistence through Render SQLite.
 
 ## P3 — Competition materials
 
