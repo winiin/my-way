@@ -842,6 +842,54 @@ function downloadDataBackup() {
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+function validateBackupPayload(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+  if (payload.app !== 'MY WAY' || payload.version !== 1) return false;
+  const data = payload.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  const arrayFields = ['transactions','goals','cards','deposits','subscriptions','quests','habits','tasks','credits'];
+  for (const field of arrayFields) if (data[field] !== undefined && !Array.isArray(data[field])) return false;
+  if (!Array.isArray(data.transactions) || data.transactions.length > 100000) return false;
+  for (const tx of data.transactions) {
+    if (!tx || typeof tx !== 'object' || Array.isArray(tx)) return false;
+    if (typeof tx.text !== 'string' || !tx.text.trim()) return false;
+    if (!['income','expense'].includes(tx.type)) return false;
+    if (!Number.isFinite(Number(tx.amount)) || Number(tx.amount) <= 0) return false;
+    if (tx.date !== undefined && !Number.isFinite(Number(tx.date))) return false;
+  }
+  if (data.goals && data.goals.some(g => !g || typeof g !== 'object' || typeof g.name !== 'string')) return false;
+  return true;
+}
+
+async function restoreDataBackup(file) {
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) { alert('Файл резервной копии больше 10 МБ.'); return; }
+  try {
+    const payload = JSON.parse(await file.text());
+    if (!validateBackupPayload(payload)) {
+      alert('Файл не похож на корректную резервную копию MY WAY или имеет неподдерживаемую версию.');
+      return;
+    }
+    const count = payload.data.transactions.length;
+    if (!confirm('Восстановить резервную копию? Текущие данные аккаунта будут заменены. Найдено операций: ' + count + '. Сначала скачайте текущую копию, если хотите её сохранить.')) return;
+    const protectedFields = ['premium','premiumSince','premiumPlan','premiumUntil','trialStart','joinedAt','savedCard','demoMode'];
+    const protectedValues = {};
+    for (const key of protectedFields) protectedValues[key] = DATA[key];
+    DATA = Object.assign(defaultData(), payload.data);
+    for (const key of protectedFields) if (protectedValues[key] !== undefined) DATA[key] = protectedValues[key];
+    DATA.transactions = Array.isArray(DATA.transactions) ? DATA.transactions : [];
+    DATA.nextId = Math.max(Number(DATA.nextId)||1, ...DATA.transactions.map(tx => (Number(tx.id)||0)+1), 1);
+    saveData();
+    document.getElementById('profileModal')?.remove();
+    renderHeader();
+    renderActiveTab(TAB);
+    alert('Резервная копия восстановлена. Данные сохранены в доступное хранилище аккаунта.');
+  } catch (error) {
+    console.error('[MY WAY] Backup restore failed.', error);
+    alert('Не удалось прочитать резервную копию. Проверьте, что это корректный JSON-файл.');
+  }
+}
+
 function showAuth() {
   CUR_USER = null;
   setSession(null);
@@ -1718,6 +1766,8 @@ function showProfile() {
     </div>
     <div style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-outline btn-sm" id="downloadDataBackup"><i class="fas fa-download"></i> ${t('exportBackup')}</button>
+      <label class="btn btn-outline btn-sm" for="restoreDataBackupFile" style="cursor:pointer;"><i class="fas fa-upload"></i> Восстановить копию</label>
+      <input id="restoreDataBackupFile" type="file" accept="application/json,.json" hidden>
     </div>
     <div class="prof-stats">
       <div class="pstat"><span class="pstat-v">${DATA.transactions.length}</span><div class="pstat-l">${t('allOps')}</div></div>
@@ -1751,6 +1801,11 @@ function showProfile() {
   });
   document.getElementById('profileAvatarRemove')?.addEventListener('click',()=>{DATA.profilePhoto='';saveData();renderSBUser();m.remove();showProfile();});
   document.getElementById('downloadDataBackup')?.addEventListener('click',downloadDataBackup);
+  document.getElementById('restoreDataBackupFile')?.addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    await restoreDataBackup(file);
+  });
   m.addEventListener('click',e=>{if(e.target===m)m.remove();});
 }
 
@@ -3713,17 +3768,25 @@ function renderImportTab() {
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const tc = await page.getTextContent();
-        fullText += tc.items.map(x => x.str).join(' ') + '\n';
+        fullText += tc.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('') + '\n';
       }
       if (!fullText.trim()) throw new Error('Не удалось извлечь текст из PDF');
 
       // Parse transactions locally — no API needed
       importedTxs = parseBankStatement(fullText);
-      if (!importedTxs.length) throw new Error('Транзакции не найдены. Убедитесь что это выписка банка.');
+      if (!importedTxs.length) throw new Error('Транзакции не найдены. Возможно, PDF состоит из сканов или формат выписки пока не поддерживается.');
 
-      DATA.nextId = DATA.nextId || 1;
-      importedTxs = importedTxs.map((tx, i) => ({ ...tx, id: DATA.nextId + i }));
-      DATA.nextId += importedTxs.length;
+      const seen = new Set((DATA.transactions || []).map(transactionFingerprint));
+      importedTxs = importedTxs.filter(tx => {
+        const key = transactionFingerprint(tx);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (!importedTxs.length) throw new Error('Все распознанные операции уже есть в аккаунте — повторный импорт не добавлен.');
+
+      const nextId = Math.max(Number(DATA.nextId)||1, ...(DATA.transactions||[]).map(tx => (Number(tx.id)||0)+1), 1);
+      importedTxs = importedTxs.map((tx, i) => ({ ...tx, id: nextId + i }));
 
       // Compute summary
       const totalIncome = importedTxs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
@@ -3776,6 +3839,7 @@ function renderImportTab() {
         </button>`;
       document.getElementById('confirmImport').addEventListener('click', () => {
         DATA.transactions.push(...importedTxs);
+        DATA.nextId = Math.max(Number(DATA.nextId)||1, ...DATA.transactions.map(tx => (Number(tx.id)||0)+1), 1);
         saveData(); checkAch();
         document.getElementById('importActions').innerHTML =
           `<div style="color:var(--green);font-size:13px;font-weight:700;padding:10px;">✅ Импортировано ${importedTxs.length} операций!</div>`;
@@ -3793,6 +3857,13 @@ function renderImportTab() {
 // ══════════════════════════════════════════════════════
 // LOCAL PDF BANK STATEMENT PARSER — no API needed
 // ══════════════════════════════════════════════════════
+function transactionFingerprint(tx) {
+  const date = new Date(Number(tx.date)||0);
+  const day = Number.isFinite(date.getTime()) ? date.toISOString().slice(0,10) : '';
+  const description = String(tx.text||'').trim().toLowerCase().replace(/\s+/g,' ');
+  return [day, String(tx.type||''), Math.round((Number(tx.amount)||0)*100)/100, description].join('|');
+}
+
 function parseBankStatement(text) {
   const txs = [];
   const lines = text.split(/\n/).map(l => l.trim()).filter(Boolean);
@@ -3833,7 +3904,10 @@ function parseBankStatement(text) {
     const parts = dateStr.split('.');
     let year = parseInt(parts[2]);
     if (year < 100) year += 2000;
-    const date = new Date(year, parseInt(parts[1])-1, parseInt(parts[0])).getTime();
+    const month = parseInt(parts[1]), day = parseInt(parts[0]);
+    const parsedDate = new Date(year, month-1, day);
+    if (parsedDate.getFullYear() !== year || parsedDate.getMonth() !== month-1 || parsedDate.getDate() !== day) continue;
+    const date = parsedDate.getTime();
 
     const isIncome = sign === '+' || /пополнение|зачисление/i.test(opType||'');
     const type = isIncome ? 'income' : 'expense';
@@ -3852,7 +3926,10 @@ function parseBankStatement(text) {
       if (!amount || Math.abs(amount) < 1) continue;
       const parts = m2[1].split('.');
       let year = parseInt(parts[2]); if (year<100) year+=2000;
-      const date = new Date(year, parseInt(parts[1])-1, parseInt(parts[0])).getTime();
+      const month = parseInt(parts[1]), day = parseInt(parts[0]);
+      const parsedDate = new Date(year, month-1, day);
+      if (parsedDate.getFullYear() !== year || parsedDate.getMonth() !== month-1 || parsedDate.getDate() !== day) continue;
+      const date = parsedDate.getTime();
       const type = amount < 0 ? 'expense' : 'income';
       txs.push({ text: 'Операция', amount: Math.abs(amount), type, category: 'Другое', date, cardId: null });
     }
