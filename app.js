@@ -12,7 +12,7 @@ const L = {
     loginBtn:'Войти', registerBtn:'Создать аккаунт',
     emailPh:'Email', passPh:'Пароль', namePh:'Ваше имя', passPh2:'Пароль',
     demo:'На GitHub Pages аккаунт хранится в этом браузере.',
-    nav:{dashboard:'Дашборд',universe:'Вселенная MY WAY',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего',habits:'Привычки',tasks:'Задачи',games:'Мини-игры',learning:'Обучение',shop:'Магазин',more:'Ещё'},
+    nav:{dashboard:'Дашборд',universe:'Вселенная MY WAY',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего',habits:'Привычки',tasks:'Задачи',games:'Мини-игры',learning:'Обучение',shop:'Магазин',more:'Ещё'subscriptions:'Подписки',},
     balance:'Баланс', income:'Доходы', expense:'Расходы',
     txTitle:'Добавить операцию', txPh:'"Кофе 350" или "Зарплата 200000"',
     addBtn:'Добавить', clearBtn:'Очистить',
@@ -67,7 +67,7 @@ const L = {
     loginBtn:'Кіру', registerBtn:'Аккаунт жасау',
     emailPh:'Email', passPh:'Құпия сөз', namePh:'Атыңыз', passPh2:'Құпия сөз',
     demo:'GitHub Pages нұсқасында аккаунт осы браузерде сақталады.',
-    nav:{dashboard:'Басты',universe:'MY WAY әлемі',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы',habits:'Әдеттер',tasks:'Тапсырмалар',games:'Шағын ойындар',learning:'Оқу',shop:'Дүкен',more:'Тағы'},
+    nav:{dashboard:'Басты',universe:'MY WAY әлемі',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы',habits:'Әдеттер',tasks:'Тапсырмалар',games:'Шағын ойындар',learning:'Оқу',shop:'Дүкен',more:'Тағы'subscriptions:'Жазылымдар',},
     balance:'Баланс', income:'Кірістер', expense:'Шығыстар',
     txTitle:'Операция қосу', txPh:'"Кофе 350" немесе "Жалақы 200000"',
     addBtn:'Қосу', clearBtn:'Тазалау',
@@ -122,7 +122,7 @@ const L = {
     loginBtn:'Login', registerBtn:'Create account',
     emailPh:'Email', passPh:'Password', namePh:'Your name', passPh2:'Password',
     demo:'On GitHub Pages, your account stays in this browser.',
-    nav:{dashboard:'Dashboard',universe:'MY WAY Universe',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator',habits:'Habits',tasks:'Tasks',games:'Mini-games',learning:'Learning',shop:'Shop',more:'More'},
+    nav:{dashboard:'Dashboard',universe:'MY WAY Universe',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator',habits:'Habits',tasks:'Tasks',games:'Mini-games',learning:'Learning',shop:'Shop',more:'More'subscriptions:'Subscriptions',},
     balance:'Balance', income:'Income', expense:'Expenses',
     txTitle:'Add transaction', txPh:'"Coffee 350" or "Salary 200000"',
     addBtn:'Add', clearBtn:'Clear',
@@ -448,7 +448,7 @@ function setSession(e) {
 
 function defaultData() {
   return {
-    transactions:[], goals:[], deposits:[], cards:[],
+    transactions:[], goals:[], deposits:[], cards:[], subscriptions:[],
     activeGoalId:null, level:1, xp:0, rank:'Bronze',
     nextId:1, currency:'KZT', lang:'ru', joinedAt:Date.now(),
     premium:false, premiumSince:null, premiumPlan:null,
@@ -1432,6 +1432,38 @@ function renderUniverseTab() {
   }));
 }
 
+function renderSubscriptionsTab(){
+ if(!Array.isArray(DATA.subscriptions))DATA.subscriptions=[];
+ const lang=LANG||'ru';
+ const T={
+ ru:{title:'Подписки и регулярные платежи',desc:'Держи повторяющиеся расходы под контролем.',add:'Добавить платёж',name:'Название',namePh:'Например, музыка или интернет',amount:'Сумма',period:'Периодичность',weekly:'Еженедельно',monthly:'Ежемесячно',yearly:'Ежегодно',date:'Следующая дата оплаты',category:'Категория',digital:'Цифровые сервисы',home:'Дом и связь',education:'Учёба',other:'Другое',save:'Сохранить',month:'В месяц',year:'В год',count:'Платежей',active:'Активные платежи',empty:'Пока нет регулярных платежей. Добавь первый — и MY WAY поможет следить за ними.',next:'Ближайшая оплата',due:'Скоро',today:'Сегодня',days:'дн.',paid:'Оплачено · следующий период',del:'Удалить',confirm:'Удалить этот платёж?',invalid:'Проверь название, сумму и дату.'},
+ kz:{title:'Жазылымдар мен тұрақты төлемдер',desc:'Қайталанатын шығындарды бақылауда ұста.',add:'Төлем қосу',name:'Атауы',namePh:'Мысалы, музыка немесе интернет',amount:'Сома',period:'Жиілігі',weekly:'Апта сайын',monthly:'Ай сайын',yearly:'Жыл сайын',date:'Келесі төлем күні',category:'Санат',digital:'Цифрлық сервистер',home:'Үй және байланыс',education:'Оқу',other:'Басқа',save:'Сақтау',month:'Айына',year:'Жылына',count:'Төлем саны',active:'Белсенді төлемдер',empty:'Әзірге тұрақты төлемдер жоқ. Біріншісін қос.',next:'Келесі төлем',due:'Жақында',today:'Бүгін',days:'күн',paid:'Төленді · келесі кезең',del:'Жою',confirm:'Бұл төлемді жоясың ба?',invalid:'Атауды, соманы және күнді тексер.'},
+ en:{title:'Subscriptions & recurring payments',desc:'Keep recurring expenses visible and under control.',add:'Add payment',name:'Name',namePh:'For example, music or internet',amount:'Amount',period:'Frequency',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly',date:'Next payment date',category:'Category',digital:'Digital services',home:'Home & connectivity',education:'Education',other:'Other',save:'Save',month:'Per month',year:'Per year',count:'Payments',active:'Active payments',empty:'No recurring payments yet. Add your first one to start tracking.',next:'Next payment',due:'Soon',today:'Today',days:'days',paid:'Marked paid · next cycle',del:'Delete',confirm:'Delete this payment?',invalid:'Check the name, amount and date.'}
+ }[lang]||null;
+ const t=T||{title:'Subscriptions',desc:'Track recurring expenses',add:'Add',name:'Name',namePh:'Name',amount:'Amount',period:'Frequency',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly',date:'Next payment',category:'Category',digital:'Digital',home:'Home',education:'Education',other:'Other',save:'Save',month:'Per month',year:'Per year',count:'Payments',active:'Active',empty:'No subscriptions yet',next:'Next',due:'Soon',today:'Today',days:'days',paid:'Paid · next cycle',del:'Delete',confirm:'Delete?',invalid:'Check fields'};
+ const money=n=>fmtAmt(Number(n)||0);
+ const monthCost=s=>Number(s.amount)*(s.period==='weekly'?52/12:s.period==='yearly'?1/12:1);
+ const getDate=s=>{const d=new Date(String(s.nextDate||'')+'T12:00:00');return Number.isFinite(d.getTime())?d:null;};
+ const today=new Date();today.setHours(0,0,0,0);
+ const list=DATA.subscriptions.slice().sort((x,y)=>(getDate(x)?.getTime()||Infinity)-(getDate(y)?.getTime()||Infinity));
+ const total=list.reduce((sum,s)=>sum+monthCost(s),0);
+ const soon=list.filter(s=>{const d=getDate(s);const days=d?Math.round((d-today)/86400000):-1;return days>=0&&days<=7;}).length;
+ const dateText=d=>d?d.toLocaleDateString(lang==='en'?'en-US':lang==='kz'?'kk-KZ':'ru-RU',{day:'numeric',month:'short',year:'numeric'}):'—';
+ let html='<section class="subs-hero"><div class="subs-eyebrow"><span></span>MY WAY · RECURRING PAYMENTS</div><h2>'+t.title+'</h2><p>'+t.desc+'</p><div class="subs-kpis"><div><small>'+t.month+'</small><strong>'+money(total)+'</strong></div><div><small>'+t.year+'</small><strong>'+money(total*12)+'</strong></div><div><small>'+t.count+'</small><strong>'+list.length+'</strong></div></div></section>';
+ html+='<section class="card subs-form-card"><div class="card-hdr"><div class="clbl"><i class="fas fa-circle-plus"></i> '+t.add+'</div></div><form id="subscriptionForm" class="subs-form">';
+ html+='<label>'+t.name+'<input name="name" maxlength="60" required placeholder="'+t.namePh+'"></label><label>'+t.amount+'<input name="amount" type="number" min="1" step="0.01" required placeholder="₸"></label>';
+ html+='<label>'+t.period+'<select name="period"><option value="weekly">'+t.weekly+'</option><option value="monthly" selected>'+t.monthly+'</option><option value="yearly">'+t.yearly+'</option></select></label>';
+ html+='<label>'+t.date+'<input name="nextDate" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></label><label>'+t.category+'<select name="category"><option value="digital">'+t.digital+'</option><option value="home">'+t.home+'</option><option value="education">'+t.education+'</option><option value="other">'+t.other+'</option></select></label><button class="btn btn-primary subs-submit" type="submit"><i class="fas fa-plus"></i> '+t.save+'</button></form></section>';
+ html+='<section class="subs-list-section"><div class="subs-section-head"><div class="clbl"><i class="fas fa-repeat"></i> '+t.active+'</div><span>'+soon+' · '+t.due+'</span></div>';
+ if(!list.length)html+='<div class="card subs-empty">'+t.empty+'</div>';
+ else {html+='<div class="subs-list">'+list.map(s=>{const d=getDate(s),days=d?Math.round((d-today)/86400000):null;const cat=({digital:t.digital,home:t.home,education:t.education,other:t.other})[s.category]||t.other;return '<article class="card subs-item"><div class="subs-item-icon">'+(s.category==='digital'?'◈':s.category==='home'?'⌂':s.category==='education'?'✧':'↻')+'</div><div class="subs-item-main"><strong>'+esc(s.name)+'</strong><small>'+esc(cat)+' · '+(s.period==='weekly'?t.weekly:s.period==='yearly'?t.yearly:t.monthly)+'</small><span>'+t.next+': '+dateText(d)+(days!==null&&days>=0&&days<=7?' · <b>'+(days===0?t.today:days+' '+t.days)+'</b>':'')+'</span></div><div class="subs-item-price"><strong>'+money(s.amount)+'</strong><small>'+money(monthCost(s))+' / '+t.month+'</small><button type="button" class="subs-delete" data-sub-delete="'+esc(s.id)+'"><i class="fas fa-trash"></i> '+t.del+'</button><button type="button" class="subs-paid" data-sub-paid="'+esc(s.id)+'">'+t.paid+'</button></div></article>';}).join('')+'</div>';}
+ html+='</section>';
+ document.getElementById('content').innerHTML=html;
+ document.getElementById('subscriptionForm')?.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const name=String(fd.get('name')||'').trim(),amount=Number(fd.get('amount')),period=String(fd.get('period')),nextDate=String(fd.get('nextDate')||'');const check=getDate({nextDate});if(!name||!Number.isFinite(amount)||amount<=0||!check||!['weekly','monthly','yearly'].includes(period)){alert(t.invalid);return;}DATA.subscriptions.push({id:'sub_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,amount,period,nextDate,category:String(fd.get('category')||'other'),createdAt:Date.now()});saveData();renderSubscriptionsTab();});
+ document.querySelectorAll('[data-sub-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(!confirm(t.confirm))return;DATA.subscriptions=DATA.subscriptions.filter(s=>s.id!==btn.dataset.subDelete);saveData();renderSubscriptionsTab();}));
+ document.querySelectorAll('[data-sub-paid]').forEach(btn=>btn.addEventListener('click',()=>{const sub=DATA.subscriptions.find(s=>s.id===btn.dataset.subPaid);if(!sub)return;const d=getDate(sub);if(!d)return;if(sub.period==='weekly')d.setDate(d.getDate()+7);else if(sub.period==='yearly')d.setFullYear(d.getFullYear()+1);else d.setMonth(d.getMonth()+1);sub.nextDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');sub.lastPaidAt=Date.now();saveData();renderSubscriptionsTab();}));
+}
+
 // ── NAVIGATION ─────────────────────────
 const TABS=[
   {id:'dashboard',    icon:'fa-chart-pie'},
@@ -1439,6 +1471,7 @@ const TABS=[
   {id:'transactions', icon:'fa-list-ul'},
   {id:'cards',        icon:'fa-credit-card'},
   {id:'deposits',     icon:'fa-piggy-bank'},
+  {id:'subscriptions',icon:'fa-repeat'},
   {id:'stats',        icon:'fa-chart-bar'},
   {id:'financialDNA',  icon:'fa-fingerprint'},
   {id:'futureSimulator',icon:'fa-chart-line'},
@@ -1593,7 +1626,7 @@ function initMobileToggle() {
 function renderActiveTab(tab) {
   const content=document.getElementById('content');
   const fns={dashboard:renderDashboard,universe:renderUniverseTab,transactions:renderTxTab,cards:renderCardsTab,
-    deposits:renderDepositsTab,stats:renderStatsTab,goals:renderGoalsTab,
+    deposits:renderDepositsTab,stats:renderStatsTab,goals:renderGoalsTab,subscriptions:renderSubscriptionsTab,
     gamification:renderGamTab,ai:renderAITab,tips:renderTipsTab,import:renderImportTab,
     credits:renderCreditsTab,
     financialDNA:()=>window.MYWAY_FINANCIAL_DNA?.render(DATA,fmtAmt,LANG),
