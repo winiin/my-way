@@ -22,7 +22,11 @@
     const { data, error } = await required().auth.signUp({
       email,
       password,
-      options: { data: { full_name: name } }
+      options: {
+        data: { full_name: name },
+        // Return email-confirmation links to this deployed MY WAY origin.
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
     });
     if (error) throw error;
     return { user: data.user, session: data.session };
