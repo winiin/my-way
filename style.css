@@ -751,3 +751,200 @@ body{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   MY WAY — WAYFINDER SIGNATURE
+   A recognizable visual language: route lines, compass points,
+   constellation markers and quiet motion. Presentation only.
+═══════════════════════════════════════════════════════════════ */
+:root{
+  --way-violet:#a78bfa;
+  --way-cyan:#67e8f9;
+  --way-line:rgba(167,139,250,.24);
+  --way-glow:rgba(103,232,249,.13);
+}
+
+/* The brand mark becomes a small navigation instrument. */
+.sb-logo{
+  position:relative;
+  padding-bottom:31px;
+}
+.sb-logo::after{
+  content:"FINANCIAL WAYFINDER";
+  position:absolute;
+  left:57px;
+  bottom:10px;
+  color:#7483a7;
+  font:700 8px/1 'Inter',sans-serif;
+  letter-spacing:1.65px;
+}
+.sb-logo::before{
+  content:"";
+  position:absolute;
+  left:17px;
+  right:17px;
+  bottom:0;
+  height:1px;
+  background:linear-gradient(90deg,rgba(167,139,250,.55),rgba(103,232,249,.18),transparent);
+}
+
+/* A subtle route trace under the app header. */
+.topbar{
+  position:sticky;
+  isolation:isolate;
+}
+.topbar::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-1px;
+  width:clamp(90px,17vw,230px);
+  height:1px;
+  background:linear-gradient(90deg,var(--way-violet),var(--way-cyan),transparent);
+  opacity:.8;
+  pointer-events:none;
+}
+
+/* Active navigation gets a tiny compass-point marker. */
+.nav-btn.active{
+  position:relative;
+}
+.nav-btn.active::after{
+  content:"✦";
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--way-cyan);
+  font-size:9px;
+  opacity:.9;
+  text-shadow:0 0 10px rgba(103,232,249,.65);
+}
+
+/* Goal progress is a route, not a generic loading bar. */
+.g-bar{
+  height:6px;
+  background:rgba(167,139,250,.12);
+  border:1px solid rgba(167,139,250,.10);
+}
+.g-bar .fill{
+  background:linear-gradient(90deg,#7654e8,#a78bfa 58%,#67e8f9);
+  background-size:180% 100%;
+  box-shadow:0 0 11px rgba(139,92,246,.28);
+  animation:wayRouteFlow 5s ease-in-out infinite;
+}
+.goal-item{
+  position:relative;
+  overflow:hidden;
+}
+.goal-item.active::before{
+  content:"";
+  position:absolute;
+  left:13px;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:repeating-linear-gradient(to bottom,rgba(103,232,249,.5) 0 3px,transparent 3px 7px);
+  opacity:.5;
+  pointer-events:none;
+}
+
+/* Fine constellation texture, only on large surfaces. */
+.auth-screen::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.18;
+  background-image:
+    radial-gradient(circle at 14% 23%,#c4b5fd 0 1px,transparent 1.7px),
+    radial-gradient(circle at 83% 17%,#67e8f9 0 1px,transparent 1.7px),
+    radial-gradient(circle at 72% 76%,#c4b5fd 0 1px,transparent 1.7px),
+    radial-gradient(circle at 24% 82%,#67e8f9 0 1px,transparent 1.7px),
+    linear-gradient(28deg,transparent 49.85%,rgba(167,139,250,.10) 50%,transparent 50.15%);
+  background-size:100% 100%;
+}
+.auth-box{
+  overflow:hidden;
+}
+.auth-box::before{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  right:-105px;
+  top:-105px;
+  border:1px solid rgba(167,139,250,.22);
+  border-radius:50%;
+  box-shadow:0 0 0 16px rgba(167,139,250,.025),0 0 0 34px rgba(103,232,249,.018);
+  pointer-events:none;
+}
+.auth-logo{
+  position:relative;
+}
+.auth-logo::after{
+  content:"✦";
+  position:absolute;
+  right:0;
+  top:1px;
+  color:var(--way-cyan);
+  font-size:13px;
+  text-shadow:0 0 14px rgba(103,232,249,.65);
+}
+
+/* Small, deliberate interaction details. */
+.btn-primary{
+  position:relative;
+  overflow:hidden;
+}
+.btn-primary::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.16) 48%,transparent 70%);
+  transform:translateX(-120%);
+  transition:transform .65s ease;
+  pointer-events:none;
+}
+.btn-primary:hover::after{transform:translateX(120%)}
+.card-hdr .clbl i{
+  filter:drop-shadow(0 0 5px rgba(167,139,250,.35));
+}
+.ai-toggle-btn{
+  position:relative;
+}
+.ai-toggle-btn::after{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border:1px solid rgba(103,232,249,.25);
+  border-radius:inherit;
+  animation:wayPulse 3.2s ease-out infinite;
+  pointer-events:none;
+}
+@keyframes wayPulse{
+  0%{transform:scale(.94);opacity:.65}
+  75%,100%{transform:scale(1.22);opacity:0}
+}
+@keyframes wayRouteFlow{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+
+/* Respect light theme and reduced-motion preferences. */
+[data-theme="light"] .sb-logo::after{color:#7b83a0}
+[data-theme="light"] .topbar::after{opacity:.65}
+[data-theme="light"] .nav-btn.active::after{color:#0e9bb5;text-shadow:none}
+[data-theme="light"] .auth-screen::before{opacity:.10}
+@media(prefers-reduced-motion:reduce){
+  .g-bar .fill,.ai-toggle-btn::after{animation:none!important}
+  .btn-primary::after{display:none}
+}
+@media(max-width:900px){
+  .sb-logo::after{left:57px}
+}
+@media(max-width:600px){
+  .sb-logo::after{letter-spacing:1.35px}
+  .nav-btn.active::after{right:9px}
+}
