@@ -500,6 +500,13 @@ async function flushPendingCloudSave() {
         console.warn('[MY WAY] Final cloud save failed; local backup remains on this device.', error);
         return false;
       }
+    } else if (CUR_USER && !CUR_USER.isGuest && API_BASE) {
+      try {
+        await apiFetch('/data', {method:'PUT', body:JSON.stringify({data:DATA})});
+      } catch (error) {
+        console.warn('[MY WAY] Final server save failed; local backup remains on this device.', error);
+        return false;
+      }
     }
   }
   try { await _cloudSaveQueue.flush(); return true; }
