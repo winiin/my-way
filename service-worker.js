@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-way-shell-v4";
+const CACHE_NAME = "my-way-shell-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
