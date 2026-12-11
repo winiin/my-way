@@ -458,7 +458,7 @@ function defaultData() {
     // Feature modules run after app.js is loaded, but loadData() replaces DATA
     // later. Keep every module's state in the canonical schema so tabs do not
     // lose their arrays/collections after login or refresh.
-    habits:[], tasks:[], coins:0, guestGameResults:[],
+    habits:[], tasks:[], coins:0, guestGameResults:[], learningProgress:[],
     ownedThemes:["default"], activeTheme:"default", activeBadge:"✦",
     ownedBadges:[], rewardedGames:{},
     credits:[],
