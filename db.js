@@ -27,6 +27,13 @@ CREATE TABLE IF NOT EXISTS user_data (
   FOREIGN KEY(email) REFERENCES users(email)
 );
 
+CREATE TABLE IF NOT EXISTS assistant_memory (
+  email TEXT PRIMARY KEY,
+  history_json TEXT NOT NULL DEFAULT '[]',
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY(email) REFERENCES users(email) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS payments (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL,
