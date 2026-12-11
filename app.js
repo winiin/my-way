@@ -1840,6 +1840,14 @@ function renderDashboard() {
   const bal=inc-exp;
   const savePct=inc>0?Math.round((bal/inc)*100):null;
   const activeGoal=DATA.goals.find(g=>g.id===DATA.activeGoalId);
+  const waypointPct=activeGoal?Math.min(100,Math.round((activeGoal.saved/Math.max(1,activeGoal.target))*100)):Math.max(0,Math.min(100,savePct||0));
+  const waypointTitle=activeGoal
+    ? (LANG==='kz'?'Сенің басты бағытың':LANG==='en'?'Your north star':'Твоя северная звезда')
+    : (LANG==='kz'?'Бағытыңды таңда':LANG==='en'?'Choose your direction':'Выбери свою северную звезду');
+  const waypointDetail=activeGoal
+    ? (LANG==='kz'?('Мақсатқа дейін '+fmtAmt(Math.max(0,activeGoal.target-activeGoal.saved))+' қалды'):LANG==='en'? (fmtAmt(Math.max(0,activeGoal.target-activeGoal.saved))+' left to reach your goal') : ('До цели осталось '+fmtAmt(Math.max(0,activeGoal.target-activeGoal.saved))))
+    : (LANG==='kz'?'Мақсат қой — MY WAY саған жолды көрсетуге көмектеседі.':LANG==='en'?'Set a goal and let MY WAY help you map the route.':'Поставь цель — MY WAY поможет проложить к ней маршрут.');
+  const waypointLabel=LANG==='kz'?'БАҒДАР · 01':LANG==='en'?'WAYPOINT · 01':'ТОЧКА МАРШРУТА · 01';
 
   document.getElementById('content').innerHTML=`
     <div class="grid3" style="margin-bottom:14px;">
@@ -1878,6 +1886,22 @@ function renderDashboard() {
           </div>`:`<div style="text-align:center;padding:20px;color:var(--tx3);">${t('noActiveGoal')}</div>`}
       </div>
     </div>
+    <section class="waypoint-card" aria-label="MY WAY waypoint">
+      <div class="waypoint-visual" aria-hidden="true">
+        <div class="waypoint-orbit orbit-one"></div>
+        <div class="waypoint-orbit orbit-two"></div>
+        <div class="waypoint-crosshair"></div>
+        <div class="waypoint-core">✦</div>
+        <span class="waypoint-dot dot-a"></span><span class="waypoint-dot dot-b"></span><span class="waypoint-dot dot-c"></span>
+      </div>
+      <div class="waypoint-copy">
+        <div class="waypoint-kicker"><span></span> ${waypointLabel}</div>
+        <div class="waypoint-title">${waypointTitle}</div>
+        <div class="waypoint-detail">${activeGoal?esc(activeGoal.name)+' · ':''}${waypointDetail}</div>
+        <div class="waypoint-track"><span style="width:${waypointPct}%"></span></div>
+      </div>
+      <div class="waypoint-progress"><strong>${waypointPct}%</strong><span>${LANG==='kz'?'ЖОЛ':LANG==='en'?'ROUTE':'ПУТЬ'}</span></div>
+    </section>
     ${DATA.cards.length?`
     <div class="card" style="margin-bottom:14px;">
       <div class="card-hdr"><div class="clbl"><i class="fas fa-credit-card"></i> ${t('myCards')}</div></div>
