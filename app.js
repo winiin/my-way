@@ -3256,12 +3256,12 @@ async function sendAI(userMsg, container) {
     const fallback = localAIReply(userMsg);
     _hist.push({role:'assistant',content:fallback});
     saveAIMemory();
-    const reason = error && error.message ? String(error.message) : '';
     const note = LANG==='kz'
-      ? 'Локалдық AI іске қосылмады. ' + reason
+      ? 'Жергілікті қаржылық режим қосылды. Бұл режим енгізілген деректер бойынша есептейді, бірақ толық тілдік модель емес.'
       : LANG==='en'
-        ? 'Local AI could not start. ' + reason
-        : 'Локальный ИИ не запустился. ' + reason;
+        ? 'Local finance mode is active. It calculates from your recorded data but is not a full language model.'
+        : 'Включён локальный финансовый режим. Он считает по внесённым данным, но не является полноценной языковой моделью.';
+    setMyWayAIStatus(LANG==='kz' ? 'Жергілікті қаржылық режим' : LANG==='en' ? 'Local finance mode' : 'Локальный финансовый режим');
     bubble.textContent = fallback + '\n\n' + note;
     d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
   } finally {
