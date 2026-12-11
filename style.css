@@ -1126,3 +1126,21 @@ body{
 .universe-month-empty{margin-top:14px;padding:20px 12px;border:1px dashed var(--brd);border-radius:12px;color:var(--tx3);font-size:12px;text-align:center}
 [data-theme="light"] .universe-month-dot{background:#398c9a;box-shadow:0 0 0 5px rgba(57,140,154,.09)}
 @media(max-width:520px){.universe-month{padding:15px 13px}.universe-month-grid{gap:6px}.universe-month-grid>div{padding:9px 7px}.universe-month-grid small{font-size:8px}.universe-month-grid strong{font-size:13px}.universe-month-foot{font-size:9px}}
+
+
+/* MY WAY — Smart Alerts */
+.universe-alerts{margin-bottom:15px;padding:19px 20px}
+.universe-alerts-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.universe-alerts-head p{margin:6px 0 0;color:var(--tx3);font-size:11px}
+.universe-alerts-count{display:grid;place-items:center;min-width:27px;height:27px;padding:0 7px;border:1px solid var(--brd);border-radius:9px;background:var(--bg3);color:var(--tx2);font:800 11px 'Inter',sans-serif}
+.universe-alert-list{display:grid;gap:9px;margin-top:15px}
+.universe-alert{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid var(--brd);border-radius:12px;background:var(--bg3)}
+.universe-alert-mark{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:8px;font:800 12px 'Inter',sans-serif}
+.universe-alert-warning{border-color:rgba(245,158,11,.24)}.universe-alert-warning .universe-alert-mark{background:rgba(245,158,11,.12);color:#fbbf24}
+.universe-alert-insight .universe-alert-mark{background:rgba(103,232,249,.1);color:#67e8f9}
+.universe-alert-good{border-color:rgba(52,211,153,.2)}.universe-alert-good .universe-alert-mark{background:rgba(52,211,153,.1);color:#34d399}
+.universe-alert>div{min-width:0}.universe-alert small{display:block;margin-bottom:4px;color:var(--tx3);font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.universe-alert strong{display:block;color:var(--tx);font-size:11px}.universe-alert p{margin:5px 0 0;color:var(--tx2);font-size:10px;line-height:1.55}
+.universe-alert-empty{padding:18px 12px;border:1px dashed var(--brd);border-radius:12px;color:var(--tx3);font-size:11px;line-height:1.6;text-align:center}
+[data-theme="light"] .universe-alert-warning .universe-alert-mark{color:#a16207}[data-theme="light"] .universe-alert-good .universe-alert-mark{color:#047857}
+@media(max-width:520px){.universe-alerts{padding:15px 13px}.universe-alert{padding:10px}.universe-alert p{font-size:9px}}
