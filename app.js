@@ -3090,7 +3090,13 @@ async function sendAI(userMsg, container) {
     typing.remove();
     const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
     const bubble=document.createElement('div'); bubble.className='ai-msg-bubble';
-    bubble.textContent=error.message || (LANG==='kz' ? 'Қате пайда болды.' : LANG==='en' ? 'Something went wrong.' : 'Не удалось получить ответ.');
+    const fallback = localAIReply(userMsg);
+    const note = LANG==='kz'
+      ? 'Жергілікті режим: кеңейтілген AI сервері әлі қосылмаған.'
+      : LANG==='en'
+        ? 'Local mode: the full AI service is not connected yet.'
+        : 'Локальный режим: полноценный ИИ-сервис пока не подключён.';
+    bubble.textContent = fallback + '\\n\\n' + note;
     d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
   }
 }
