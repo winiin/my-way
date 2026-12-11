@@ -3033,6 +3033,36 @@ function localTips() {
 
 // ── AI CHAT BUBBLE ─────────────────────
 let _hist=[];
+let _memoryLoaded=false;
+
+async function loadAIMemory() {
+  if(_memoryLoaded || !getToken() || !API_BASE) return;
+  try {
+    const data=await apiFetch('/assistant/memory');
+    _hist=Array.isArray(data.history)?data.history.slice(-40):[];
+    _memoryLoaded=true;
+  } catch (_) { /* Memory remains available for this session if the API is offline. */ }
+}
+
+async function saveAIMemory() {
+  if(!getToken() || !API_BASE) return;
+  try { await apiFetch('/assistant/memory',{method:'PUT',body:JSON.stringify({history:_hist.slice(-40)})}); }
+  catch (_) { /* Do not interrupt chat when memory sync is unavailable. */ }
+}
+
+async function clearAIMemory() {
+  _hist=[];
+  if(getToken() && API_BASE) {
+    try { await apiFetch('/assistant/memory/clear',{method:'POST',body:'{}'}); } catch (_) {}
+  }
+  const box=document.getElementById('aiMessages');
+  if(box) box.innerHTML='';
+  const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
+  const b=document.createElement('div'); b.className='ai-msg-bubble';
+  b.textContent=LANG==='kz'?'Жеке жады тазартылды.':LANG==='en'?'Personal memory cleared.':'Личная память очищена.';
+  d.appendChild(b); if(box) box.appendChild(d);
+}
+
 
 function initAIChat() {
   const win=document.getElementById('aiWindow');
@@ -3042,6 +3072,7 @@ function initAIChat() {
   const inp=document.getElementById('aiInput');
   const msgs=document.getElementById('aiMessages');
   if(!tog) return;
+  loadAIMemory();
   if(win) win.style.display='none';
   document.getElementById('aiChat').classList.remove('hidden');
 
@@ -3088,6 +3119,7 @@ async function sendAI(userMsg, container) {
     const reply=String(data.reply||'');
     if(!reply) throw new Error(LANG==='kz' ? 'ЖИ бос жауап қайтарды.' : LANG==='en' ? 'The AI returned an empty response.' : 'ИИ вернул пустой ответ.');
     _hist.push({role:'assistant',content:reply});
+    saveAIMemory();
     typing.remove();
     const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
     const bubble=document.createElement('div'); bubble.className='ai-msg-bubble'; bubble.textContent=reply;
@@ -3097,6 +3129,8 @@ async function sendAI(userMsg, container) {
     const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
     const bubble=document.createElement('div'); bubble.className='ai-msg-bubble';
     const fallback = localAIReply(userMsg);
+    _hist.push({role:'assistant',content:fallback});
+    saveAIMemory();
     const note = LANG==='kz'
       ? 'Жергілікті режим: кеңейтілген AI сервері әлі қосылмаған.'
       : LANG==='en'
