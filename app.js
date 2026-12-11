@@ -3036,22 +3036,29 @@ let _hist=[];
 let _memoryLoaded=false;
 
 async function loadAIMemory() {
-  if(_memoryLoaded || !getToken() || !API_BASE) return;
-  try {
-    const data=await apiFetch('/assistant/memory');
-    _hist=Array.isArray(data.history)?data.history.slice(-40):[];
-    _memoryLoaded=true;
-  } catch (_) { /* Memory remains available for this session if the API is offline. */ }
+  if(_memoryLoaded) return;
+  if(getToken() && API_BASE) {
+    try {
+      const data=await apiFetch('/assistant/memory');
+      _hist=Array.isArray(data.history)?data.history.slice(-40):[];
+      _memoryLoaded=true;
+      return;
+    } catch (_) { /* Fall back to this browser if cloud memory is unavailable. */ }
+  }
+  try { _hist=JSON.parse(localStorage.getItem('mw_ai_memory_'+(getSession()||'guest'))||'[]').slice(-40); } catch (_) { _hist=[]; }
+  _memoryLoaded=true;
 }
 
 async function saveAIMemory() {
+  try { localStorage.setItem('mw_ai_memory_'+(getSession()||'guest'),JSON.stringify(_hist.slice(-40))); } catch (_) {}
   if(!getToken() || !API_BASE) return;
   try { await apiFetch('/assistant/memory',{method:'PUT',body:JSON.stringify({history:_hist.slice(-40)})}); }
-  catch (_) { /* Do not interrupt chat when memory sync is unavailable. */ }
+  catch (_) { /* Do not interrupt chat when cloud memory sync is unavailable. */ }
 }
 
 async function clearAIMemory() {
   _hist=[];
+  try { localStorage.removeItem('mw_ai_memory_'+(getSession()||'guest')); } catch (_) {}
   if(getToken() && API_BASE) {
     try { await apiFetch('/assistant/memory/clear',{method:'POST',body:'{}'}); } catch (_) {}
   }
