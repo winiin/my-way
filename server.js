@@ -44,12 +44,12 @@ const PLANS = {
 
 // Универсальный OpenAI-compatible endpoint. Поддерживает Ollama и другие
 // совместимые серверы моделей. Секрет остаётся только в переменных окружения.
-const AI_BASE_URL = (process.env.AI_BASE_URL || '').trim().replace(/\\/+$/, '');
+const AI_BASE_URL = (process.env.AI_BASE_URL || '').trim().replace(/\/+$/, '');
 const AI_MODEL = (process.env.AI_MODEL || 'qwen3:8b').trim();
 const AI_API_KEY = process.env.AI_API_KEY || '';
 
 function aiIsConfigured() {
-  return Boolean(AI_BASE_URL && AI_MODEL && /^https?:\\/\\//i.test(AI_BASE_URL));
+  return Boolean(AI_BASE_URL && AI_MODEL && /^https?:\/\//i.test(AI_BASE_URL));
 }
 
 async function callPersonalModel({ system, messages, maxTokens = 900 }) {
