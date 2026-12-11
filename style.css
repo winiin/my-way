@@ -1011,3 +1011,17 @@ body{
   .waypoint-detail{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.orbit-two{animation:none}}
+
+
+/* MY WAY — checkpoint detail: the next meaningful step, not just a number. */
+.waypoint-checkpoint{
+  display:flex;align-items:center;gap:7px;margin-top:9px;
+  color:#78dce9;font:800 8px/1.3 'Inter',sans-serif;
+  letter-spacing:1.15px;text-transform:uppercase;
+}
+.waypoint-checkpoint i{font-size:8px;color:#b9a5ff;text-shadow:0 0 9px rgba(167,139,250,.55)}
+.waypoint-progress strong{font-variant-numeric:tabular-nums}
+[data-theme="light"] .waypoint-checkpoint{color:#267f91}
+@media(max-width:600px){
+  .waypoint-checkpoint{font-size:7px;letter-spacing:.75px;gap:5px;margin-top:7px}
+}
