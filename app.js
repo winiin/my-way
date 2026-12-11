@@ -878,7 +878,7 @@ async function restoreDataBackup(file) {
     DATA = Object.assign(defaultData(), payload.data);
     for (const key of protectedFields) if (protectedValues[key] !== undefined) DATA[key] = protectedValues[key];
     DATA.transactions = Array.isArray(DATA.transactions) ? DATA.transactions : [];
-    DATA.nextId = Math.max(Number(DATA.nextId)||1, ...DATA.transactions.map(tx => (Number(tx.id)||0)+1), 1);
+    DATA.nextId = DATA.transactions.reduce((next, tx) => Math.max(next, (Number(tx.id)||0)+1), Number(DATA.nextId)||1);
     saveData();
     document.getElementById('profileModal')?.remove();
     renderHeader();
@@ -3785,7 +3785,7 @@ function renderImportTab() {
       });
       if (!importedTxs.length) throw new Error('Все распознанные операции уже есть в аккаунте — повторный импорт не добавлен.');
 
-      const nextId = Math.max(Number(DATA.nextId)||1, ...(DATA.transactions||[]).map(tx => (Number(tx.id)||0)+1), 1);
+      const nextId = (DATA.transactions||[]).reduce((next, tx) => Math.max(next, (Number(tx.id)||0)+1), Number(DATA.nextId)||1);
       importedTxs = importedTxs.map((tx, i) => ({ ...tx, id: nextId + i }));
 
       // Compute summary
