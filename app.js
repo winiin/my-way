@@ -1441,6 +1441,7 @@ function initMobileToggle() {
 }
 
 function renderActiveTab(tab) {
+  const content=document.getElementById('content');
   const fns={dashboard:renderDashboard,transactions:renderTxTab,cards:renderCardsTab,
     deposits:renderDepositsTab,stats:renderStatsTab,goals:renderGoalsTab,
     gamification:renderGamTab,ai:renderAITab,tips:renderTipsTab,import:renderImportTab,
@@ -1452,7 +1453,18 @@ function renderActiveTab(tab) {
     games:()=>window.MYWAY_GUEST_TABS?.games?.(),
     learning:()=>window.MYWAY_GUEST_TABS?.learning?.(),
     shop:()=>window.MYWAY_REWARDS?.renderShop?.()};
-  (fns[tab]||renderDashboard)();
+  try {
+    const moduleTabs=['habits','tasks','games','learning'];
+    if(moduleTabs.includes(tab) && typeof window.MYWAY_GUEST_TABS?.[tab] !== 'function')
+      throw new Error('Не загрузился модуль вкладок habits-tasks.js');
+    if(tab==='shop' && typeof window.MYWAY_REWARDS?.renderShop !== 'function')
+      throw new Error('Не загрузился модуль магазина rewards-shop.js');
+    if(!fns[tab]) return renderDashboard();
+    fns[tab]();
+  } catch(error) {
+    console.error('[MY WAY] Tab render failed:',tab,error);
+    if(content) content.innerHTML='<section class="card" style="padding:22px;border:1px solid rgba(255,100,100,.35)"><h2 style="margin:0 0 8px">Не удалось открыть раздел</h2><p style="margin:0 0 8px">Раздел: '+String(tab).replace(/[&<>"]/g,'')+'</p><p style="margin:0;color:var(--tx2)">Ошибка: '+String(error?.message||error).replace(/[&<>"]/g,'')+'</p><p style="margin:12px 0 0;color:var(--tx3);font-size:12px">Сообщение поможет определить точную причину сбоя.</p></section>';
+  }
 }
 
 function renderFooter() {
