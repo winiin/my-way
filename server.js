@@ -167,6 +167,37 @@ app.put('/api/data', requireAuth, (req, res) => {
   res.json({ ok: true, updated_at: now });
 });
 
+// ── PERSONAL AI MEMORY ───────────────────────────────────────
+// Храним только историю диалога, отдельно для каждого аккаунта.
+// Клиент может прочитать её, обновить или очистить. Финансовые операции
+// не копируются в память: они передаются ассистенту только как текущий контекст.
+app.get('/api/assistant/memory', requireAuth, (req, res) => {
+  const row = db.prepare('SELECT history_json, updated_at FROM assistant_memory WHERE email = ?').get(req.email);
+  let history = [];
+  try { history = row ? JSON.parse(row.history_json) : []; } catch (_) {}
+  res.json({ history: Array.isArray(history) ? history.slice(-40) : [], updated_at: row ? row.updated_at : null });
+});
+
+app.put('/api/assistant/memory', requireAuth, (req, res) => {
+  const raw = req.body && req.body.history;
+  if (!Array.isArray(raw)) return res.status(400).json({ error: 'history must be an array' });
+  const history = raw.slice(-40).filter(item =>
+    item && ['user', 'assistant'].includes(item.role) &&
+    typeof item.content === 'string' && item.content.trim()
+  ).map(item => ({ role: item.role, content: item.content.trim().slice(0, 2000) }));
+  const now = Date.now();
+  db.prepare(`INSERT INTO assistant_memory (email, history_json, updated_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(email) DO UPDATE SET history_json = excluded.history_json, updated_at = excluded.updated_at`)
+    .run(req.email, JSON.stringify(history), now);
+  res.json({ ok: true, count: history.length, updated_at: now });
+});
+
+app.post('/api/assistant/memory/clear', requireAuth, (req, res) => {
+  db.prepare('DELETE FROM assistant_memory WHERE email = ?').run(req.email);
+  res.json({ ok: true });
+});
+
 // ── TEST-MODE PAYMENTS ──────────────────────────────────────
 // 1) create: клиент выбирает план -> сервер создаёт запись со статусом pending
 app.post('/api/payment/create', requireAuth, (req, res) => {
