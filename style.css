@@ -948,3 +948,66 @@ body{
   .sb-logo::after{letter-spacing:1.35px}
   .nav-btn.active::after{right:9px}
 }
+
+
+/* ═══ MY WAY signature feature: the Waypoint ═══ */
+.waypoint-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;align-items:center;gap:22px;
+  min-height:142px;margin:0 0 15px;padding:20px 24px;
+  border:1px solid rgba(167,139,250,.24);border-radius:20px;
+  background:
+    radial-gradient(ellipse at 12% 50%,rgba(139,92,246,.19),transparent 43%),
+    radial-gradient(ellipse at 88% 20%,rgba(56,211,232,.10),transparent 35%),
+    linear-gradient(110deg,rgba(22,27,52,.98),rgba(12,22,40,.98));
+  box-shadow:0 12px 35px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.045);
+}
+.waypoint-card::before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.19;
+  background-image:radial-gradient(rgba(205,196,255,.8) .7px,transparent .8px);
+  background-size:19px 19px;
+  mask-image:linear-gradient(90deg,transparent,black 65%,transparent);
+}
+.waypoint-card::after{
+  content:"MY WAY";position:absolute;right:18px;bottom:-17px;
+  font:700 68px/1 'Space Grotesk',sans-serif;letter-spacing:-5px;
+  color:rgba(194,181,255,.035);pointer-events:none;white-space:nowrap;
+}
+.waypoint-visual{
+  position:relative;flex:0 0 96px;width:96px;height:96px;
+  display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,92,246,.19),rgba(139,92,246,.025) 65%,transparent 68%);
+}
+.waypoint-orbit{position:absolute;border:1px solid rgba(167,139,250,.35);border-radius:50%}
+.orbit-one{inset:5px;transform:rotate(-24deg) scaleY(.72);border-color:rgba(103,232,249,.55)}
+.orbit-two{inset:14px;border-style:dashed;border-color:rgba(167,139,250,.42);animation:waypointOrbit 24s linear infinite}
+.waypoint-crosshair{position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,transparent 49.5%,rgba(167,139,250,.19) 50%,transparent 50.5%),linear-gradient(0deg,transparent 49.5%,rgba(167,139,250,.19) 50%,transparent 50.5%)}
+.waypoint-core{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;font-size:21px;color:#e7ddff;background:linear-gradient(145deg,#7654e8,#a78bfa 65%,#67e8f9);box-shadow:0 0 25px rgba(139,92,246,.48),0 0 0 7px rgba(139,92,246,.08)}
+.waypoint-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:#67e8f9;box-shadow:0 0 9px #67e8f9}
+.dot-a{top:13px;right:19px}.dot-b{bottom:15px;left:17px;background:#c4b5fd;box-shadow:0 0 9px #c4b5fd}.dot-c{top:46px;right:2px;width:3px;height:3px}
+.waypoint-copy{position:relative;z-index:1;flex:1;min-width:0}
+.waypoint-kicker{display:flex;align-items:center;gap:8px;color:#9e8bda;font:700 9px/1.2 'Inter',sans-serif;letter-spacing:1.7px}
+.waypoint-kicker span{width:6px;height:6px;border-radius:50%;background:#67e8f9;box-shadow:0 0 10px #67e8f9}
+.waypoint-title{margin-top:8px;color:#f2efff;font:700 clamp(17px,2vw,22px)/1.2 'Space Grotesk',sans-serif;letter-spacing:-.45px}
+.waypoint-detail{margin-top:5px;color:#9ba8c8;font-size:11px;line-height:1.5}
+.waypoint-track{height:4px;max-width:340px;margin-top:13px;overflow:hidden;border-radius:9px;background:rgba(167,139,250,.13)}
+.waypoint-track span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7654e8,#a78bfa,#67e8f9);box-shadow:0 0 12px rgba(103,232,249,.24);transition:width .5s ease}
+.waypoint-progress{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:64px}
+.waypoint-progress strong{font:700 25px/1 'Space Grotesk',sans-serif;color:#d8ccff}
+.waypoint-progress span{font-size:8px;font-weight:800;letter-spacing:1.5px;color:#7182a8}
+@keyframes waypointOrbit{to{transform:rotate(336deg)}}
+[data-theme="light"] .waypoint-card{background:radial-gradient(ellipse at 12% 50%,rgba(139,92,246,.13),transparent 43%),linear-gradient(110deg,#fff,#f3f5ff);border-color:rgba(139,92,246,.2);box-shadow:0 9px 25px rgba(48,54,100,.07)}
+[data-theme="light"] .waypoint-title{color:#26264a}
+[data-theme="light"] .waypoint-detail{color:#68718e}
+[data-theme="light"] .waypoint-progress strong{color:#7352cf}
+[data-theme="light"] .waypoint-progress span{color:#818aa5}
+@media(max-width:600px){
+  .waypoint-card{gap:12px;min-height:120px;padding:15px 13px;border-radius:17px}
+  .waypoint-visual{flex-basis:68px;width:68px;height:68px}
+  .waypoint-core{width:31px;height:31px;font-size:17px}
+  .waypoint-progress{min-width:47px}
+  .waypoint-progress strong{font-size:20px}
+  .waypoint-title{font-size:16px}
+  .waypoint-detail{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.orbit-two{animation:none}}
