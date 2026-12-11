@@ -3114,6 +3114,46 @@ function initAIChat() {
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')doSend();});
 }
 
+let _myWayLocalEngine = null;
+let _myWayLocalEnginePromise = null;
+
+function setMyWayAIStatus(message) {
+  const node = document.getElementById('aiModelStatus');
+  if (node) node.textContent = message;
+}
+
+async function getMyWayLocalEngine() {
+  if (_myWayLocalEngine) return _myWayLocalEngine;
+  if (_myWayLocalEnginePromise) return _myWayLocalEnginePromise;
+  if (!navigator.gpu) {
+    throw new Error(LANG === 'kz'
+      ? 'Бұл браузерде WebGPU қолжетімсіз. AI үшін WebGPU қолдайтын браузер мен құрылғы қажет.'
+      : LANG === 'en'
+        ? 'WebGPU is unavailable in this browser or device. A WebGPU-capable browser and device are required.'
+        : 'На этом устройстве или в браузере недоступен WebGPU. Для локального ИИ нужен совместимый браузер и графический процессор.');
+  }
+  _myWayLocalEnginePromise = (async () => {
+    setMyWayAIStatus(LANG === 'kz' ? 'AI моделі жүктелуде…' : LANG === 'en' ? 'Loading local AI model…' : 'Загрузка локальной модели ИИ…');
+    const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+    const modelId = 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+    const engine = await webllm.CreateMLCEngine(modelId, {
+      initProgressCallback: (report) => {
+        const pct = Number.isFinite(report.progress) ? Math.round(report.progress * 100) : 0;
+        const detail = report.text || '';
+        setMyWayAIStatus((LANG === 'kz' ? 'AI жүктелуде ' : LANG === 'en' ? 'Loading AI ' : 'Загрузка ИИ ') + pct + '%' + (detail ? ' · ' + detail : ''));
+      }
+    });
+    _myWayLocalEngine = engine;
+    setMyWayAIStatus(LANG === 'kz' ? 'Жергілікті AI дайын' : LANG === 'en' ? 'Local AI ready' : 'Локальный ИИ готов');
+    return engine;
+  })().catch(error => {
+    _myWayLocalEnginePromise = null;
+    setMyWayAIStatus(LANG === 'kz' ? 'AI іске қосылмады' : LANG === 'en' ? 'AI could not start' : 'ИИ не удалось запустить');
+    throw error;
+  });
+  return _myWayLocalEnginePromise;
+}
+
 async function sendAI(userMsg, container) {
   await loadAIMemory();
   const typing=document.createElement('div');
@@ -3123,12 +3163,27 @@ async function sendAI(userMsg, container) {
   const previousHistory=_hist.slice(-6);
   _hist.push({role:'user',content:userMsg});
   try {
-    if(!API_BASE) throw new Error(LANG==='kz' ? 'ЖИ сервері әлі қосылмаған.' : LANG==='en' ? 'The AI server is not connected yet.' : 'ИИ-сервер пока не подключён.');
-    const data=await apiFetch('/assistant',{
-      method:'POST',
-      body:JSON.stringify({question:userMsg,language:LANG,context:buildCtx(),history:previousHistory})
+    const engine = await getMyWayLocalEngine();
+    const context = buildCtx();
+    const system = [
+      'Ты — MY WAY, персональный финансовый помощник и наставник пользователя.',
+      'Отвечай на языке вопроса: русском, казахском или английском.',
+      'Используй финансовый контекст только для персонализации; не выдумывай доходы, расходы, балансы, ставки, налоги и факты.',
+      'Объясняй понятно, практично и структурированно. Если данных недостаточно — уточни.',
+      'Не обещай доходность и не подталкивай к кредитам, покупкам или инвестициям.',
+      'Никогда не проси пароли, PIN, одноразовые коды, полные номера карт или банковские логины.',
+      'Финансовый контекст пользователя: ' + String(context || 'не предоставлен').slice(0, 3500)
+    ].join('\n');
+    const response = await engine.chat.completions.create({
+      messages: [
+        {role:'system', content:system},
+        ...previousHistory.map(item => ({role:item.role, content:String(item.content).slice(0,1200)})),
+        {role:'user', content:userMsg}
+      ],
+      temperature:0.6,
+      max_tokens:500
     });
-    const reply=String(data.reply||'');
+    const reply = String(response.choices?.[0]?.message?.content || '').trim();
     if(!reply) throw new Error(LANG==='kz' ? 'ЖИ бос жауап қайтарды.' : LANG==='en' ? 'The AI returned an empty response.' : 'ИИ вернул пустой ответ.');
     _hist.push({role:'assistant',content:reply});
     saveAIMemory();
@@ -3137,17 +3192,19 @@ async function sendAI(userMsg, container) {
     const bubble=document.createElement('div'); bubble.className='ai-msg-bubble'; bubble.textContent=reply;
     d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
   } catch(error) {
+    console.error('[MY WAY local AI]', error);
     typing.remove();
     const d=document.createElement('div'); d.className='ai-msg ai-msg-bot';
     const bubble=document.createElement('div'); bubble.className='ai-msg-bubble';
     const fallback = localAIReply(userMsg);
     _hist.push({role:'assistant',content:fallback});
     saveAIMemory();
+    const reason = error && error.message ? String(error.message) : '';
     const note = LANG==='kz'
-      ? 'Жергілікті режим: кеңейтілген AI сервері әлі қосылмаған.'
+      ? 'Локалдық AI іске қосылмады. ' + reason
       : LANG==='en'
-        ? 'Local mode: the full AI service is not connected yet.'
-        : 'Локальный режим: полноценный ИИ-сервис пока не подключён.';
+        ? 'Local AI could not start. ' + reason
+        : 'Локальный ИИ не запустился. ' + reason;
     bubble.textContent = fallback + '\n\n' + note;
     d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
   }
