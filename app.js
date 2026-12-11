@@ -3116,6 +3116,24 @@ function initAIChat() {
 
 let _myWayLocalEngine = null;
 let _myWayLocalEnginePromise = null;
+let _myWayAIUnloadTimer = null;
+let _myWayAIRequestActive = false;
+
+function scheduleMyWayAIUnload() {
+  clearTimeout(_myWayAIUnloadTimer);
+  _myWayAIUnloadTimer = setTimeout(async () => {
+    if (!_myWayLocalEngine || _myWayAIRequestActive) return;
+    const engine = _myWayLocalEngine;
+    _myWayLocalEngine = null;
+    _myWayLocalEnginePromise = null;
+    try {
+      await engine.unload();
+      setMyWayAIStatus(LANG === 'kz' ? 'AI жады босатылды · келесі сұрақта қайта жүктеледі' : LANG === 'en' ? 'AI memory released · reloads on next question' : 'Память ИИ освобождена · загрузится при следующем вопросе');
+    } catch (error) {
+      console.warn('[MY WAY AI unload]', error);
+    }
+  }, 60000);
+}
 
 function setMyWayAIStatus(message) {
   const node = document.getElementById('aiModelStatus');
@@ -3155,33 +3173,36 @@ async function getMyWayLocalEngine() {
 }
 
 async function sendAI(userMsg, container) {
-  await loadAIMemory();
+  if (_myWayAIRequestActive) return;
+  _myWayAIRequestActive = true;
+  clearTimeout(_myWayAIUnloadTimer);
   const typing=document.createElement('div');
   typing.className='ai-msg ai-msg-bot';
   typing.innerHTML='<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>';
   container.appendChild(typing); container.scrollTop=container.scrollHeight;
-  const previousHistory=_hist.slice(-6);
-  _hist.push({role:'user',content:userMsg});
   try {
+    await loadAIMemory();
+    const previousHistory=_hist.slice(-4);
+    _hist.push({role:'user',content:userMsg});
     const engine = await getMyWayLocalEngine();
     const context = buildCtx();
     const system = [
       'Ты — MY WAY, персональный финансовый помощник и наставник пользователя.',
       'Отвечай на языке вопроса: русском, казахском или английском.',
-      'Используй финансовый контекст только для персонализации; не выдумывай доходы, расходы, балансы, ставки, налоги и факты.',
-      'Объясняй понятно, практично и структурированно. Если данных недостаточно — уточни.',
+      'Используй финансовый контекст только для персонализации; не выдумывай данные.',
+      'Объясняй понятно, практично и кратко. Если данных недостаточно — уточни.',
       'Не обещай доходность и не подталкивай к кредитам, покупкам или инвестициям.',
       'Никогда не проси пароли, PIN, одноразовые коды, полные номера карт или банковские логины.',
-      'Финансовый контекст пользователя: ' + String(context || 'не предоставлен').slice(0, 3500)
-    ].join('\n');
+      'Финансовый контекст: ' + String(context || 'не предоставлен').slice(0, 1600)
+    ].join('\\n');
     const response = await engine.chat.completions.create({
       messages: [
         {role:'system', content:system},
-        ...previousHistory.map(item => ({role:item.role, content:String(item.content).slice(0,1200)})),
-        {role:'user', content:userMsg}
+        ...previousHistory.map(item => ({role:item.role, content:String(item.content).slice(0,500)})),
+        {role:'user', content:userMsg.slice(0,1200)}
       ],
-      temperature:0.6,
-      max_tokens:500
+      temperature:0.5,
+      max_tokens:280
     });
     const reply = String(response.choices?.[0]?.message?.content || '').trim();
     if(!reply) throw new Error(LANG==='kz' ? 'ЖИ бос жауап қайтарды.' : LANG==='en' ? 'The AI returned an empty response.' : 'ИИ вернул пустой ответ.');
@@ -3207,6 +3228,9 @@ async function sendAI(userMsg, container) {
         : 'Локальный ИИ не запустился. ' + reason;
     bubble.textContent = fallback + '\n\n' + note;
     d.appendChild(bubble); container.appendChild(d); container.scrollTop=container.scrollHeight;
+  } finally {
+    _myWayAIRequestActive = false;
+    if (_myWayLocalEngine) scheduleMyWayAIUnload();
   }
 }
 function localAIReply(msg) {
