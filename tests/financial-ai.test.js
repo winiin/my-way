@@ -56,3 +56,16 @@ test('parses dot-separated thousands and multi-group amounts', () => {
   assert.equal(result.monthlyContribution, 100000);
   assert.equal(result.projectedTotal, 1200000);
 });
+
+test('parses decimal interest rates with a comma', () => {
+  const result = calculateSavingsQuestion('Откладываю 10 000 в месяц на 1 год под 12,5%');
+  assert.equal(result.type, 'savings-projection');
+  assert.equal(result.annualRate, 12.5);
+  assert.ok(result.projectedTotal > result.principal);
+});
+
+test('keeps a decimal comma distinct from a thousands separator', () => {
+  const result = calculateSavingsQuestion('Откладываю 0,5 тыс в месяц на 1 год');
+  assert.equal(result.type, 'savings-projection');
+  assert.equal(result.monthlyContribution, 500);
+});
