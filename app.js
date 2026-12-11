@@ -1002,19 +1002,52 @@ function showApp() {
 
 // ── TRANSACTION PARSER ─────────────────
 function parseTx(text) {
-  text=text.trim();
-  const nums=text.match(/\d[\d\s]*(?:[.,]\d{1,2})?/g);
-  if(!nums) return null;
-  const amount=parseFloat(nums[0].replace(/\s/g,'').replace(',','.'));
-  if(isNaN(amount)||amount<=0) return null;
-  let desc=text.replace(/\d[\d\s]*(?:[.,]\d{1,2})?/g,'').trim()||'Покупка';
-  const low=desc.toLowerCase();
-  const incKW=['зарплат','salary','жалақы','доход','income','табыс','премия','аванс','кешбэк','cashback','возврат','refund','пришло','стипендия','stipend','перевод от','transfer from'];
-  let type='expense', cat='Прочее';
-  for(const kw of incKW){if(low.includes(kw)){type='income';cat='Зарплата';break;}}
-  if(low.includes('стипенд')||low.includes('стипенд')){type='income';cat='Стипендия';}
-  if(type==='expense'){
-    const cats={
+  text = String(text || '').trim();
+  const amountMatch = text.match(/(?:^|\s)(\d[\d\s]*(?:[.,]\d{1,3})*(?:\s*(?:тыс(?:яч)?|мың|k|к))?(?:\s*(?:₸|тг|KZT|USD|EUR))?)(?=$|\s)/i);
+  if (!amountMatch) return null;
+
+  function parseTransactionAmount(value) {
+    let raw = String(value || '').toLowerCase().replace(/\s/g, '').replace(/(?:₸|тг|kzt|usd|eur)$/i, '');
+    const multiplier = /(?:тыс(?:яч)?|мың|k|к)$/.test(raw) ? 1000 : 1;
+    raw = raw.replace(/(?:тыс(?:яч)?|мың|k|к)$/, '').replace(/[^0-9.,]/g, '');
+    if (!raw || !/\d/.test(raw)) return null;
+
+    const commas = (raw.match(/,/g) || []).length;
+    const dots = (raw.match(/\./g) || []).length;
+    let normalized;
+    if (commas && dots) {
+      const decimalIndex = Math.max(raw.lastIndexOf(','), raw.lastIndexOf('.'));
+      const integerPart = raw.slice(0, decimalIndex).replace(/[.,]/g, '');
+      const fractionPart = raw.slice(decimalIndex + 1).replace(/[.,]/g, '');
+      normalized = fractionPart ? integerPart + '.' + fractionPart : integerPart;
+    } else {
+      const separator = commas ? ',' : dots ? '.' : null;
+      if (!separator) normalized = raw;
+      else {
+        const parts = raw.split(separator);
+        const trailing = parts[parts.length - 1];
+        const groupedThousands = parts.length > 1 &&
+          parts.slice(1).every(part => part.length === 3) &&
+          parts[0].length <= 3 && parts[0] !== '0';
+        if (groupedThousands) normalized = parts.join('');
+        else if (parts.length > 2) normalized = parts.slice(0, -1).join('') + '.' + trailing;
+        else normalized = parts[0] + '.' + trailing;
+      }
+    }
+    const amount = Number(normalized);
+    return Number.isFinite(amount) && amount > 0 ? Math.round(amount * multiplier * 100) / 100 : null;
+  }
+
+  const amount = parseTransactionAmount(amountMatch[1]);
+  if (amount === null) return null;
+  const desc = text.replace(amountMatch[1], '').replace(/(?:₸|тг|KZT|USD|EUR)/gi, '').trim() || 'Покупка';
+  const low = desc.toLowerCase();
+  const incKW = ['зарплат','salary','жалақы','доход','income','табыс','премия','аванс','кешбэк','cashback','возврат','refund','пришло','стипендия','stipend','перевод от','transfer from'];
+  let type = 'expense', cat = 'Прочее';
+  for (const kw of incKW) { if (low.includes(kw)) { type = 'income'; cat = 'Зарплата'; break; } }
+  if (low.includes('стипенд')) { type = 'income'; cat = 'Стипендия'; }
+  if (type === 'expense') {
+    const cats = {
       'Еда':['продукт','food','groceries','азық','азіқ'],
       'Кафе/Доставка':['кофе','coffee','обед','ужин','завтрак','ресторан','суши','пицц','бургер','доставк','delivery','wolt','glovo','bolt food'],
       'Транспорт':['такси','taxi','бензин','заправк','транспорт','метро','автобус','uber','яндекс','bolt','bus','metro'],
@@ -1030,14 +1063,13 @@ function parseTx(text) {
       'Большая покупка':['телефон','ноутбук','laptop','техник','tech','электро','phone','appliance'],
       'Путешествие':['отпуск','поездк','путешеств','авиа','отель','hotel','travel','visa','тур','tour'],
     };
-    for(const [c,kws] of Object.entries(cats)){
-      for(const kw of kws){if(low.includes(kw)){cat=c;break;}}
-      if(cat!=='Прочее') break;
+    for (const [category, keywords] of Object.entries(cats)) {
+      for (const keyword of keywords) { if (low.includes(keyword)) { cat = category; break; } }
+      if (cat !== 'Прочее') break;
     }
   }
   return {text:desc.charAt(0).toUpperCase()+desc.slice(1),amount,type,cat,date:Date.now()};
 }
-
 function addTx(raw, cardId=null) {
   const p=parseTx(raw);
   if(!p){alert(t('txTitle')+': "Кофе 350"');return false;}
