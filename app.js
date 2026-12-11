@@ -455,6 +455,12 @@ function defaultData() {
     demoMode:false,
     trialStart:null, savedCard:null, // trialStart set ONCE at registration, never reset
     quests:[], dailyQuestDate:null,
+    // Feature modules run after app.js is loaded, but loadData() replaces DATA
+    // later. Keep every module's state in the canonical schema so tabs do not
+    // lose their arrays/collections after login or refresh.
+    habits:[], tasks:[], coins:0, guestGameResults:[],
+    ownedThemes:["default"], activeTheme:"default", activeBadge:"✦",
+    ownedBadges:[], rewardedGames:{},
     credits:[],
     quickPrices:{coffee:350,lunch:1500,taxi:800,groceries:5000,salary:300000,invest:20000},
     achievements:{first_tx:false,five_tx:false,ten_tx:false,first_goal:false,goal_50:false,quest_master:false,saver:false,level_5:false,first_card:false}
