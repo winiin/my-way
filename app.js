@@ -1323,7 +1323,12 @@ const TABS=[
 let TAB='dashboard';
 
 function renderAll() {
-  renderNav(); renderSBUser(); renderHeader(); renderDashboard(); renderFooter(); initMobileToggle();
+  renderNav();
+  renderSBUser();
+  renderHeader();
+  renderFooter();
+  renderActiveTab(TAB);
+  initMobileToggle();
 }
 
 function renderNav() {
@@ -1424,7 +1429,10 @@ function renderHeader() {
   if(mt) mt.addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
 }
 
+let _mobileToggleInitialized = false;
 function initMobileToggle() {
+  if (_mobileToggleInitialized) return;
+  _mobileToggleInitialized = true;
   document.addEventListener('click',e=>{
     const sb=document.getElementById('sidebar');
     if(sb&&sb.classList.contains('open')&&!sb.contains(e.target)&&!e.target.closest('#menuToggle'))
