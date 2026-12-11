@@ -1313,11 +1313,24 @@ function renderUniverseTab() {
   const income=tx.filter(x=>x.type==='income').reduce((s,x)=>s+(Number(x.amount)||0),0);
   const expense=tx.filter(x=>x.type==='expense').reduce((s,x)=>s+(Number(x.amount)||0),0);
   const savingsRate=income>0?Math.round((income-expense)/income*100):0;
+  const now=new Date(), monthStart=new Date(now.getFullYear(),now.getMonth(),1), prevStart=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const datedTx=tx.map(item=>({...item,_date:new Date(item.date)})).filter(item=>item.date&&Number.isFinite(item._date.getTime()));
+  const monthTx=datedTx.filter(item=>item._date>=monthStart&&item._date<new Date(now.getFullYear(),now.getMonth()+1,1));
+  const prevMonthTx=datedTx.filter(item=>item._date>=prevStart&&item._date<monthStart);
+  const monthIncome=monthTx.filter(item=>item.type==='income').reduce((s,item)=>s+(Number(item.amount)||0),0);
+  const monthExpense=monthTx.filter(item=>item.type==='expense').reduce((s,item)=>s+(Number(item.amount)||0),0);
+  const prevExpense=prevMonthTx.filter(item=>item.type==='expense').reduce((s,item)=>s+(Number(item.amount)||0),0);
+  const monthCats={};
+  monthTx.filter(item=>item.type==='expense').forEach(item=>{const cat=String(item.category||'Other');monthCats[cat]=(monthCats[cat]||0)+(Number(item.amount)||0);});
+  const topMonthCat=Object.entries(monthCats).sort((l,r)=>r[1]-l[1])[0]||null;
+  const monthBalance=monthIncome-monthExpense;
+  const monthRate=monthIncome>0?Math.round(monthBalance/monthIncome*100):null;
+  const monthName=now.toLocaleDateString(lang==='en'?'en-US':lang==='kz'?'kk-KZ':'ru-RU',{month:'long'});
   const lang=LANG||'ru';
   const copy={
-    ru:{eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Твоя вселенная решений',desc:'Каждая цель, привычка и полезное действие — часть твоего маршрута.',goal:'ЦЕЛЬ',habits:'ПРИВЫЧКИ',tasks:'ЗАДАЧИ',achievements:'ДОСТИЖЕНИЯ',activity:'ФИНАНСОВАЯ АКТИВНОСТЬ',habitProgress:'с прогрессом',nextMilestone:'До следующей вехи: ',empty:'Создай первую цель — и здесь загорится твоя первая звезда.',openGoal:'Открыть цели',goalProgress:'Прогресс главной цели',noGoal:'Главная звезда ещё не выбрана',explore:'Исследуй свои модули',goals:'Цели',routine:'Привычки',focus:'Задачи',dna:'Финансовый профиль',simulator:'Симулятор будущего',next:'Следующий шаг',nextText:'Выбери одну небольшую цель и двигайся к ней постепенно.',route:'ТВОЙ МАРШРУТ',planetGoal:'Главная цель',planetHabits:'Ежедневный ритм',planetTasks:'Фокус и действия',planetWisdom:'Финансовые знания'},
-    kz:{eyebrow:'MY WAY · СЕНІҢ ҚАРЖЫ ӘЛЕМІҢ',title:'Сенің қаржылық әлемің',desc:'Әр мақсат, әдет және пайдалы әрекет — сенің жолыңның бір бөлігі.',goal:'МАҚСАТ',habits:'ӘДЕТТЕР',tasks:'ТАПСЫРМАЛАР',achievements:'ЖЕТІСТІКТЕР',activity:'ҚАРЖЫЛЫҚ БЕЛСЕНДІЛІК',habitProgress:'ілгерілеуде',nextMilestone:'Келесі белеске дейін: ',empty:'Алғашқы мақсатыңды құр — бірінші жұлдызың жанады.',openGoal:'Мақсаттарды ашу',goalProgress:'Басты мақсаттың барысы',noGoal:'Басты жұлдыз әлі таңдалмады',explore:'Модульдерді зертте',goals:'Мақсаттар',routine:'Әдеттер',focus:'Тапсырмалар',dna:'Қаржылық профиль',simulator:'Болашақ симуляторы',next:'Келесі қадам',nextText:'Бір шағын мақсат таңдап, оған біртіндеп жақында.',route:'СЕНІҢ ЖОЛЫҢ',planetGoal:'Басты мақсат',planetHabits:'Күнделікті ырғақ',planetTasks:'Назар мен әрекет',planetWisdom:'Қаржы білімі'},
-    en:{eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Your universe of decisions',desc:'Every goal, habit and useful action becomes part of your route.',goal:'GOAL',habits:'HABITS',tasks:'TASKS',achievements:'ACHIEVEMENTS',activity:'FINANCIAL ACTIVITY',habitProgress:'with progress',nextMilestone:'Next milestone: ',empty:'Create your first goal and light up your first star.',openGoal:'Open goals',goalProgress:'Main goal progress',noGoal:'Your north star is waiting to be chosen',explore:'Explore your modules',goals:'Goals',routine:'Habits',focus:'Tasks',dna:'Financial DNA',simulator:'Future simulator',next:'Your next step',nextText:'Choose one small goal and move towards it steadily.',route:'YOUR ROUTE',planetGoal:'Main goal',planetHabits:'Daily rhythm',planetTasks:'Focus and action',planetWisdom:'Financial knowledge'}
+    ru:{eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Твоя вселенная решений',desc:'Каждая цель, привычка и полезное действие — часть твоего маршрута.',goal:'ЦЕЛЬ',habits:'ПРИВЫЧКИ',tasks:'ЗАДАЧИ',achievements:'ДОСТИЖЕНИЯ',activity:'ФИНАНСОВАЯ АКТИВНОСТЬ',habitProgress:'с прогрессом',nextMilestone:'До следующей вехи: ',empty:'Создай первую цель — и здесь загорится твоя первая звезда.',openGoal:'Открыть цели',goalProgress:'Прогресс главной цели',noGoal:'Главная звезда ещё не выбрана',explore:'Исследуй свои модули',goals:'Цели',routine:'Привычки',focus:'Задачи',dna:'Финансовый профиль',simulator:'Симулятор будущего',next:'Следующий шаг',nextText:'Выбери одну небольшую цель и двигайся к ней постепенно.',route:'ТВОЙ МАРШРУТ',planetGoal:'Главная цель',planetHabits:'Ежедневный ритм',planetTasks:'Фокус и действия',planetWisdom:'Финансовые знания',monthPulse:'ПУЛЬС МЕСЯЦА',monthDesc:'Твой финансовый итог за ',monthIncome:'Доходы',monthExpense:'Расходы',monthBalance:'Разница',monthTop:'Крупнейшая категория',noMonth:'Пока нет записей за этот месяц.',positive:'Доходы выше расходов — хороший запас.',negative:'Расходы выше доходов. Проверь план на остаток месяца.',noIncome:'Добавь доходы, чтобы увидеть норму сбережений.',topPrefix:'Больше всего расходов: '},
+    kz:{eyebrow:'MY WAY · СЕНІҢ ҚАРЖЫ ӘЛЕМІҢ',title:'Сенің қаржылық әлемің',desc:'Әр мақсат, әдет және пайдалы әрекет — сенің жолыңның бір бөлігі.',goal:'МАҚСАТ',habits:'ӘДЕТТЕР',tasks:'ТАПСЫРМАЛАР',achievements:'ЖЕТІСТІКТЕР',activity:'ҚАРЖЫЛЫҚ БЕЛСЕНДІЛІК',habitProgress:'ілгерілеуде',nextMilestone:'Келесі белеске дейін: ',empty:'Алғашқы мақсатыңды құр — бірінші жұлдызың жанады.',openGoal:'Мақсаттарды ашу',goalProgress:'Басты мақсаттың барысы',noGoal:'Басты жұлдыз әлі таңдалмады',explore:'Модульдерді зертте',goals:'Мақсаттар',routine:'Әдеттер',focus:'Тапсырмалар',dna:'Қаржылық профиль',simulator:'Болашақ симуляторы',next:'Келесі қадам',nextText:'Бір шағын мақсат таңдап, оған біртіндеп жақында.',route:'СЕНІҢ ЖОЛЫҢ',planetGoal:'Басты мақсат',planetHabits:'Күнделікті ырғақ',planetTasks:'Назар мен әрекет',planetWisdom:'Қаржы білімі',monthPulse:'АЙ ҚАРҚЫНЫ',monthDesc:'Осы айдағы қаржылық қорытындың: ',monthIncome:'Кіріс',monthExpense:'Шығыс',monthBalance:'Айырма',monthTop:'Ең үлкен санат',noMonth:'Бұл айда әзірге жазбалар жоқ.',positive:'Кіріс шығыстан жоғары — жақсы нәтиже.',negative:'Шығыс кірістен жоғары. Қалған айдың жоспарын тексер.',noIncome:'Жинақ үлесін көру үшін кіріс қос.',topPrefix:'Ең көп шығын: '},
+    en:{eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Your universe of decisions',desc:'Every goal, habit and useful action becomes part of your route.',goal:'GOAL',habits:'HABITS',tasks:'TASKS',achievements:'ACHIEVEMENTS',activity:'FINANCIAL ACTIVITY',habitProgress:'with progress',nextMilestone:'Next milestone: ',empty:'Create your first goal and light up your first star.',openGoal:'Open goals',goalProgress:'Main goal progress',noGoal:'Your north star is waiting to be chosen',explore:'Explore your modules',goals:'Goals',routine:'Habits',focus:'Tasks',dna:'Financial DNA',simulator:'Future simulator',next:'Your next step',nextText:'Choose one small goal and move towards it steadily.',route:'YOUR ROUTE',planetGoal:'Main goal',planetHabits:'Daily rhythm',planetTasks:'Focus and action',planetWisdom:'Financial knowledge',monthPulse:'MONTHLY PULSE',monthDesc:'Your financial snapshot for ',monthIncome:'Income',monthExpense:'Expenses',monthBalance:'Net',monthTop:'Top category',noMonth:'No records for this month yet.',positive:'Income is above expenses — a useful cushion.',negative:'Expenses are above income. Review the rest-of-month plan.',noIncome:'Add income records to see your savings rate.',topPrefix:'Largest expense category: '}
   }[lang]||null;
   const x=copy||{
     eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Your universe of decisions',desc:'Every goal, habit and useful action becomes part of your route.',
@@ -1369,6 +1382,21 @@ function renderUniverseTab() {
         <small>${lang==='kz'?'Жинақ үлесі':lang==='en'?'Savings rate':'Норма сбережений'}: ${income>0?savingsRate+'%':'—'}</small>
       </section>
     </div>
+    <section class="card universe-month">
+      <div class="universe-month-head"><div><div class="clbl"><i class="fas fa-calendar-star"></i> ${x.monthPulse}</div><p>${x.monthDesc}${monthName}</p></div><span class="universe-month-dot"></span></div>
+      ${monthTx.length?`
+        <div class="universe-month-grid">
+          <div><small>${x.monthIncome}</small><strong class="positive">${fmtAmt(monthIncome)}</strong></div>
+          <div><small>${x.monthExpense}</small><strong class="negative">${fmtAmt(monthExpense)}</strong></div>
+          <div><small>${x.monthBalance}</small><strong class="${monthBalance>=0?'positive':'negative'}">${fmtAmt(monthBalance)}</strong></div>
+        </div>
+        <div class="universe-month-foot">
+          <span>${topMonthCat?x.monthTop+': '+esc(topMonthCat[0])+' · '+fmtAmt(topMonthCat[1]):x.noMonth}</span>
+          <span>${monthRate===null?x.noIncome:(lang==='kz'?'Жинақ үлесі':lang==='en'?'Savings rate':'Норма сбережений')+': '+monthRate+'%'}</span>
+        </div>
+        <p class="universe-month-note">${monthBalance>=0?x.positive:x.negative}</p>
+      `:`<div class="universe-month-empty">${x.noMonth}</div>`}
+    </section>
     <div class="card universe-explore">
       <div class="card-hdr"><div class="clbl"><i class="fas fa-satellite"></i> ${x.explore}</div></div>
       <div class="universe-shortcuts">
