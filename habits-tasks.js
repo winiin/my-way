@@ -354,14 +354,49 @@
     area.scrollIntoView({behavior:"smooth",block:"start"});
   }
 
+  const learningLessons = [
+    {id:"budget",title:"Основы бюджета",tag:"База",time:"5 минут",icon:"₸",body:["Бюджет — это план движения денег за выбранный период. Он помогает увидеть, сколько поступает, сколько уходит и что можно направить на цели.","Раздели расходы на обязательные, переменные и необязательные. Сначала учитывай базовые потребности и обязательства, затем планируй накопления и остальные траты.","Правило практики: записывай реальные операции, а не полагайся на память. План сравнивай с фактом и корректируй без чувства вины."],question:"Что лучше всего описывает бюджет?",answers:["Список только покупок","План доходов и расходов за период","Обещание не тратить деньги"],correct:1,explain:"Бюджет учитывает и поступления, и расходы за определённый период."},
+    {id:"saving",title:"Накопления и резерв",tag:"Практика",time:"6 минут",icon:"🌱",body:["Накопления работают лучше, когда у них есть конкретная цель, сумма и срок. Разделяй краткосрочные цели и резерв на непредвиденные ситуации.","Резерв нужен для незапланированных расходов. Его размер зависит от стабильности дохода, обязательных платежей и обстоятельств.","Регулярный посильный взнос обычно проще поддерживать, чем редкие попытки отложить большую сумму. Не используй для накоплений деньги, необходимые на базовые потребности."],question:"Для чего нужен резерв?",answers:["Для непредвиденных необходимых расходов","Для ежедневных импульсивных покупок","Чтобы не учитывать бюджет"],correct:0,explain:"Резерв помогает справиться с неожиданными расходами без поспешных решений."},
+    {id:"credit",title:"Кредиты и проценты",tag:"Важное",time:"7 минут",icon:"📄",body:["Кредит — это обязательство вернуть заёмные деньги на условиях договора. Важно смотреть не только на рекламную ставку или размер ежемесячного платежа.","Сравнивай полную стоимость, срок, комиссии, штрафы, график платежей и условия досрочного погашения. Маленький платёж может означать более долгий срок и большую общую переплату.","Не оформляй обязательство, если не понимаешь договор или не можешь оценить, как платежи повлияют на бюджет. Можно попросить взрослого или независимого специалиста объяснить условия."],question:"Что нужно сравнить перед оформлением кредита?",answers:["Только рекламный платёж","Полную стоимость, срок, комиссии и договор","Только название банка"],correct:1,explain:"Решение зависит от всех условий договора, а не только от одной цифры."},
+    {id:"inflation",title:"Инфляция и покупательная способность",tag:"Экономика",time:"5 минут",icon:"📈",body:["Инфляция — это общий рост цен на товары и услуги. Когда цены растут, на одну и ту же сумму со временем можно купить меньше.","Номинальная сумма показывает количество денег, а покупательная способность — сколько товаров и услуг на них можно приобрести.","Сравнивая финансовые варианты, учитывай срок, комиссии, налоги, инфляцию и риск. Прошлые результаты не гарантируют будущие."],question:"Что происходит при инфляции?",answers:["Общий уровень цен растёт, покупательная способность денег может снижаться","Все товары дешевеют","Доходность любого вклада становится гарантированной"],correct:0,explain:"Инфляция отражает общий рост цен и влияет на реальную ценность денег."},
+    {id:"security",title:"Финансовая безопасность",tag:"Безопасность",time:"6 минут",icon:"🛡️",body:["PIN-коды, пароли и одноразовые коды подтверждения нельзя сообщать другим людям. Настоящему сотруднику банка не нужен код из SMS для того, чтобы «отменить» операцию.","Не переходи по неожиданным ссылкам из сообщений. Открывай банковское приложение или официальный сайт самостоятельно и проверяй адрес.","Если сообщение торопит, обещает гарантированную прибыль или требует срочно перевести деньги, остановись и проверь информацию через независимый официальный канал."],question:"Что делать, если незнакомец просит код из SMS?",answers:["Сообщить код, чтобы отменить операцию","Не сообщать код и самостоятельно связаться с банком по официальному каналу","Переслать сообщение друзьям"],correct:1,explain:"Одноразовый код — секретный ключ подтверждения. Не передавай его никому."}
+  ];
   function renderLearningTab() {
-    document.getElementById("content").innerHTML =
-      '<div class="gf-intro"><div><div class="gf-eyebrow">MY WAY · LEVEL UP YOURSELF</div><h2>Обучение</h2><p>Знания — твой главный ресурс.</p></div></div>' +
-      '<div class="gf-game-grid">' +
-      '<article class="card gf-game-card"><div class="gf-game-icon">₸</div><h3>Финансовая грамотность</h3><p>Доходы, расходы, бюджет и накопления.</p><span class="gf-coming">СКОРО</span></article>' +
-      '<article class="card gf-game-card"><div class="gf-game-icon">◎</div><h3>Постановка целей</h3><p>Планирование и достижение целей.</p><span class="gf-coming">СКОРО</span></article>' +
-      '<article class="card gf-game-card"><div class="gf-game-icon">✧</div><h3>Саморазвитие</h3><p>Привычки, дисциплина и продуктивность.</p><span class="gf-coming">СКОРО</span></article>' +
-      '</div>';
+    DATA.learningProgress = Array.isArray(DATA.learningProgress) ? DATA.learningProgress : [];
+    const completed = DATA.learningProgress;
+    const activeId = window.MYWAY_LEARNING_ACTIVE || null;
+    const active = learningLessons.find(x=>x.id===activeId);
+    const percent = Math.round(completed.filter(id=>learningLessons.some(x=>x.id===id)).length/learningLessons.length*100);
+    let html = '<div class="gf-intro"><div><div class="gf-eyebrow">MY WAY · LEARNING PATH</div><h2>Обучение</h2><p>Короткие уроки по финансовой грамотности с проверкой знаний.</p></div><div class="gf-stat"><strong>'+percent+'%</strong><span>пройдено</span></div></div>';
+    html += '<div class="card" style="padding:14px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px"><strong>Прогресс курса</strong><span>'+completed.length+'/'+learningLessons.length+' уроков</span></div><div style="height:8px;background:var(--bg3);border-radius:99px;margin-top:10px;overflow:hidden"><div style="height:100%;width:'+percent+'%;background:var(--acc2);border-radius:99px"></div></div></div>';
+    if(active) {
+      html += '<article class="card gf-game-play"><button class="btn btn-ghost btn-sm" id="gfLessonBack">← Все уроки</button><div class="gf-eyebrow" style="margin-top:12px">'+active.tag+' · '+active.time+'</div><h2>'+active.icon+' '+active.title+'</h2>';
+      html += active.body.map((p,i)=>'<p style="line-height:1.7;margin:12px 0">'+escText(p)+'</p>').join("");
+      html += '<form id="gfLessonQuiz"><fieldset><legend>'+escText(active.question)+'</legend>'+active.answers.map((answer,i)=>'<label class="gf-answer"><input type="radio" name="lessonAnswer" value="'+i+'" required><span>'+escText(answer)+'</span></label>').join("")+'</fieldset><button class="btn btn-primary" type="submit">Проверить и завершить урок</button></form><div id="gfLessonResult"></div></article>';
+    } else {
+      html += '<div class="gf-game-grid">'+learningLessons.map(lesson=>{
+        const done=completed.includes(lesson.id);
+        return '<article class="card gf-game-card"><div class="gf-game-icon">'+lesson.icon+'</div><div class="gf-eyebrow">'+lesson.tag+' · '+lesson.time+'</div><h3>'+escText(lesson.title)+'</h3><p>'+escText(lesson.body[0])+'</p><button class="btn '+(done?'btn-ghost':'btn-primary')+' btn-sm" data-gf-lesson="'+lesson.id+'">'+(done?'Повторить урок':'Начать урок')+'</button>'+(done?'<span class="gf-coming">✓ Пройдено</span>':'')+'</article>';
+      }).join("")+'</div>';
+    }
+    document.getElementById("content").innerHTML=html;
+    const back=document.getElementById("gfLessonBack");
+    if(back) back.addEventListener("click",()=>{window.MYWAY_LEARNING_ACTIVE=null;renderLearningTab();});
+    document.querySelectorAll("[data-gf-lesson]").forEach(button=>button.addEventListener("click",()=>{window.MYWAY_LEARNING_ACTIVE=button.dataset.gfLesson;renderLearningTab();}));
+    const form=document.getElementById("gfLessonQuiz");
+    if(form) form.addEventListener("submit",e=>{
+      e.preventDefault();
+      const chosen=Number(new FormData(form).get("lessonAnswer"));
+      const result=document.getElementById("gfLessonResult");
+      if(chosen!==active.correct) {
+        result.innerHTML='<div class="gf-feedback-row is-wrong"><strong>Попробуй ещё раз</strong><p>'+escText(active.explain)+'</p></div>';
+        return;
+      }
+      const firstCompletion=!completed.includes(active.id);
+      if(firstCompletion){DATA.learningProgress.push(active.id);reward(15,5,"Урок завершён");}
+      result.innerHTML='<div class="gf-feedback-row is-correct"><strong>✓ Верно!</strong><p>'+escText(active.explain)+(firstCompletion?' Награда: +15 XP · +5 ✦.':' Урок уже был пройден — повторное прохождение без дополнительной награды.')+'</p></div><button type="button" class="btn btn-primary btn-sm" id="gfLessonContinue">К списку уроков</button>';
+      document.getElementById("gfLessonContinue").addEventListener("click",()=>{window.MYWAY_LEARNING_ACTIVE=null;renderLearningTab();});
+    });
   }
 
   const originalRenderHeader = renderHeader;
