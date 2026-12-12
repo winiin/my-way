@@ -2521,9 +2521,9 @@ function renderBudgetsTab(){
   if(!Array.isArray(DATA.budgets)) DATA.budgets=[];
   const lang=LANG||'ru';
   const copy={
-    ru:{title:'Бюджетные лимиты',desc:'Установи месячный предел для категории и следи за расходами.',category:'Категория',limit:'Лимит на месяц',add:'Установить лимит',empty:'Пока нет лимитов. Начни с категории, на которую чаще всего тратишь.',spent:'Потрачено',left:'Осталось',used:'использовано',over:'Лимит превышен',near:'Почти достигнут',ok:'В пределах плана',delete:'Удалить',invalid:'Укажи корректный лимит больше нуля.',currency:'Все суммы хранятся в тенге (₸).',month:'Текущий месяц'},
-    kz:{title:'Бюджет лимиттері',desc:'Санатқа айлық шек қойып, шығындарыңды бақыла.',category:'Санат',limit:'Айлық лимит',add:'Лимит орнату',empty:'Әзірге лимит жоқ. Ең жиі ақша жұмсайтын санаттан баста.',spent:'Жұмсалды',left:'Қалды',used:'пайдаланылды',over:'Лимит асып кетті',near:'Лимитке жақын',ok:'Жоспар шегінде',delete:'Жою',invalid:'Нөлден үлкен дұрыс лимит енгіз.',currency:'Барлық сома теңгемен (₸) сақталады.',month:'Ағымдағы ай'},
-    en:{title:'Monthly budgets',desc:'Set a monthly cap for a category and track spending.',category:'Category',limit:'Monthly limit',add:'Set limit',empty:'No limits yet. Start with the category you spend on most.',spent:'Spent',left:'Left',used:'used',over:'Limit exceeded',near:'Almost reached',ok:'Within plan',delete:'Delete',invalid:'Enter a valid limit greater than zero.',currency:'All amounts are stored in KZT (₸).',month:'Current month'}
+    ru:{title:'Бюджетные лимиты',desc:'Установи месячный предел для категории и следи за расходами.',category:'Категория',limit:'Лимит на месяц',add:'Установить лимит',empty:'Пока нет лимитов. Начни с категории, на которую чаще всего тратишь.',spent:'Потрачено',left:'Осталось',used:'использовано',over:'Лимит превышен',near:'Почти достигнут',ok:'В пределах плана',delete:'Удалить',edit:'Изменить',editPrompt:'Новый месячный лимит (₸)',invalid:'Укажи корректный лимит больше нуля.',currency:'Все суммы хранятся в тенге (₸).',month:'Текущий месяц'},
+    kz:{title:'Бюджет лимиттері',desc:'Санатқа айлық шек қойып, шығындарыңды бақыла.',category:'Санат',limit:'Айлық лимит',add:'Лимит орнату',empty:'Әзірге лимит жоқ. Ең жиі ақша жұмсайтын санаттан баста.',spent:'Жұмсалды',left:'Қалды',used:'пайдаланылды',over:'Лимит асып кетті',near:'Лимитке жақын',ok:'Жоспар шегінде',delete:'Өзгерту',edit:'Өзгерту',editPrompt:'Жаңа айлық лимит (₸)',invalid:'Нөлден үлкен дұрыс лимит енгіз.',currency:'Барлық сома теңгемен (₸) сақталады.',month:'Ағымдағы ай'},
+    en:{title:'Monthly budgets',desc:'Set a monthly cap for a category and track spending.',category:'Category',limit:'Monthly limit',add:'Set limit',empty:'No limits yet. Start with the category you spend on most.',spent:'Spent',left:'Left',used:'used',over:'Limit exceeded',near:'Almost reached',ok:'Within plan',delete:'Delete',edit:'Edit',editPrompt:'New monthly limit (KZT)',invalid:'Enter a valid limit greater than zero.',currency:'All amounts are stored in KZT (₸).',month:'Current month'}
   }[lang];
   const cats=['Еда','Транспорт','Кафе/Доставка','Здоровье','Одежда/обувь','Развлечения','Связь/подписки','Красота/уход','Учёба','Жильё','Большая покупка','Путешествие','Подарки','Инвестиции','Другое'];
   const now=new Date(), monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
@@ -2547,7 +2547,7 @@ function renderBudgetsTab(){
     return '<article class="card" style="padding:16px;margin-bottom:10px;">'+
       '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">'+
       '<div><div style="font-weight:700;">'+catEmoji(b.category)+' '+esc(b.category)+'</div><div style="font-size:11px;color:var(--tx3);margin-top:4px;">'+status+'</div></div>'+
-      '<button class="btn btn-outline btn-sm" data-budget-delete="'+esc(b.id)+'">'+copy.delete+'</button></div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" data-budget-edit="'+esc(b.id)+'">'+copy.edit+'</button><button class="btn btn-outline btn-sm" data-budget-delete="'+esc(b.id)+'">'+copy.delete+'</button></div></div>'+
       '<div style="display:flex;justify-content:space-between;gap:8px;margin:14px 0 8px;font-size:12px;"><span>'+copy.spent+': <b>'+fmtAmt(spent)+'</b></span><span>'+copy.limit+': <b>'+fmtAmt(limit)+'</b></span></div>'+
       '<div style="height:8px;background:var(--bg3);border-radius:20px;overflow:hidden;"><div style="height:100%;width:'+Math.min(100,pct)+'%;background:'+color+';border-radius:20px;transition:width .2s;"></div></div>'+
       '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--tx2);"><span>'+pct+'% '+copy.used+'</span><span>'+copy.left+': '+fmtAmt(Math.max(0,limit-spent))+'</span></div></article>';
@@ -2572,6 +2572,17 @@ function renderBudgetsTab(){
     else DATA.budgets.push({id:'budget-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),category,limit,month:monthKey,createdAt:Date.now()});
     saveData();renderBudgetsTab();
   });
+  document.querySelectorAll('[data-budget-edit]').forEach(btn=>btn.addEventListener('click',()=>{
+    const id=btn.getAttribute('data-budget-edit');
+    const budget=DATA.budgets.find(item=>String(item.id)===id);
+    if(!budget) return;
+    const raw=prompt(copy.editPrompt,String(budget.limit));
+    if(raw===null) return;
+    const next=Number(raw);
+    if(!Number.isFinite(next)||next<=0){alert(copy.invalid);return;}
+    budget.limit=next;
+    saveData();renderBudgetsTab();
+  }));
   document.querySelectorAll('[data-budget-delete]').forEach(btn=>btn.addEventListener('click',()=>{
     const id=btn.getAttribute('data-budget-delete');
     DATA.budgets=DATA.budgets.filter(b=>String(b.id)!==id);
