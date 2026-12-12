@@ -1511,3 +1511,34 @@ body{
 @media(max-width:900px){.topbar{padding:0 16px}.topbar-r{gap:6px}.profile-shortcut-name{display:none}.profile-shortcut{padding:4px}.topbar-r .badge{padding:5px 8px}}
 @media(max-width:600px){.topbar{padding:0 11px;gap:7px}.topbar-l{gap:7px}.topbar-title{font-size:13px;max-width:38vw;overflow:hidden;text-overflow:ellipsis}.topbar-sub{font-size:9px}.topbar-r{gap:5px}.topbar-r .sel{min-height:31px;padding:5px 6px;font-size:10px;max-width:70px}.topbar-r .badge{min-height:27px;padding:4px 6px;font-size:9px}.topbar-r .badge.b-green{display:none}.profile-shortcut{min-height:32px}.profile-shortcut img,.profile-shortcut-initial{width:23px;height:23px}.topbar-r .theme-btn{width:31px;height:31px}}
 [data-theme="light"] .profile-shortcut{background:rgba(255,255,255,.78)}
+
+
+/* MY WAY financial notification center */
+.notification-wrap{position:relative;flex-shrink:0}
+.notification-btn{position:relative;width:35px;height:35px;display:grid;place-items:center;border:1px solid var(--brd);border-radius:11px;background:var(--bg3);color:var(--tx2);font-size:13px;cursor:pointer;transition:all .18s}
+.notification-btn:hover{border-color:var(--acc);background:var(--bg4);color:var(--tx);transform:translateY(-1px)}
+.notification-count{display:none;position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:var(--red);color:#fff;border:2px solid var(--bg2);font:700 9px Inter,sans-serif;line-height:12px;text-align:center}
+.notification-count.has-count{display:block}
+.notification-panel{display:none;position:absolute;right:0;top:calc(100% + 12px);width:min(360px,calc(100vw - 24px));max-height:min(470px,calc(100vh - 100px));overflow:hidden;z-index:300;background:var(--bg2);border:1px solid var(--brd2);border-radius:17px;box-shadow:0 18px 55px rgba(0,0,0,.28)}
+.notification-panel.open{display:flex;flex-direction:column;animation:notificationIn .16s ease-out}
+@keyframes notificationIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.notification-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border-bottom:1px solid var(--brd)}
+.notification-panel-head strong{font:700 13px 'Space Grotesk',sans-serif;color:var(--tx)}
+.notification-panel-head button{border:0;background:transparent;color:var(--acc2);font:600 10px Inter,sans-serif;cursor:pointer}
+.notification-items{overflow:auto;padding:5px 8px}
+.notification-item{width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;padding:11px 8px;border:0;border-radius:11px;background:transparent;cursor:pointer;color:var(--tx);transition:background .15s}
+.notification-item:hover{background:var(--bg3)}
+.notification-item.is-read{opacity:.58}
+.notification-icon{width:30px;height:30px;display:grid;place-items:center;flex-shrink:0;border-radius:10px;background:var(--bg3);color:var(--acc2);font-size:12px}
+.notification-icon.warning{background:var(--rd);color:var(--red)}
+.notification-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.notification-copy strong{font-size:11px;font-weight:700;line-height:1.35}
+.notification-copy>span{font-size:10px;color:var(--tx3);line-height:1.45}
+.notification-dot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex-shrink:0;margin-top:5px;opacity:0}
+.notification-item:not(.is-read) .notification-dot{opacity:1}
+.notification-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:30px 20px;color:var(--tx3);font-size:11px;text-align:center}
+.notification-empty i{font-size:24px;color:var(--green)}
+.notification-panel-foot{padding:9px 15px;border-top:1px solid var(--brd);font-size:9px;color:var(--tx3);text-align:right}
+@media(max-width:900px){.notification-panel{right:-44px}}
+@media(max-width:600px){.notification-btn{width:31px;height:31px}.notification-panel{right:-42px;top:calc(100% + 9px);width:min(340px,calc(100vw - 18px))}.notification-panel-head{padding:13px}.notification-item{padding:10px 6px}}
+[data-theme="light"] .notification-panel{box-shadow:0 18px 50px rgba(45,38,78,.16)}
