@@ -1478,6 +1478,15 @@ function renderUniverseTab() {
   if(monthIncome>0&&monthBalance<0) smartAlerts.push({kind:'warning',label:ac.warning,title:ac.cashTitle,text:ac.cashText});
   if(dueSoon.length) smartAlerts.push({kind:'insight',label:ac.insight,title:ac.dueTitle,text:ac.dueText.replace('SUB_DUE_COUNT',String(dueSoon.length)).replace('SUB_DUE_TOTAL',fmtAmt(dueSoonTotal))});
   if(recurringMonthly>0) smartAlerts.push({kind:'insight',label:ac.insight,title:ac.subsTitle,text:ac.subsText.replace('SUB_MONTH_TOTAL',fmtAmt(recurringMonthly))});
+  if(prevExpense>0&&monthExpense>0){
+    const change=Math.round((monthExpense-prevExpense)/prevExpense*100);
+    const compareText=lang==='kz'?(change>0?'Шығын өткен аймен салыстырғанда '+change+'%-ға өсті.':change<0?'Шығын өткен аймен салыстырғанда '+Math.abs(change)+'%-ға азайды.':'Шығын өткен аймен бірдей.'):(lang==='en'?(change>0?'Expenses are up '+change+'% compared with last month.':change<0?'Expenses are down '+Math.abs(change)+'% compared with last month.':'Expenses are unchanged from last month.'):(change>0?'Расходы выросли на '+change+'% по сравнению с прошлым месяцем.':change<0?'Расходы снизились на '+Math.abs(change)+'% по сравнению с прошлым месяцем.':'Расходы не изменились по сравнению с прошлым месяцем.'));
+    smartAlerts.push({kind:change>20?'warning':'insight',label:change>20?ac.warning:ac.insight,title:lang==='kz'?'Өткен аймен салыстыру':lang==='en'?'Month-over-month spending':'Сравнение с прошлым месяцем',text:compareText});
+  }
+  if(monthIncome>0&&monthRate!==null){
+    const rateText=lang==='kz'?'Осы айдағы кірістің '+monthRate+'%-ы шығыннан кейін қалды.':lang==='en'?monthRate+'% of this month’s income remains after recorded expenses.':'После учтённых расходов осталось '+monthRate+'% дохода за этот месяц.';
+    smartAlerts.push({kind:monthRate<0?'warning':monthRate<10?'insight':'good',label:monthRate<0?ac.warning:monthRate<10?ac.insight:ac.good,title:lang==='kz'?'Кіріс пен шығыс арақатынасы':lang==='en'?'Income left after expenses':'Доля дохода после расходов',text:rateText});
+  }
   if(monthExpense>0&&topMonthCat&&expenseCount>=2&&topMonthCat[1]/monthExpense>=0.45) smartAlerts.push({kind:'insight',label:ac.insight,title:ac.catTitle,text:ac.catText});
   if(active&&goalMilestone!==null&&goalGap>0&&goalGap<=5) smartAlerts.push({kind:'good',label:ac.good,title:ac.goalTitle,text:ac.goalText});
   if(monthIncome>0&&monthBalance>=0&&smartAlerts.length===0) smartAlerts.push({kind:'good',label:ac.good,title:ac.positiveTitle,text:ac.positiveText});
