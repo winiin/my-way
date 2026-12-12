@@ -2206,9 +2206,9 @@ function renderDashboard() {
 
   document.getElementById('content').innerHTML=`
     <div class="grid3" style="margin-bottom:14px;">
-      <div class="card">
+      <div class="card dash-balance-card">
         <div class="clbl"><i class="fas fa-wallet"></i> ${t('balance')}</div>
-        <div style="text-align:center;padding:10px 0 6px;">
+        <div class="dash-balance-main" style="text-align:center;padding:10px 0 6px;">
           <div class="bal-amount">${fmtAmt(bal)}</div>
           <div style="display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:12px;">
             <span style="color:var(--green);"><i class="fas fa-arrow-up"></i> ${fmtAmt(inc)}</span>
