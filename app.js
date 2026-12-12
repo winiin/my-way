@@ -2217,7 +2217,7 @@ function renderDashboard() {
           <div style="margin-top:6px;font-size:11px;color:${savePct>=20?'var(--green)':savePct>=0?'var(--tx2)':'var(--red)'};">${t('savingsRate')}: ${savePct===null?'—':savePct+'%'}</div>
         </div>
       </div>
-      <div class="card">
+      <div class="card dash-actions-card">
         <div class="clbl"><i class="fas fa-bolt"></i> ${t('quickActs')}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;">
           <button class="btn btn-success" id="qInc"><i class="fas fa-plus"></i> ${t('income')}</button>
@@ -2227,7 +2227,7 @@ function renderDashboard() {
           <button class="btn btn-warning" id="qExp2"><i class="fas fa-file-export"></i> ${t('export')}</button>
         </div>
       </div>
-      <div class="card">
+      <div class="card dash-goal-card">
         <div class="clbl"><i class="fas fa-bullseye"></i> ${t('activeGoal')}</div>
         ${activeGoal?`
           <div style="text-align:center;padding:8px 0;">
