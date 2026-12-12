@@ -1765,10 +1765,16 @@ function renderHeader() {
       <select class="sel" id="langSel" title="Language">${langOpts}</select>
       <select class="sel" id="curSel">${curOpts}</select>
       <span class="badge b-green"><i class="fas fa-list-check"></i> ${DATA.transactions.length} ${t('numOps')}</span>
-      <span class="badge b-gold"><i class="fas fa-star"></i> Lv.${DATA.level}</span>
-      <button class="theme-btn" id="themeBtn"><i class="fas fa-${DARK?'sun':'moon'}"></i></button>
+      <span class="badge b-gold topbar-level"><i class="fas fa-star"></i> Lv.${DATA.level}</span>
+      <button class="profile-shortcut" id="topProfileBtn" title="Profile">
+        ${DATA.profilePhoto?'<img src="'+DATA.profilePhoto+'" alt="">':'<span class="profile-shortcut-initial">'+esc((CUR_USER?.name||'U').trim().charAt(0).toUpperCase())+'</span>'}
+        <span class="profile-shortcut-name">${esc(CUR_USER?.name||'Profile')}</span>
+        <i class="fas fa-chevron-down"></i>
+      </button>
+      <button class="theme-btn" id="themeBtn" title="Theme"><i class="fas fa-${DARK?'sun':'moon'}"></i></button>
     </div>`;
 
+  document.getElementById('topProfileBtn').addEventListener('click',showProfile);
   document.getElementById('themeBtn').addEventListener('click',()=>{
     DARK=!DARK;
     document.documentElement.setAttribute('data-theme',DARK?'dark':'light');
