@@ -1227,3 +1227,118 @@ body{
 .subs-calendar-empty{margin-top:13px;padding:16px 10px;border:1px dashed var(--brd);border-radius:12px;color:var(--tx3);font-size:10px;text-align:center}
 .subs-calendar-foot{margin-top:8px;color:var(--tx3);font-size:8px;text-align:right}
 @media(max-width:560px){.subs-calendar{padding:14px 12px}.subs-calendar-row{gap:8px}.subs-calendar-date{flex-basis:34px;width:34px;height:37px}}
+
+
+/* ═══ MY WAY — subtle visual refresh ═══ */
+:root{
+  --bg:#080f1d;
+  --bg2:#101a2c;
+  --bg3:#17243a;
+  --bg4:#22334e;
+  --brd:rgba(164,184,218,.10);
+  --brd2:rgba(164,184,218,.19);
+  --acc:#8b5cf6;
+  --acc2:#b49aff;
+  --accg:rgba(139,92,246,.24);
+  --r:15px;
+  --rlg:22px;
+  --shadow:0 12px 38px rgba(0,0,0,.28);
+}
+body{
+  background:
+    radial-gradient(ellipse at 78% -12%,rgba(92,65,180,.13),transparent 38%),
+    radial-gradient(ellipse at 4% 46%,rgba(6,182,212,.055),transparent 32%),
+    var(--bg);
+}
+.sidebar{
+  background:linear-gradient(180deg,rgba(17,27,46,.98),rgba(12,21,37,.98));
+  border-right-color:rgba(164,184,218,.12);
+}
+.sb-logo{padding-top:20px;padding-bottom:17px}
+.nav-btn{border-radius:10px;padding-top:10px;padding-bottom:10px}
+.nav-btn.active{
+  background:linear-gradient(100deg,rgba(139,92,246,.20),rgba(139,92,246,.055));
+  border-left:0;
+  box-shadow:inset 2px 0 0 var(--acc),inset 0 0 0 1px rgba(180,154,255,.08);
+  padding-left:11px;
+}
+.topbar{
+  background:rgba(16,26,44,.88);
+  border-bottom-color:rgba(164,184,218,.11);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.content-area{padding-top:24px;padding-bottom:28px}
+.card{
+  border-radius:16px;
+  border-color:rgba(164,184,218,.10);
+  background:linear-gradient(145deg,rgba(19,31,52,.98),rgba(15,25,43,.98));
+  box-shadow:0 5px 22px rgba(0,0,0,.12);
+}
+.card:hover{
+  border-color:rgba(180,154,255,.22);
+  box-shadow:0 9px 28px rgba(0,0,0,.18);
+}
+.btn{border-radius:10px;min-height:36px}
+.btn-primary{
+  background:linear-gradient(125deg,#7950e8,#966cf4);
+  box-shadow:0 5px 17px rgba(124,58,237,.22);
+}
+.btn-primary:hover{background:linear-gradient(125deg,#7045dc,#8c5fe9)}
+.fld input,.igrp input,.igrp select,.finput,.fsel{
+  border-radius:10px;
+}
+.goal-item,.quest-item,.dep-item{
+  border-radius:13px;
+}
+.modal-box{
+  border-color:rgba(180,154,255,.18);
+  background:linear-gradient(145deg,#142039,#101a2c);
+}
+.auth-screen{
+  background:
+    radial-gradient(ellipse at 18% 12%,rgba(124,58,237,.16),transparent 38%),
+    radial-gradient(ellipse at 85% 90%,rgba(6,182,212,.10),transparent 34%),
+    var(--bg);
+}
+.auth-box{
+  border-color:rgba(180,154,255,.18);
+  background:rgba(16,26,44,.92);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+:where(button,a,input,select,textarea):focus-visible{
+  outline:2px solid rgba(180,154,255,.8);
+  outline-offset:2px;
+}
+@media(hover:hover) and (pointer:fine){
+  .nav-btn,.goal-item,.quest-item,.btn,.theme-btn{transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+  .goal-item:hover{transform:translateY(-1px)}
+}
+@media(max-width:900px){
+  .content-area{padding-top:16px;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .topbar{background:rgba(16,26,44,.94)}
+}
+@media(max-width:600px){
+  .card{border-radius:14px;padding:15px}
+  .auth-box{padding:28px 22px 24px;border-radius:20px}
+  .btn{min-height:40px}
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(ellipse at 80% -10%,rgba(139,92,246,.09),transparent 38%),
+    #f4f6fc;
+}
+[data-theme="light"] .sidebar{
+  background:linear-gradient(180deg,#fff,#f7f8fd);
+}
+[data-theme="light"] .topbar{
+  background:rgba(255,255,255,.9);
+}
+[data-theme="light"] .card{
+  background:linear-gradient(145deg,#fff,#fbfcff);
+  box-shadow:0 5px 22px rgba(36,48,80,.045);
+}
+[data-theme="light"] .auth-box{
+  background:rgba(255,255,255,.94);
+}
