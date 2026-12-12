@@ -1746,6 +1746,104 @@ function renderSBUser() {
   el.onclick=showProfile;
 }
 
+
+function getFinancialNotifications(){
+  const lang=LANG||'ru';
+  const today=new Date();today.setHours(0,0,0,0);
+  const week=new Date(today);week.setDate(week.getDate()+7);
+  const alerts=[];
+  const tx=Array.isArray(DATA.transactions)?DATA.transactions:[];
+  const budgets=Array.isArray(DATA.budgets)?DATA.budgets:[];
+  const subs=Array.isArray(DATA.subscriptions)?DATA.subscriptions:[];
+  const monthKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+  const monthStart=new Date(today.getFullYear(),today.getMonth(),1).getTime();
+  const nextMonth=new Date(today.getFullYear(),today.getMonth()+1,1).getTime();
+  const spent={};
+  tx.forEach(item=>{
+    const date=Number(item.date)||new Date(item.date).getTime();
+    if(item.type==='expense'&&date>=monthStart&&date<nextMonth){
+      const category=String(item.category||'Другое');
+      spent[category]=(spent[category]||0)+(Number(item.amount)||0);
+    }
+  });
+  budgets.filter(b=>b&&b.month===monthKey&&Number(b.limit)>0).forEach(b=>{
+    const amount=spent[b.category]||0,pct=Math.round(amount/Number(b.limit)*100);
+    if(pct<80)return;
+    const over=pct>=100;
+    alerts.push({
+      id:'budget:'+monthKey+':'+String(b.category),
+      tab:'budgets',kind:over?'warning':'insight',
+      title:lang==='en'?(over?'Budget limit exceeded':'Budget nearly used'):lang==='kz'?(over?'Бюджет лимиті асып кетті':'Бюджет лимитіне жақын'):(over?'Превышен лимит бюджета':'Бюджет почти исчерпан'),
+      text:lang==='en'?b.category+': '+fmtAmt(amount)+' of '+fmtAmt(b.limit)+' ('+pct+'%).':lang==='kz'?b.category+': '+fmtAmt(amount)+' / '+fmtAmt(b.limit)+' ('+pct+'%).':b.category+': '+fmtAmt(amount)+' из '+fmtAmt(b.limit)+' ('+pct+'%).',
+      date:today.getTime()
+    });
+  });
+  subs.forEach(sub=>{
+    if(!sub||!sub.nextDate)return;
+    const due=new Date(String(sub.nextDate)+'T00:00:00');
+    if(!Number.isFinite(due.getTime()))return;
+    const dueDay=new Date(due);dueDay.setHours(0,0,0,0);
+    if(dueDay>week)return;
+    const overdue=dueDay<today;
+    const dayCount=Math.round((dueDay-today)/86400000);
+    const dateLabel=dueDay.toLocaleDateString(lang==='en'?'en-US':lang==='kz'?'kk-KZ':'ru-RU',{day:'numeric',month:'short'});
+    alerts.push({
+      id:'subscription:'+String(sub.id)+':'+String(sub.nextDate),
+      tab:'subscriptions',kind:overdue?'warning':'insight',
+      title:lang==='en'?(overdue?'Subscription payment overdue':'Upcoming subscription payment'):lang==='kz'?(overdue?'Жазылым төлемі кешікті':'Жазылым төлемі жақында'):(overdue?'Просрочен платёж подписки':'Скоро платёж по подписке'),
+      text:lang==='en'?String(sub.name||'Subscription')+' · '+fmtAmt(Number(sub.amount)||0)+' · '+(overdue?'Due '+dateLabel:'Due '+dateLabel):lang==='kz'?String(sub.name||'Жазылым')+' · '+fmtAmt(Number(sub.amount)||0)+' · '+dateLabel:String(sub.name||'Подписка')+' · '+fmtAmt(Number(sub.amount)||0)+' · '+dateLabel,
+      date:dueDay.getTime()
+    });
+  });
+  const income=tx.filter(x=>x.type==='income'&&Number(x.date)>=monthStart&&Number(x.date)<nextMonth).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  const expense=tx.filter(x=>x.type==='expense'&&Number(x.date)>=monthStart&&Number(x.date)<nextMonth).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  if(income>0&&expense>income){
+    alerts.push({
+      id:'cashflow:'+monthKey,tab:'stats',kind:'warning',
+      title:lang==='en'?'Expenses exceed income this month':lang==='kz'?'Шығын кірістен асып кетті':'Расходы выше доходов за месяц',
+      text:lang==='en'?'Recorded expenses are '+fmtAmt(expense-income)+' higher than income.':lang==='kz'?'Шығын кірістен '+fmtAmt(expense-income)+' артық.':'Расходы превышают доходы на '+fmtAmt(expense-income)+'.',
+      date:today.getTime()
+    });
+  }
+  return alerts.sort((a,b)=>(a.kind==='warning'?-1:1)-(b.kind==='warning'?-1:1)||a.date-b.date).slice(0,12);
+}
+
+function renderNotificationPanel(){
+  const panel=document.getElementById('notificationPanel');
+  if(!panel)return;
+  const alerts=getFinancialNotifications();
+  const seen=DATA.notificationSeen&&typeof DATA.notificationSeen==='object'?DATA.notificationSeen:{};
+  const lang=LANG||'ru';
+  const title=lang==='en'?'Notifications':lang==='kz'?'Хабарландырулар':'Уведомления';
+  const clear=lang==='en'?'Mark all read':lang==='kz'?'Барлығын оқылды деп белгіле':'Отметить всё прочитанным';
+  const empty=lang==='en'?'No financial alerts right now.':lang==='kz'?'Әзірге қаржылық ескерту жоқ.':'Пока финансовых предупреждений нет.';
+  const clearLabel=lang==='en'?'Clear':lang==='kz'?'Тазарту':'Прочитано';
+  panel.innerHTML='<div class="notification-panel-head"><strong>'+title+'</strong><button type="button" id="notificationMarkAll">'+clear+'</button></div>'+
+    (alerts.length?'<div class="notification-items">'+alerts.map(item=>{
+      const isRead=!!seen[item.id];
+      return '<button type="button" class="notification-item '+(isRead?'is-read':'')+'" data-notification-id="'+esc(item.id)+'" data-notification-tab="'+esc(item.tab)+'">'+
+        '<span class="notification-icon '+item.kind+'"><i class="fas fa-'+(item.kind==='warning'?'triangle-exclamation':'circle-info')+'"></i></span>'+
+        '<span class="notification-copy"><strong>'+esc(item.title)+'</strong><span>'+esc(item.text)+'</span></span>'+
+        '<span class="notification-dot"></span></button>';
+    }).join('')+'</div>':'<div class="notification-empty"><i class="fas fa-check-circle"></i><span>'+empty+'</span></div>')+
+    '<div class="notification-panel-foot">'+clearLabel+' · '+alerts.filter(item=>seen[item.id]).length+'/'+alerts.length+'</div>';
+  const mark=document.getElementById('notificationMarkAll');
+  if(mark)mark.addEventListener('click',()=>{
+    DATA.notificationSeen=DATA.notificationSeen&&typeof DATA.notificationSeen==='object'?DATA.notificationSeen:{};
+    alerts.forEach(item=>DATA.notificationSeen[item.id]=true);
+    saveData();renderHeader();
+    document.getElementById('notificationPanel')?.classList.add('open');
+  });
+  panel.querySelectorAll('[data-notification-id]').forEach(button=>button.addEventListener('click',()=>{
+    const id=button.dataset.notificationId,tab=button.dataset.notificationTab;
+    DATA.notificationSeen=DATA.notificationSeen&&typeof DATA.notificationSeen==='object'?DATA.notificationSeen:{};
+    DATA.notificationSeen[id]=true;saveData();
+    const nav=document.querySelector('[data-tab="'+tab+'"]');
+    if(nav)nav.click();
+    else {renderHeader();panel.classList.remove('open');}
+  }));
+}
+
 function renderHeader() {
   const tabDef=TABS.find(x=>x.id===TAB)||TABS[0];
   const inc=DATA.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
@@ -1771,10 +1869,26 @@ function renderHeader() {
         <span class="profile-shortcut-name">${esc(CUR_USER?.name||'Profile')}</span>
         <i class="fas fa-chevron-down"></i>
       </button>
+      <div class="notification-wrap">
+        <button class="notification-btn" id="notificationBtn" title="Notifications" aria-label="Notifications">
+          <i class="fas fa-bell"></i><span class="notification-count" id="notificationCount"></span>
+        </button>
+        <div class="notification-panel" id="notificationPanel"></div>
+      </div>
       <button class="theme-btn" id="themeBtn" title="Theme"><i class="fas fa-${DARK?'sun':'moon'}"></i></button>
     </div>`;
 
   document.getElementById('topProfileBtn').addEventListener('click',showProfile);
+  const headerAlerts=getFinancialNotifications();
+  const seenAlerts=DATA.notificationSeen&&typeof DATA.notificationSeen==='object'?DATA.notificationSeen:{};
+  const unreadAlerts=headerAlerts.filter(item=>!seenAlerts[item.id]).length;
+  const countEl=document.getElementById('notificationCount');
+  if(countEl){countEl.textContent=unreadAlerts>9?'9+':String(unreadAlerts);countEl.classList.toggle('has-count',unreadAlerts>0);}
+  renderNotificationPanel();
+  document.getElementById('notificationBtn').addEventListener('click',()=>{
+    const panel=document.getElementById('notificationPanel');
+    panel?.classList.toggle('open');
+  });
   document.getElementById('themeBtn').addEventListener('click',()=>{
     DARK=!DARK;
     document.documentElement.setAttribute('data-theme',DARK?'dark':'light');
