@@ -1420,3 +1420,64 @@ body{
   background:rgba(255,255,255,.55);
   border-color:rgba(80,65,130,.10);
 }
+
+
+/* Dashboard quick actions + active goal polish */
+.dash-actions-card,.dash-goal-card{min-height:174px}
+.dash-actions-card .clbl,.dash-goal-card .clbl{margin-bottom:10px}
+.dash-actions-card .btn{
+  min-height:39px;
+  border-radius:11px;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.dash-actions-card .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.dash-actions-card .btn:active{transform:translateY(0)}
+.dash-goal-card{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(139,92,246,.13),transparent 42%),
+    linear-gradient(145deg,rgba(19,31,52,.98),rgba(15,25,43,.98));
+}
+.dash-goal-card>div:nth-child(2){
+  position:relative;
+  z-index:1;
+}
+.dash-goal-card [style*="font-size:26px"]{
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  margin:2px auto 9px!important;
+  border-radius:15px;
+  background:rgba(139,92,246,.13);
+  border:1px solid rgba(180,154,255,.17);
+}
+.dash-goal-card [style*="height:5px"]{
+  height:7px!important;
+  border-radius:20px!important;
+  background:rgba(164,184,218,.13)!important;
+}
+.dash-goal-card [style*="height:100%"]{border-radius:20px!important}
+.dash-goal-card [style*="font-size:18px"]{
+  display:inline-block;
+  padding:3px 10px;
+  margin-top:3px;
+  border-radius:20px;
+  background:rgba(139,92,246,.12);
+}
+@media(max-width:900px){
+  .dash-actions-card,.dash-goal-card{min-height:unset}
+  .dash-actions-card .btn{min-height:42px}
+}
+@media(max-width:600px){
+  .dash-actions-card>div[style*="grid-template-columns"]{gap:8px!important}
+  .dash-actions-card .btn{font-size:11px;padding:9px 6px}
+  .dash-goal-card [style*="font-size:26px"]{width:42px;height:42px}
+}
+[data-theme="light"] .dash-goal-card{
+  background:radial-gradient(ellipse at 90% 0%,rgba(139,92,246,.08),transparent 42%),linear-gradient(145deg,#fff,#f8f7ff);
+}
