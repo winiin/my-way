@@ -1481,3 +1481,17 @@ body{
 [data-theme="light"] .dash-goal-card{
   background:radial-gradient(ellipse at 90% 0%,rgba(139,92,246,.08),transparent 42%),linear-gradient(145deg,#fff,#f8f7ff);
 }
+
+
+/* Dashboard recent transactions */
+.dash-recent-card .tx-list{max-height:390px;padding-top:2px}
+.dash-recent-card .tx-item{padding:11px 9px;margin:0 -3px;border-bottom:1px solid rgba(145,164,198,.10);border-radius:11px;gap:10px}
+.dash-recent-card .tx-item:hover{padding:11px 12px;margin:0 -3px;background:rgba(139,92,246,.055);border-bottom-color:rgba(145,164,198,.10)}
+.dash-recent-card .tx-ic{width:34px;height:34px;border-radius:11px;font-size:12px}
+.dash-recent-card .tx-l{column-gap:9px;row-gap:5px}
+.dash-recent-card .tx-txt{font-size:12px;font-weight:650;max-width:100%;overflow-wrap:anywhere}
+.dash-recent-card .tx-cat,.dash-recent-card .tx-card{font-size:10px}
+.dash-recent-card .tx-date{font-size:10px;color:var(--tx3);white-space:nowrap}
+.dash-recent-card .tx-amt{font-size:13px;font-weight:750;padding:0 2px}
+@media(max-width:600px){.dash-recent-card .tx-item{padding:10px 5px;gap:6px}.dash-recent-card .tx-item:hover{padding:10px 7px}.dash-recent-card .tx-ic{width:31px;height:31px}.dash-recent-card .tx-amt{font-size:12px}.dash-recent-card .tx-date{font-size:9px}}
+[data-theme="light"] .dash-recent-card .tx-item:hover{background:rgba(139,92,246,.045)}
