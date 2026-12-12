@@ -2268,7 +2268,7 @@ function renderDashboard() {
           <div class="mc-bal">${fmtAmt(cardSpent(c.id))}</div>
         </div>`).join('')}</div>
     </div>`:''}
-    <div class="card">
+    <div class="card dash-recent-card">
       <div class="card-hdr"><div class="clbl"><i class="fas fa-clock"></i> ${t('lastOps')}</div></div>
       <div class="tx-list" id="dashTxList"></div>
     </div>`;
@@ -2282,6 +2282,7 @@ function renderDashboard() {
         <div class="tx-ic ${tx.type}"><i class="fas fa-${tx.type==='income'?'arrow-down':'arrow-up'}"></i></div>
         <span class="tx-txt">${esc(tx.text)}</span>
         <span class="tx-cat">${catEmoji(tx.category)} ${esc(tx.category)}</span>
+        ${tx.date?`<span class="tx-date">${new Date(Number(tx.date)).toLocaleDateString(LANG==='en'?'en-US':LANG==='kz'?'kk-KZ':'ru-RU',{day:'numeric',month:'short'})}</span>`:'' }
         ${card?`<span class="tx-card"><i class="fas fa-credit-card"></i> **** ${esc(card.number)}</span>`:''}
       </div>
       <div class="tx-amt ${tx.type}">${tx.type==='income'?'+':'-'}${fmtAmt(tx.amount)}</div>
