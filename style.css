@@ -1342,3 +1342,81 @@ body{
 [data-theme="light"] .auth-box{
   background:rgba(255,255,255,.94);
 }
+
+
+/* MY WAY dashboard — balance as the visual anchor */
+.dash-balance-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:174px;
+  border-color:rgba(180,154,255,.24);
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(103,232,249,.14),transparent 34%),
+    radial-gradient(ellipse at 4% 100%,rgba(139,92,246,.22),transparent 48%),
+    linear-gradient(135deg,#1b2340,#131d33 68%,#14283a);
+}
+.dash-balance-card:after{
+  content:'✦';
+  position:absolute;
+  z-index:-1;
+  right:20px;
+  top:13px;
+  color:rgba(196,181,253,.20);
+  font-size:58px;
+  line-height:1;
+  transform:rotate(12deg);
+}
+.dash-balance-card .clbl{color:#c6c8e7}
+.dash-balance-main .bal-amount{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(27px,3.4vw,39px);
+  line-height:1.16;
+  letter-spacing:-1.3px;
+  font-weight:700;
+  color:#fff;
+  text-shadow:0 5px 24px rgba(139,92,246,.2);
+  overflow-wrap:anywhere;
+}
+.dash-balance-main>div:nth-child(2){
+  gap:20px!important;
+  font-size:12px!important;
+}
+.dash-balance-main>div:nth-child(2) span{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 10px;
+  border-radius:9px;
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.07);
+}
+.dash-balance-main>div:nth-child(3){
+  display:inline-block;
+  margin-top:12px!important;
+  padding:5px 10px;
+  border:1px solid rgba(196,181,253,.14);
+  border-radius:20px;
+  background:rgba(139,92,246,.12);
+}
+@media(max-width:900px){
+  .dash-balance-card{min-height:160px}
+  .dash-balance-main .bal-amount{font-size:clamp(25px,7vw,34px)}
+}
+@media(max-width:600px){
+  .dash-balance-card{padding:16px 15px}
+  .dash-balance-main>div:nth-child(2){gap:8px!important;flex-wrap:wrap}
+  .dash-balance-main>div:nth-child(2) span{padding:5px 8px;font-size:11px}
+}
+[data-theme="light"] .dash-balance-card{
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(103,232,249,.2),transparent 34%),
+    linear-gradient(135deg,#e9e3ff,#e5f4fa);
+  border-color:rgba(139,92,246,.25);
+}
+[data-theme="light"] .dash-balance-card .clbl,
+[data-theme="light"] .dash-balance-main .bal-amount{color:#272344}
+[data-theme="light"] .dash-balance-main>div:nth-child(2) span{
+  background:rgba(255,255,255,.55);
+  border-color:rgba(80,65,130,.10);
+}
