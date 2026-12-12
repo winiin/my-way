@@ -1476,8 +1476,22 @@ function renderUniverseTab() {
   const overdue=validDue.filter(x=>x.date<radarToday);
   const dueSoon=validDue.filter(x=>x.date>=radarToday&&x.date<=radarWeek).map(x=>x.item);
   const dueSoonTotal=dueSoon.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+  const budgetMonthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const budgetSignals=(Array.isArray(DATA.budgets)?DATA.budgets:[])
+    .filter(b=>b&&b.month===budgetMonthKey&&Number(b.limit)>0)
+    .map(b=>({category:String(b.category||'Другое'),limit:Number(b.limit),spent:Number(monthCats[String(b.category||'Другое')])||0}))
+    .map(b=>({...b,pct:Math.round(b.spent/b.limit*100),left:Math.max(0,b.limit-b.spent)}))
+    .filter(b=>b.pct>=80)
+    .sort((a,b)=>b.pct-a.pct);
   const smartAlerts=[];
   if(monthIncome>0&&monthBalance<0) smartAlerts.push({kind:'warning',label:ac.warning,title:ac.cashTitle,text:ac.cashText});
+  budgetSignals.slice(0,3).forEach(b=>{
+    const exceeded=b.pct>=100;
+    const title=lang==='kz'?(exceeded?'Бюджет лимиті асып кетті':'Бюджет лимитіне жақын'):lang==='en'?(exceeded?'Budget limit exceeded':'Budget limit almost reached'):(exceeded?'Превышен бюджетный лимит':'Бюджет почти исчерпан');
+    const text=lang==='kz'?'«'+b.category+'»: '+fmtAmt(b.spent)+' / '+fmtAmt(b.limit)+' ('+b.pct+'%). '+(exceeded?'Лимиттен '+fmtAmt(b.spent-b.limit)+' артық.':'Қалғаны '+fmtAmt(b.left)+'.'):lang==='en'?'“'+b.category+'”: '+fmtAmt(b.spent)+' / '+fmtAmt(b.limit)+' ('+b.pct+'%). '+(exceeded?'Over by '+fmtAmt(b.spent-b.limit)+'.':'Remaining: '+fmtAmt(b.left)+'.'):'«'+b.category+'»: '+fmtAmt(b.spent)+' из '+fmtAmt(b.limit)+' ('+b.pct+'%). '+(exceeded?'Превышение на '+fmtAmt(b.spent-b.limit)+'.':'Осталось '+fmtAmt(b.left)+'.');
+    smartAlerts.push({kind:exceeded?'warning':'insight',label:exceeded?ac.warning:ac.insight,title,text});
+  });
+
   if(overdue.length) smartAlerts.push({kind:'warning',label:ac.warning,title:ac.overdueTitle,text:ac.overdueText.replace('SUB_OVERDUE_COUNT',String(overdue.length))});
   if(dueSoon.length) smartAlerts.push({kind:'insight',label:ac.insight,title:ac.dueTitle,text:ac.dueText.replace('SUB_DUE_COUNT',String(dueSoon.length)).replace('SUB_DUE_TOTAL',fmtAmt(dueSoonTotal))});
   if(recurringMonthly>0) smartAlerts.push({kind:'insight',label:ac.insight,title:ac.subsTitle,text:ac.subsText.replace('SUB_MONTH_TOTAL',fmtAmt(recurringMonthly))});
