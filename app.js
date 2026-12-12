@@ -12,7 +12,7 @@ const L = {
     loginBtn:'Войти', registerBtn:'Создать аккаунт',
     emailPh:'Email', passPh:'Пароль', namePh:'Ваше имя', passPh2:'Пароль',
     demo:'На GitHub Pages аккаунт хранится в этом браузере.',
-    nav:{dashboard:'Дашборд',universe:'Вселенная MY WAY',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего',habits:'Привычки',tasks:'Задачи',games:'Мини-игры',learning:'Обучение',shop:'Магазин',more:'Ещё',subscriptions:'Подписки',},
+    nav:{dashboard:'Дашборд',universe:'Вселенная MY WAY',transactions:'Транзакции',cards:'Карты',deposits:'Депозиты',stats:'Статистика',goals:'Цели',gamification:'Игра',ai:'ИИ-советник',tips:'Советы мудрецов',import:'Импорт PDF',credits:'Кредиты',financialDNA:'Финансовый профиль',futureSimulator:'Симулятор будущего',habits:'Привычки',tasks:'Задачи',games:'Мини-игры',learning:'Обучение',shop:'Магазин',more:'Ещё',subscriptions:'Подписки',budgets:'Бюджет',},
     balance:'Баланс', income:'Доходы', expense:'Расходы',
     txTitle:'Добавить операцию', txPh:'"Кофе 350" или "Зарплата 200000"',
     addBtn:'Добавить', clearBtn:'Очистить',
@@ -67,7 +67,7 @@ const L = {
     loginBtn:'Кіру', registerBtn:'Аккаунт жасау',
     emailPh:'Email', passPh:'Құпия сөз', namePh:'Атыңыз', passPh2:'Құпия сөз',
     demo:'GitHub Pages нұсқасында аккаунт осы браузерде сақталады.',
-    nav:{dashboard:'Басты',universe:'MY WAY әлемі',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы',habits:'Әдеттер',tasks:'Тапсырмалар',games:'Шағын ойындар',learning:'Оқу',shop:'Дүкен',more:'Тағы',subscriptions:'Жазылымдар',},
+    nav:{dashboard:'Басты',universe:'MY WAY әлемі',transactions:'Операциялар',cards:'Карталар',deposits:'Депозиттер',stats:'Статистика',goals:'Мақсаттар',gamification:'Ойын',ai:'ЖИ-кеңесші',tips:'Данышпандар кеңесі',import:'Импорт PDF',credits:'Кредиттер',financialDNA:'Қаржылық профиль',futureSimulator:'Болашақ симуляторы',habits:'Әдеттер',tasks:'Тапсырмалар',games:'Шағын ойындар',learning:'Оқу',shop:'Дүкен',more:'Тағы',subscriptions:'Жазылымдар',budgets:'Бюджет',},
     balance:'Баланс', income:'Кірістер', expense:'Шығыстар',
     txTitle:'Операция қосу', txPh:'"Кофе 350" немесе "Жалақы 200000"',
     addBtn:'Қосу', clearBtn:'Тазалау',
@@ -122,7 +122,7 @@ const L = {
     loginBtn:'Login', registerBtn:'Create account',
     emailPh:'Email', passPh:'Password', namePh:'Your name', passPh2:'Password',
     demo:'On GitHub Pages, your account stays in this browser.',
-    nav:{dashboard:'Dashboard',universe:'MY WAY Universe',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator',habits:'Habits',tasks:'Tasks',games:'Mini-games',learning:'Learning',shop:'Shop',more:'More',subscriptions:'Subscriptions',},
+    nav:{dashboard:'Dashboard',universe:'MY WAY Universe',transactions:'Transactions',cards:'Cards',deposits:'Deposits',stats:'Statistics',goals:'Goals',gamification:'Game',ai:'AI Advisor',tips:'Wisdom Tips',import:'PDF Import',credits:'Credits',financialDNA:'Financial DNA',futureSimulator:'Future Simulator',habits:'Habits',tasks:'Tasks',games:'Mini-games',learning:'Learning',shop:'Shop',more:'More',subscriptions:'Subscriptions',budgets:'Budgets',},
     balance:'Balance', income:'Income', expense:'Expenses',
     txTitle:'Add transaction', txPh:'"Coffee 350" or "Salary 200000"',
     addBtn:'Add', clearBtn:'Clear',
@@ -448,7 +448,7 @@ function setSession(e) {
 
 function defaultData() {
   return {
-    transactions:[], goals:[], deposits:[], cards:[], subscriptions:[],
+    transactions:[], goals:[], deposits:[], cards:[], subscriptions:[], budgets:[],
     activeGoalId:null, level:1, xp:0, rank:'Bronze',
     nextId:1, currency:'KZT', lang:'ru', joinedAt:Date.now(),
     premium:false, premiumSince:null, premiumPlan:null,
@@ -1634,6 +1634,7 @@ const TABS=[
   {id:'cards',        icon:'fa-credit-card'},
   {id:'deposits',     icon:'fa-piggy-bank'},
   {id:'subscriptions',icon:'fa-repeat'},
+  {id:'budgets',icon:'fa-wallet'},
   {id:'stats',        icon:'fa-chart-bar'},
   {id:'financialDNA',  icon:'fa-fingerprint'},
   {id:'futureSimulator',icon:'fa-chart-line'},
@@ -1788,7 +1789,7 @@ function initMobileToggle() {
 function renderActiveTab(tab) {
   const content=document.getElementById('content');
   const fns={dashboard:renderDashboard,universe:renderUniverseTab,transactions:renderTxTab,cards:renderCardsTab,
-    deposits:renderDepositsTab,stats:renderStatsTab,goals:renderGoalsTab,subscriptions:renderSubscriptionsTab,
+    deposits:renderDepositsTab,stats:renderStatsTab,goals:renderGoalsTab,subscriptions:renderSubscriptionsTab,budgets:renderBudgetsTab,
     gamification:renderGamTab,ai:renderAITab,tips:renderTipsTab,import:renderImportTab,
     credits:renderCreditsTab,
     financialDNA:()=>window.MYWAY_FINANCIAL_DNA?.render(DATA,fmtAmt,LANG),
@@ -2499,6 +2500,69 @@ function renderFullTxList(f) {
       saveData(); renderFullTxList(f); renderHeader();
     });
   });
+}
+
+
+function renderBudgetsTab(){
+  if(!Array.isArray(DATA.budgets)) DATA.budgets=[];
+  const lang=LANG||'ru';
+  const copy={
+    ru:{title:'Бюджетные лимиты',desc:'Установи месячный предел для категории и следи за расходами.',category:'Категория',limit:'Лимит на месяц',add:'Установить лимит',empty:'Пока нет лимитов. Начни с категории, на которую чаще всего тратишь.',spent:'Потрачено',left:'Осталось',used:'использовано',over:'Лимит превышен',near:'Почти достигнут',ok:'В пределах плана',delete:'Удалить',invalid:'Укажи корректный лимит больше нуля.',currency:'Все суммы хранятся в тенге (₸).',month:'Текущий месяц'},
+    kz:{title:'Бюджет лимиттері',desc:'Санатқа айлық шек қойып, шығындарыңды бақыла.',category:'Санат',limit:'Айлық лимит',add:'Лимит орнату',empty:'Әзірге лимит жоқ. Ең жиі ақша жұмсайтын санаттан баста.',spent:'Жұмсалды',left:'Қалды',used:'пайдаланылды',over:'Лимит асып кетті',near:'Лимитке жақын',ok:'Жоспар шегінде',delete:'Жою',invalid:'Нөлден үлкен дұрыс лимит енгіз.',currency:'Барлық сома теңгемен (₸) сақталады.',month:'Ағымдағы ай'},
+    en:{title:'Monthly budgets',desc:'Set a monthly cap for a category and track spending.',category:'Category',limit:'Monthly limit',add:'Set limit',empty:'No limits yet. Start with the category you spend on most.',spent:'Spent',left:'Left',used:'used',over:'Limit exceeded',near:'Almost reached',ok:'Within plan',delete:'Delete',invalid:'Enter a valid limit greater than zero.',currency:'All amounts are stored in KZT (₸).',month:'Current month'}
+  }[lang];
+  const cats=['Еда','Транспорт','Кафе/Доставка','Здоровье','Одежда/обувь','Развлечения','Связь/подписки','Красота/уход','Учёба','Жильё','Большая покупка','Путешествие','Подарки','Инвестиции','Другое'];
+  const now=new Date(), monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  DATA.budgets=DATA.budgets.filter(b=>b&&b.month===monthKey&&cats.includes(b.category)&&Number(b.limit)>0);
+  const monthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const nextMonth=new Date(now.getFullYear(),now.getMonth()+1,1).getTime();
+  const spentByCat={};
+  (Array.isArray(DATA.transactions)?DATA.transactions:[]).forEach(tx=>{
+    const date=Number(tx.date)||new Date(tx.date).getTime();
+    if(tx.type==='expense'&&date>=monthStart&&date<nextMonth){
+      const category=String(tx.category||'Другое');
+      spentByCat[category]=(spentByCat[category]||0)+(Number(tx.amount)||0);
+    }
+  });
+  const existing=new Set(DATA.budgets.map(b=>b.category));
+  const options=cats.map(c=>'<option value="'+esc(c)+'" '+(existing.has(c)?'disabled':'')+'>'+catEmoji(c)+' '+esc(c)+(existing.has(c)?' · ✓':'')+'</option>').join('');
+  const cards=DATA.budgets.map(b=>{
+    const spent=spentByCat[b.category]||0, limit=Number(b.limit)||0, pct=limit>0?Math.round(spent/limit*100):0;
+    const status=pct>=100?copy.over:pct>=80?copy.near:copy.ok;
+    const color=pct>=100?'var(--red)':pct>=80?'var(--gold)':'var(--green)';
+    return '<article class="card" style="padding:16px;margin-bottom:10px;">'+
+      '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">'+
+      '<div><div style="font-weight:700;">'+catEmoji(b.category)+' '+esc(b.category)+'</div><div style="font-size:11px;color:var(--tx3);margin-top:4px;">'+status+'</div></div>'+
+      '<button class="btn btn-outline btn-sm" data-budget-delete="'+esc(b.id)+'">'+copy.delete+'</button></div>'+
+      '<div style="display:flex;justify-content:space-between;gap:8px;margin:14px 0 8px;font-size:12px;"><span>'+copy.spent+': <b>'+fmtAmt(spent)+'</b></span><span>'+copy.limit+': <b>'+fmtAmt(limit)+'</b></span></div>'+
+      '<div style="height:8px;background:var(--bg3);border-radius:20px;overflow:hidden;"><div style="height:100%;width:'+Math.min(100,pct)+'%;background:'+color+';border-radius:20px;transition:width .2s;"></div></div>'+
+      '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--tx2);"><span>'+pct+'% '+copy.used+'</span><span>'+copy.left+': '+fmtAmt(Math.max(0,limit-spent))+'</span></div></article>';
+  }).join('');
+  document.getElementById('content').innerHTML=
+    '<section class="card" style="padding:20px;margin-bottom:14px;">'+
+    '<div class="clbl"><i class="fas fa-wallet"></i> '+copy.title+'</div>'+
+    '<p style="color:var(--tx2);font-size:13px;margin:8px 0 4px;">'+copy.desc+'</p>'+
+    '<div style="font-size:11px;color:var(--tx3);">'+copy.month+' · '+now.toLocaleDateString(lang==='en'?'en-US':lang==='kz'?'kk-KZ':'ru-RU',{month:'long',year:'numeric'})+'</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;">'+
+    '<div class="fgrp" style="margin:0;"><label>'+copy.category+'</label><select class="fsel wf" id="budgetCategory">'+options+'</select></div>'+
+    '<div class="fgrp" style="margin:0;"><label>'+copy.limit+' (₸)</label><input class="finput wf" id="budgetLimit" type="number" min="1" step="1" placeholder="Например, 30000"/></div></div>'+
+    '<button class="btn btn-success" id="budgetAdd" style="width:100%;justify-content:center;margin-top:12px;"><i class="fas fa-plus"></i> '+copy.add+'</button>'+
+    '<div style="font-size:10px;color:var(--tx3);margin-top:8px;">'+copy.currency+'</div></section>'+
+    '<div>'+ (cards||'<div class="card" style="padding:24px;text-align:center;color:var(--tx3);">'+copy.empty+'</div>') +'</div>';
+  document.getElementById('budgetAdd')?.addEventListener('click',()=>{
+    const category=document.getElementById('budgetCategory')?.value;
+    const limit=Number(document.getElementById('budgetLimit')?.value);
+    if(!category||!Number.isFinite(limit)||limit<=0){alert(copy.invalid);return;}
+    const old=DATA.budgets.find(b=>b.category===category&&b.month===monthKey);
+    if(old) old.limit=limit;
+    else DATA.budgets.push({id:'budget-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),category,limit,month:monthKey,createdAt:Date.now()});
+    saveData();renderBudgetsTab();
+  });
+  document.querySelectorAll('[data-budget-delete]').forEach(btn=>btn.addEventListener('click',()=>{
+    const id=btn.getAttribute('data-budget-delete');
+    DATA.budgets=DATA.budgets.filter(b=>String(b.id)!==id);
+    saveData();renderBudgetsTab();
+  }));
 }
 
 // ── CARDS TAB ──────────────────────────
