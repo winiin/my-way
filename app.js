@@ -1795,8 +1795,23 @@ function getFinancialNotifications(){
       date:dueDay.getTime()
     });
   });
-  const income=tx.filter(x=>x.type==='income'&&Number(x.date)>=monthStart&&Number(x.date)<nextMonth).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
-  const expense=tx.filter(x=>x.type==='expense'&&Number(x.date)>=monthStart&&Number(x.date)<nextMonth).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  const txTimestamp=item=>{const value=Number(item.date);return Number.isFinite(value)&&value>0?value:new Date(item.date).getTime();};
+  const currentEnd=new Date(today);currentEnd.setDate(currentEnd.getDate()+1);
+  const currentSpent=tx.filter(x=>x.type==='expense'&&txTimestamp(x)>=monthStart&&txTimestamp(x)<currentEnd.getTime()).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  const previousStart=new Date(today.getFullYear(),today.getMonth()-1,1);
+  const previousEnd=new Date(previousStart.getFullYear(),previousStart.getMonth(),Math.min(today.getDate(),new Date(previousStart.getFullYear(),previousStart.getMonth()+1,0).getDate())+1);
+  const previousSpent=tx.filter(x=>x.type==='expense'&&txTimestamp(x)>=previousStart.getTime()&&txTimestamp(x)<previousEnd.getTime()).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  const growth=previousSpent>0?Math.round((currentSpent/previousSpent-1)*100):0;
+  if(previousSpent>=5000&&currentSpent-previousSpent>=5000&&growth>=30){
+    alerts.push({
+      id:'spending-growth:'+monthKey,tab:'stats',kind:'warning',
+      title:lang==='en'?'Spending is rising faster':lang==='kz'?'Шығындар әдеттегіден жылдам өсуде':'Расходы заметно выросли',
+      text:lang==='en'?'You spent '+fmtAmt(currentSpent)+' so far this month, '+growth+'% more than during the same period last month.':lang==='kz'?'Осы айда әзірге '+fmtAmt(currentSpent)+' жұмсалды — өткен айдың осы кезеңінен '+growth+'% көп.':'В этом месяце уже потрачено '+fmtAmt(currentSpent)+' — на '+growth+'% больше, чем за такой же период прошлого месяца.',
+      date:today.getTime()
+    });
+  }
+  const income=tx.filter(x=>x.type==='income'&&txTimestamp(x)>=monthStart&&txTimestamp(x)<nextMonth).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  const expense=tx.filter(x=>x.type==='expense'&&txTimestamp(x)>=monthStart&&txTimestamp(x)<nextMonth).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
   if(income>0&&expense>income){
     alerts.push({
       id:'cashflow:'+monthKey,tab:'stats',kind:'warning',
