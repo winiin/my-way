@@ -1495,3 +1495,19 @@ body{
 .dash-recent-card .tx-amt{font-size:13px;font-weight:750;padding:0 2px}
 @media(max-width:600px){.dash-recent-card .tx-item{padding:10px 5px;gap:6px}.dash-recent-card .tx-item:hover{padding:10px 7px}.dash-recent-card .tx-ic{width:31px;height:31px}.dash-recent-card .tx-amt{font-size:12px}.dash-recent-card .tx-date{font-size:9px}}
 [data-theme="light"] .dash-recent-card .tx-item:hover{background:rgba(139,92,246,.045)}
+
+
+/* MY WAY refined topbar controls */
+.topbar{padding:0 24px;gap:16px}
+.topbar-r{gap:9px}
+.topbar-r .sel{min-height:34px;padding:7px 11px;border-radius:11px;background:var(--bg3);border-color:var(--brd)}
+.topbar-r .badge{min-height:29px;padding:5px 10px;white-space:nowrap}
+.profile-shortcut{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 10px 4px 5px;border:1px solid var(--brd);border-radius:12px;background:var(--bg3);color:var(--tx);cursor:pointer;font:600 11px Inter,sans-serif;transition:all .18s;max-width:170px}
+.profile-shortcut:hover{border-color:var(--acc);background:var(--bg4);transform:translateY(-1px)}
+.profile-shortcut img,.profile-shortcut-initial{width:26px;height:26px;border-radius:9px;object-fit:cover;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,var(--acc),#22c7d6);color:white;font-weight:800}
+.profile-shortcut-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:88px}
+.profile-shortcut>i{font-size:9px;color:var(--tx3)}
+.topbar-r .theme-btn{width:35px;height:35px;border-radius:11px}
+@media(max-width:900px){.topbar{padding:0 16px}.topbar-r{gap:6px}.profile-shortcut-name{display:none}.profile-shortcut{padding:4px}.topbar-r .badge{padding:5px 8px}}
+@media(max-width:600px){.topbar{padding:0 11px;gap:7px}.topbar-l{gap:7px}.topbar-title{font-size:13px;max-width:38vw;overflow:hidden;text-overflow:ellipsis}.topbar-sub{font-size:9px}.topbar-r{gap:5px}.topbar-r .sel{min-height:31px;padding:5px 6px;font-size:10px;max-width:70px}.topbar-r .badge{min-height:27px;padding:4px 6px;font-size:9px}.topbar-r .badge.b-green{display:none}.profile-shortcut{min-height:32px}.profile-shortcut img,.profile-shortcut-initial{width:23px;height:23px}.topbar-r .theme-btn{width:31px;height:31px}}
+[data-theme="light"] .profile-shortcut{background:rgba(255,255,255,.78)}
