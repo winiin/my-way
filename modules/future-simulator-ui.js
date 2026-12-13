@@ -1,40 +1,27 @@
-(function (root) {
-  'use strict';
-  const COPY = {
-    ru:{title:'Future Simulator',sub:'Сравни три сценария накоплений для своей цели.',target:'Целевая сумма (₸)',current:'Уже накоплено (₸)',monthly:'Сколько планируешь откладывать в месяц (₸)',run:'Рассчитать сценарии',conservative:'Осторожный',baseline:'Базовый',ambitious:'Ускоренный',months:'месяцев',unreachable:'Не рассчитывается при нулевом взносе',done:'Цель уже достигнута',assumptions:'Предположения модели',note:'Расчёт не учитывает проценты, инфляцию, изменение доходов, непредвиденные расходы и комиссии. Это сценарная модель, а не обещание результата.',invalid:'Проверь значения: цель должна быть больше нуля, остальные суммы — неотрицательными.',remaining:'Осталось накопить'},
-    kz:{title:'Future Simulator',sub:'Мақсатыңа жетудің үш жинақ сценарийін салыстыр.',target:'Мақсат сомасы (₸)',current:'Қазір жиналғаны (₸)',monthly:'Ай сайын жинайтын сома (₸)',run:'Сценарийлерді есептеу',conservative:'Сақтық',baseline:'Негізгі',ambitious:'Жедел',months:'ай',unreachable:'Нөлдік жарнамен есептелмейді',done:'Мақсат орындалды',assumptions:'Модель болжамдары',note:'Есеп пайызды, инфляцияны, табыстың өзгеруін, күтпеген шығындар мен комиссияларды ескермейді. Бұл — сценарийлік модель, кепілдік емес.',invalid:'Мәндерді тексер: мақсат нөлден жоғары, қалған сомалар теріс болмауы керек.',remaining:'Жинау қалды'},
-    en:{title:'Future Simulator',sub:'Compare three savings scenarios for your goal.',target:'Target amount (₸)',current:'Already saved (₸)',monthly:'Planned monthly contribution (₸)',run:'Calculate scenarios',conservative:'Conservative',baseline:'Baseline',ambitious:'Accelerated',months:'months',unreachable:'Cannot calculate with a zero contribution',done:'Goal already reached',assumptions:'Model assumptions',note:'The calculation excludes interest, inflation, income changes, unexpected expenses and fees. This is a scenario model, not a promise.',invalid:'Check the values: target must be positive and other amounts cannot be negative.',remaining:'Remaining to save'}
-  };
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money = (value,lang) => new Intl.NumberFormat(lang==='en'?'en-US':lang==='kz'?'kk-KZ':'ru-RU',{maximumFractionDigits:0}).format(value)+' ₸';
-  function render(lang) {
-    const c = COPY[lang] || COPY.ru;
-    const host = document.getElementById('content');
-    host.innerHTML = '<section style="display:grid;gap:14px;"><div class="card"><div class="clbl"><i class="fas fa-chart-line"></i> '+esc(c.title)+'</div><h2 style="margin:8px 0;font-size:22px;">'+esc(c.sub)+'</h2><div class="grid3" style="margin-top:14px;">'+
-      field('fsTarget',c.target,'100000')+field('fsCurrent',c.current,'0')+field('fsMonthly',c.monthly,'10000')+
-      '</div><button class="btn btn-primary" id="fsRun" style="margin-top:12px;"><i class="fas fa-calculator"></i> '+esc(c.run)+'</button><div id="fsError" class="auth-error hidden" style="margin-top:10px;"></div></div><div id="fsResults" class="grid3"></div><div class="card"><div class="clbl">'+esc(c.assumptions)+'</div><p style="font-size:12px;line-height:1.7;color:var(--tx2);">'+esc(c.note)+'</p></div></section>';
-    host.querySelector('#fsRun').addEventListener('click', () => {
-      const input = {target:host.querySelector('#fsTarget').value,current:host.querySelector('#fsCurrent').value,monthly:host.querySelector('#fsMonthly').value};
-      const error = host.querySelector('#fsError');
-      try {
-        const result = root.MYWAY_FUTURE_SIMULATOR_ENGINE.simulate(input);
-        error.classList.add('hidden');
-        const labels = {conservative:c.conservative,baseline:c.baseline,ambitious:c.ambitious};
-        host.querySelector('#fsResults').innerHTML = result.scenarios.map(item => {
-          const duration = item.months === null ? c.unreachable : item.months === 0 ? c.done : item.months+' '+c.months;
-          return '<div class="card"><div class="clbl">'+esc(labels[item.id])+'</div><div class="bal-amount" style="font-size:22px;margin:10px 0;">'+esc(duration)+'</div><div style="font-size:12px;color:var(--tx2);margin-top:8px;">'+esc(money(item.monthlyContribution,lang))+' / '+esc(c.months)+'</div></div>';
-        }).join('');
-      } catch (err) {
-        error.textContent = c.invalid;
-        error.classList.remove('hidden');
-        host.querySelector('#fsResults').innerHTML = '';
-      }
-    });
-  }
-  function field(id,label,placeholder) {
-    return '<div class="fgrp"><label for="'+id+'">'+esc(label)+'</label><input class="finput wf" id="'+id+'" type="number" min="0" step="100" placeholder="'+placeholder+'" value=""></div>';
-  }
-  const api = { render };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  if (root) root.MYWAY_FUTURE_SIMULATOR = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+(function(root){
+'use strict';
+const COPY={
+ru:{title:'Симулятор решений',sub:'Сравни три варианта накоплений и выбери тот, который реалистично вписывается в твой бюджет.',target:'Цель (₸)',current:'Уже накоплено (₸)',options:'Три варианта ежемесячного взноса',a:'Осторожный вариант',b:'Комфортный вариант',c:'Ускоренный вариант',monthly:'В месяц',run:'Сравнить варианты',months:'мес.',done:'Цель уже достигнута',never:'Не достигнута при нулевом взносе',saved:'Всего новых взносов',finish:'Ориентир достижения',fastest:'Самый быстрый вариант',difference:'Быстрее на',assumptions:'Как читать расчёт',note:'Расчёт предполагает одинаковый взнос каждый месяц. Не учитывает проценты, инфляцию, изменение дохода, комиссии и непредвиденные расходы. Это математический сценарий, а не финансовая рекомендация или гарантия.',invalid:'Проверь значения: цель должна быть больше нуля, накопления и взносы не должны быть отрицательными.',remaining:'Осталось',noDiff:'Сроки одинаковые',monthsWord:'мес.'},
+kz:{title:'Шешімдер симуляторы',sub:'Жинақтаудың үш нұсқасын салыстырып, бюджетіңе сай келетінін таңда.',target:'Мақсат (₸)',current:'Қазір жиналғаны (₸)',options:'Ай сайынғы үш жарна нұсқасы',a:'Сақтық нұсқа',b:'Ыңғайлы нұсқа',c:'Жедел нұсқа',monthly:'Айына',run:'Нұсқаларды салыстыру',months:'ай',done:'Мақсат орындалды',never:'Нөлдік жарнамен орындалмайды',saved:'Жаңа жарналардың сомасы',finish:'Жету мерзімі',fastest:'Ең жылдам нұсқа',difference:'Жылдамырақ',assumptions:'Есепті түсіндіру',note:'Есеп ай сайын бірдей жарна салуды болжайды. Пайызды, инфляцияны, табыс өзгерісін, комиссиялар мен күтпеген шығындарды ескермейді. Бұл — математикалық сценарий, кепілдік не қаржылық кеңес емес.',invalid:'Мәндерді тексер: мақсат нөлден жоғары, жинақ пен жарналар теріс болмауы керек.',remaining:'Қалды',noDiff:'Мерзімдер бірдей',monthsWord:'ай'},
+en:{title:'Decision Simulator',sub:'Compare three savings options and see which one may fit your budget.',target:'Goal (₸)',current:'Already saved (₸)',options:'Three monthly contribution options',a:'Cautious option',b:'Comfortable option',c:'Faster option',monthly:'Per month',run:'Compare options',months:'months',done:'Goal already reached',never:'Not reached with zero contribution',saved:'Total new contributions',finish:'Estimated target date',fastest:'Fastest option',difference:'Faster by',assumptions:'How to read this estimate',note:'Assumes the same contribution every month. Excludes interest, inflation, income changes, fees and unexpected expenses. This is a mathematical scenario, not financial advice or a guarantee.',invalid:'Check the values: goal must be positive; savings and contributions cannot be negative.',remaining:'Remaining',noDiff:'Same timeline',monthsWord:'months'}
+};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(v,l)=>new Intl.NumberFormat(l==='en'?'en-US':l==='kz'?'kk-KZ':'ru-RU',{maximumFractionDigits:0}).format(v)+' ₸';
+function field(id,label,value){return '<label class="fs2-field" for="'+id+'"><span>'+esc(label)+'</span><input id="'+id+'" type="number" min="0" step="500" value="'+value+'" inputmode="numeric"></label>';}
+function render(lang){
+const l=['ru','kz','en'].includes(lang)?lang:'ru',c=COPY[l],host=document.getElementById('content');if(!host)return;
+host.innerHTML='<section class="fs2-wrap"><header class="fs2-hero"><span class="fs2-kicker">MY WAY · WHAT IF</span><h2>'+esc(c.title)+'</h2><p>'+esc(c.sub)+'</p></header><div class="card fs2-panel"><div class="fs2-base-grid">'+field('fs2Target',c.target,100000)+field('fs2Current',c.current,0)+'</div><div class="fs2-options-title">'+esc(c.options)+'</div><div class="fs2-option-grid"><div class="fs2-option">'+field('fs2A',c.a+' · '+c.monthly,7500)+'</div><div class="fs2-option">'+field('fs2B',c.b+' · '+c.monthly,10000)+'</div><div class="fs2-option">'+field('fs2C',c.c+' · '+c.monthly,12500)+'</div></div><button class="btn btn-primary" id="fs2Run" type="button"><i class="fas fa-scale-balanced"></i> '+esc(c.run)+'</button><div id="fs2Error" class="auth-error hidden" role="alert"></div></div><div id="fs2Results" class="fs2-results" aria-live="polite"></div><div class="card fs2-note"><strong>'+esc(c.assumptions)+'</strong><p>'+esc(c.note)+'</p></div></section>';
+const get=id=>host.querySelector('#'+id);
+function calculate(){const resultBox=get('fs2Results'),error=get('fs2Error');try{
+const result=root.MYWAY_FUTURE_SIMULATOR_ENGINE.compareOptions({target:get('fs2Target').value,current:get('fs2Current').value,options:[{id:'a',label:c.a,monthly:get('fs2A').value},{id:'b',label:c.b,monthly:get('fs2B').value},{id:'c',label:c.c,monthly:get('fs2C').value}]});
+error.classList.add('hidden');
+const dateFor=months=>{if(months===null)return c.never;if(months===0)return c.done;const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+months);return new Intl.DateTimeFormat(l==='en'?'en-US':l==='kz'?'kk-KZ':'ru-RU',{month:'long',year:'numeric'}).format(d);};
+const cards=result.scenarios.map((s,i)=>'<article class="fs2-result-card '+(i===1?'is-middle':'')+'"><div class="fs2-result-top"><span>'+esc(s.label)+'</span><small>'+esc(c.monthly)+'</small></div><strong class="fs2-month-value">'+(s.months===null?'—':s.months===0?'0':s.months)+'</strong><span class="fs2-month-label">'+esc(s.months===null?c.never:s.months===0?c.done:c.months)+'</span><div class="fs2-result-line"><span>'+esc(c.monthly)+'</span><b>'+esc(money(s.monthlyContribution,l))+'</b></div><div class="fs2-result-line"><span>'+esc(c.saved)+'</span><b>'+(s.totalContributed===null?'—':esc(money(s.totalContributed,l)))+'</b></div><div class="fs2-result-date">'+esc(dateFor(s.months))+'</div></article>').join('');
+const possible=result.scenarios.filter(s=>s.months!==null),fastest=possible.length?Math.min(...possible.map(s=>s.months)):null,slowest=possible.length?Math.max(...possible.map(s=>s.months)):null;
+const summary=fastest===null?'':fastest===slowest?c.noDiff:c.fastest+': '+result.scenarios.find(s=>s.months===fastest).label+' · '+c.difference+' '+(slowest-fastest)+' '+c.monthsWord;
+resultBox.innerHTML='<div class="fs2-summary"><span>'+esc(c.remaining)+'</span><strong>'+esc(money(result.remaining,l))+'</strong><p>'+esc(summary)+'</p></div><div class="fs2-result-grid">'+cards+'</div>';
+}catch(e){error.textContent=c.invalid;error.classList.remove('hidden');resultBox.innerHTML='';}}
+get('fs2Run').addEventListener('click',calculate);calculate();
+}
+const api={render};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.MYWAY_FUTURE_SIMULATOR=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
