@@ -1648,6 +1648,22 @@ function renderUniverseTab() {
         <p class="universe-month-note">${monthBalance>=0?x.positive:x.negative}</p>
       `:`<div class="universe-month-empty">${x.noMonth}</div>`}
     </section>
+    <section class="card decision-engine-card">
+      <div class="decision-engine-head">
+        <div><div class="decision-engine-kicker">✦ MY WAY · DECISION ENGINE</div><h3>${lang==='kz'?'Егер мен ай сайын жинасам…':lang==='en'?'What if I save every month…':'А что, если откладывать каждый месяц…'}</h3><p>${lang==='kz'?'Сценарийді есептеп, мақсатыңа жету уақытын көр.':lang==='en'?'Compare a simple saving scenario with your goal.':'Рассчитай сценарий накоплений и оцени путь к своей цели.'}</p></div>
+        <span class="decision-engine-orbit">↗</span>
+      </div>
+      <div class="decision-engine-controls">
+        <label>${lang==='kz'?'Ай сайынғы сома':lang==='en'?'Monthly amount':'Сумма в месяц'}<div class="decision-engine-input"><input type="number" min="0" step="500" value="10000" id="decisionMonthlyAmount" inputmode="decimal"><span>${(CUR[CUR_KEY]||CUR.KZT).sym}</span></div></label>
+        <label>${lang==='kz'?'Мерзім':lang==='en'?'Timeframe':'Срок'}<select id="decisionMonths"><option value="3">3 ${lang==='en'?'months':lang==='kz'?'ай':'мес.'}</option><option value="6" selected>6 ${lang==='en'?'months':lang==='kz'?'ай':'мес.'}</option><option value="12">12 ${lang==='en'?'months':lang==='kz'?'ай':'мес.'}</option><option value="24">24 ${lang==='en'?'months':lang==='kz'?'ай':'мес.'}</option></select></label>
+      </div>
+      <div class="decision-engine-result" aria-live="polite">
+        <div><small>${lang==='kz'?'Жиналатын сома':lang==='en'?'Projected savings':'Накопится за срок'}</small><strong id="decisionProjectedTotal">60 000 ₸</strong></div>
+        <div><small>${lang==='kz'?'Мақсатқа дейін':lang==='en'?'Estimated time to goal':'Оценка до цели'}</small><strong id="decisionGoalTime">—</strong></div>
+      </div>
+      <p class="decision-engine-context" id="decisionContext"></p>
+      <small class="decision-engine-disclaimer">${lang==='kz'?'Бұл тек арифметикалық сценарий: кіріс пен шығыс өзгеруі мүмкін.':lang==='en'?'This is a simple arithmetic scenario, not a guarantee. Income and expenses can change.':'Это арифметический сценарий, а не гарантия: доходы и расходы могут меняться.'}</small>
+    </section>
     <section class="card universe-alerts">
       <div class="universe-alerts-head"><div><div class="clbl"><i class="fas fa-bell"></i> ${ac.title}</div><p>${ac.desc}</p></div><span class="universe-alerts-count">${smartAlerts.length}</span></div>
       <div class="universe-alert-list">${smartAlerts.length?smartAlerts.map(alert=>`<article class="universe-alert universe-alert-${alert.kind}"><span class="universe-alert-mark">${alert.kind==='warning'?'!':alert.kind==='good'?'✓':'↗'}</span><div><small>${alert.label}</small><strong>${esc(alert.title)}</strong><p>${esc(alert.text)}</p></div></article>`).join(''):`<div class="universe-alert-empty">${ac.empty}</div>`}</div>
@@ -1660,6 +1676,29 @@ function renderUniverseTab() {
         <button type="button" data-universe-tab="goals"><i class="fas fa-bullseye"></i><span>${x.goals}</span><i class="fas fa-arrow-up-right-from-square"></i></button>
       </div>
     </div>`;
+  const decisionAmount=document.getElementById('decisionMonthlyAmount');
+  const decisionMonths=document.getElementById('decisionMonths');
+  const decisionTotal=document.getElementById('decisionProjectedTotal');
+  const decisionGoalTime=document.getElementById('decisionGoalTime');
+  const decisionContext=document.getElementById('decisionContext');
+  const updateDecisionScenario=()=>{
+    if(!decisionAmount||!decisionMonths||!decisionTotal||!decisionGoalTime||!decisionContext)return;
+    const amount=Math.max(0,Number(decisionAmount.value)||0);
+    const months=Math.max(1,Number(decisionMonths.value)||6);
+    const total=amount*months;
+    decisionTotal.textContent=fmtAmt(total);
+    const goalRemaining=active?Math.max(0,(Number(active.target)||0)-(Number(active.saved)||0)):0;
+    const needed=amount>0&&goalRemaining>0?Math.ceil(goalRemaining/amount):null;
+    decisionGoalTime.textContent=needed===null?'—':(needed+' '+(lang==='en'?'months':lang==='kz'?'ай':'мес.'));
+    decisionContext.textContent=lang==='kz'
+      ?(monthIncome>0?'Осы айдағы тіркелген баланс: '+fmtAmt(monthBalance)+'. ':'Әзірге кіріс дерегі жеткіліксіз. ')+(active?'Мақсатқа дейін '+fmtAmt(goalRemaining)+' қалды.':'Мақсат қоссаң, оған дейінгі уақытты да есептейміз.')
+      :lang==='en'
+        ?(monthIncome>0?'Recorded net balance this month: '+fmtAmt(monthBalance)+'. ':'Not enough income records for a monthly balance. ')+(active?fmtAmt(goalRemaining)+' remains to your active goal.':'Add a goal to estimate the time needed to reach it.')
+        :(monthIncome>0?'Учтённый баланс за этот месяц: '+fmtAmt(monthBalance)+'. ':'Пока недостаточно данных о доходах для расчёта баланса. ')+(active?'До активной цели осталось '+fmtAmt(goalRemaining)+'.':'Добавь цель, чтобы оценить срок её достижения.');
+  };
+  decisionAmount?.addEventListener('input',updateDecisionScenario);
+  decisionMonths?.addEventListener('change',updateDecisionScenario);
+  updateDecisionScenario();
   document.querySelector('[data-smart-recommendation]')?.addEventListener('click',()=>{
     const tab=recommendation.tab;
     if(!TABS.some(item=>item.id===tab)) return;
