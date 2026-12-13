@@ -1449,6 +1449,18 @@ function renderUniverseTab() {
   const datedTx=tx.map(item=>({...item,_date:new Date(item.date)})).filter(item=>item.date&&Number.isFinite(item._date.getTime()));
   const monthTx=datedTx.filter(item=>item._date>=monthStart&&item._date<new Date(now.getFullYear(),now.getMonth()+1,1));
   const prevMonthTx=datedTx.filter(item=>item._date>=prevStart&&item._date<monthStart);
+  const weekStart=new Date(now);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+  const previousWeekStart=new Date(weekStart);previousWeekStart.setDate(previousWeekStart.getDate()-7);
+  const weekTx=datedTx.filter(item=>item._date>=weekStart&&item._date<new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+  const previousWeekTx=datedTx.filter(item=>item._date>=previousWeekStart&&item._date<weekStart);
+  const sumType=(items,type)=>items.filter(item=>item.type===type).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+  const weekIncome=sumType(weekTx,'income'),weekExpense=sumType(weekTx,'expense'),previousWeekExpense=sumType(previousWeekTx,'expense');
+  const weekBalance=weekIncome-weekExpense;
+  const weekCategories={};
+  weekTx.filter(item=>item.type==='expense').forEach(item=>{const category=String(item.category||'Другое');weekCategories[category]=(weekCategories[category]||0)+(Number(item.amount)||0);});
+  const weekTopCategory=Object.entries(weekCategories).sort((a,b)=>b[1]-a[1])[0]||null;
+  const weekExpenseChange=previousWeekExpense>0?Math.round((weekExpense-previousWeekExpense)/previousWeekExpense*100):null;
+
   const monthIncome=monthTx.filter(item=>item.type==='income').reduce((s,item)=>s+(Number(item.amount)||0),0);
   const monthExpense=monthTx.filter(item=>item.type==='expense').reduce((s,item)=>s+(Number(item.amount)||0),0);
   const prevExpense=prevMonthTx.filter(item=>item.type==='expense').reduce((s,item)=>s+(Number(item.amount)||0),0);
@@ -1663,6 +1675,10 @@ function renderUniverseTab() {
       </div>
       <p class="decision-engine-context" id="decisionContext"></p>
       <small class="decision-engine-disclaimer">${lang==='kz'?'Бұл тек арифметикалық сценарий: кіріс пен шығыс өзгеруі мүмкін.':lang==='en'?'This is a simple arithmetic scenario, not a guarantee. Income and expenses can change.':'Это арифметический сценарий, а не гарантия: доходы и расходы могут меняться.'}</small>
+    </section>
+    <section class="card weekly-report-card">
+      <div class="weekly-report-heading"><div><div class="decision-engine-kicker">✦ MY WAY · WEEKLY REPORT</div><h3>${lang==='kz'?'Апталық қаржы есебі':lang==='en'?'Your weekly money recap':'Твой финансовый итог недели'}</h3><p>${lang==='kz'?'Соңғы 7 күндегі тіркелген операциялар.':lang==='en'?'Based on transactions recorded in the last 7 days.':'По операциям, записанным за последние 7 дней.'}</p></div><span class="weekly-report-icon">↗</span></div>
+      ${weekTx.length?'<div class="weekly-report-grid"><div><small>'+ (lang==='kz'?'Кіріс':lang==='en'?'Income':'Доходы')+'</small><strong class="positive">'+fmtAmt(weekIncome)+'</strong></div><div><small>'+(lang==='kz'?'Шығыс':lang==='en'?'Expenses':'Расходы')+'</small><strong class="negative">'+fmtAmt(weekExpense)+'</strong></div><div><small>'+(lang==='kz'?'Айырма':lang==='en'?'Net':'Разница')+'</small><strong class="'+(weekBalance>=0?'positive':'negative')+'">'+fmtAmt(weekBalance)+'</strong></div></div><div class="weekly-report-foot"><span>'+(weekTopCategory?(lang==='kz'?'Ең үлкен санат: ':lang==='en'?'Top category: ':'Крупнейшая категория: ')+esc(weekTopCategory[0])+' · '+fmtAmt(weekTopCategory[1]):(lang==='kz'?'Шығын санаттары жоқ':lang==='en'?'No expense categories yet':'Нет категорий расходов'))+'</span><span>'+(weekExpenseChange===null?(lang==='kz'?'Салыстыру үшін өткен апта дерегі аз':lang==='en'?'Not enough prior-week data':'Недостаточно данных за прошлую неделю'):(lang==='kz'?'Шығын өзгерісі: ':lang==='en'?'Expense change: ':'Изменение расходов: ')+(weekExpenseChange>0?'+':'')+weekExpenseChange+'%')+'</span></div><p class="weekly-report-note">'+(weekBalance>=0?(lang==='kz'?'Осы аптада тіркелген кіріс шығыстан жоғары.':lang==='en'?'Recorded income exceeded expenses this week.':'За эту неделю учтённые доходы превысили расходы.'):(lang==='kz'?'Тіркелген шығын кірістен жоғары. Міндетті емес шығындарды қайта қарап шық.':lang==='en'?'Recorded expenses exceeded income. Review non-essential spending.':'Учтённые расходы превысили доходы. Пересмотри необязательные траты.'))+'</p>':'<div class="weekly-report-empty">'+(lang==='kz'?'Апталық есепті көру үшін операциялар қос.':lang==='en'?'Add transactions to generate your weekly report.':'Добавь операции, чтобы сформировать недельный отчёт.')+'</div>'}
     </section>
     <section class="card universe-alerts">
       <div class="universe-alerts-head"><div><div class="clbl"><i class="fas fa-bell"></i> ${ac.title}</div><p>${ac.desc}</p></div><span class="universe-alerts-count">${smartAlerts.length}</span></div>
