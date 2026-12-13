@@ -77,7 +77,7 @@ test('requests a Supabase password recovery email with the requested redirect', 
     }
   }});
   await cloud.requestPasswordReset('person@example.com', 'https://example.com/');
-  assert.deepEqual(received, {
+  assert.deepEqual(JSON.parse(JSON.stringify(received)), {
     email: 'person@example.com',
     options: { redirectTo: 'https://example.com/' }
   });
