@@ -58,7 +58,7 @@ test('Life Planner calculates remaining amount and months from a plan', () => {
   };
   planner.render(data, n => String(n) + ' ₸', 'ru', () => {});
   assert.match(content.innerHTML, /80 000 ₸|80000 ₸/);
-  assert.match(content.innerHTML, /8 мес/);
+  assert.match(content.innerHTML, /8 Месяцев/);
   assert.match(content.innerHTML, /Курс/);
 });
 
