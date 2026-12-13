@@ -1,29 +1,8 @@
-/* MY WAY Future Simulator — deterministic savings scenarios.
- * This is a what-if calculator, not a guarantee or investment forecast.
- */
+/* MY WAY Future Simulator — deterministic, transparent what-if calculations. */
 (function (root) {
-  'use strict';
-  function simulate(input) {
-    const target = Number(input && input.target);
-    const current = Number(input && input.current);
-    const monthly = Number(input && input.monthly);
-    if (![target,current,monthly].every(Number.isFinite) || target <= 0 || current < 0 || monthly < 0) {
-      throw new TypeError('Target must be positive; current savings and monthly contribution must be non-negative numbers.');
-    }
-    const remaining = Math.max(0, target-current);
-    const factors = [
-      { id:'conservative', factor:0.75 },
-      { id:'baseline', factor:1 },
-      { id:'ambitious', factor:1.25 }
-    ];
-    const scenarios = factors.map(item => {
-      const contribution = monthly * item.factor;
-      const months = remaining === 0 ? 0 : contribution > 0 ? Math.ceil(remaining/contribution) : null;
-      return { id:item.id, monthlyContribution:contribution, months, totalContributed:months === null ? null : months*contribution };
-    });
-    return { target, current, remaining, assumptions:{interestRate:0, fixedMonthlyContribution:true, unexpectedExpenses:false}, scenarios };
-  }
-  const api = { simulate };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  if (root) root.MYWAY_FUTURE_SIMULATOR_ENGINE = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+'use strict';
+function validate(input){const target=Number(input&&input.target),current=Number(input&&input.current);if(!Number.isFinite(target)||!Number.isFinite(current)||target<=0||current<0)throw new TypeError('Target must be positive and current savings non-negative.');return{target,current,remaining:Math.max(0,target-current)};}
+function compareOptions(input){const base=validate(input);if(!Array.isArray(input.options)||input.options.length<2||input.options.length>3)throw new TypeError('Provide two or three savings options.');const scenarios=input.options.map((option,index)=>{const monthly=Number(option&&option.monthly);if(!Number.isFinite(monthly)||monthly<0)throw new TypeError('Monthly contributions must be non-negative numbers.');const months=base.remaining===0?0:monthly>0?Math.ceil(base.remaining/monthly):null;return{id:String(option.id||('option'+(index+1))),label:String(option.label||('Option '+(index+1))),monthlyContribution:monthly,months,totalContributed:months===null?null:months*monthly,projectedTotal:months===null?null:base.current+months*monthly};});return{...base,scenarios,assumptions:{interestRate:0,inflation:0,fixedMonthlyContribution:true,unexpectedExpenses:false}};}
+function simulate(input){const monthly=Number(input&&input.monthly);if(!Number.isFinite(monthly)||monthly<0)throw new TypeError('Monthly contribution must be non-negative.');return compareOptions({...input,options:[{id:'conservative',monthly:monthly*.75},{id:'baseline',monthly},{id:'ambitious',monthly:monthly*1.25}]});}
+const api={simulate,compareOptions};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.MYWAY_FUTURE_SIMULATOR_ENGINE=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
