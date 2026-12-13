@@ -29,7 +29,7 @@ function comparePurchase(input){
     price,currentSavings:current,monthlySaving,remaining,saveMonths,
     cashNow:{available:current>=price,totalCost:price,shortfall:Math.max(0,price-current)},
     saveFirst:{months:saveMonths,totalCost:price,totalNewSavings:saveMonths===null?null:saveMonths*monthlySaving},
-    installment:{downPayment:down,monthlyPayment:payment,termMonths:term,fees,totalCost:installmentTotal,extraCost:installmentExtra,upfrontAvailable:current>=down,monthlyBudget:freeBudget,withinEnteredBudget:freeBudget>0?payment<=freeBudget:null,budgetShare:freeBudget>0?payment/freeBudget:null},
+    installment:{downPayment:down,monthlyPayment:payment,termMonths:term,fees,totalCost:installmentTotal,extraCost:installmentExtra,upfrontAvailable:current>=down,monthlyBudget:freeBudget,withinEnteredBudget:payment<=freeBudget,budgetShare:freeBudget>0?payment/freeBudget:null},
     comparison:{installmentMoreExpensive:installmentExtra>0,installmentCheaper:installmentExtra<0,installmentSamePrice:installmentExtra===0},
     assumptions:{interestIncludedOnlyIfEnteredInMonthlyPaymentOrFees:true,inflation:0,unexpectedExpenses:false,monthlyBudgetIsUserEntered:true}
   };
