@@ -591,9 +591,11 @@ async function loadData() {
 
   let serverData = null;
   let cloudData = null;
+  let cloudLoadSucceeded = false;
   if(window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
     try {
       cloudData = await window.MYWAY_CLOUD.loadData(CUR_USER.id);
+      cloudLoadSucceeded = true;
       _cloudSyncStatus = cloudData ? 'saved' : 'pending';
     } catch(error) {
       _cloudSyncStatus = 'error';
@@ -625,6 +627,21 @@ async function loadData() {
   LANG = (src && src.lang) || localStorage.getItem('mw_lang') || DATA.lang || 'ru';
   DATA.lang = LANG;
   if(serverData || cloudData) setLocalCache(CUR_USER.email, DATA);
+
+  // A successful cloud read with no row means this account has not been
+  // initialized yet. Seed the row once (including a same-email local backup,
+  // when present) so the first session is immediately available on other devices.
+  // Do not upload local fallback data when the cloud read itself failed.
+  if(cloudLoadSucceeded && !cloudData && window.MYWAY_CLOUD?.isConfigured && CUR_USER.id) {
+    try {
+      await window.MYWAY_CLOUD.saveData(CUR_USER.id, DATA);
+      _cloudSyncStatus = 'saved';
+      setLocalCache(CUR_USER.email, DATA);
+    } catch(error) {
+      _cloudSyncStatus = 'error';
+      console.warn('[MY WAY] Could not initialize cloud data; local backup remains on this device.', error);
+    }
+  }
 }
 
 function isPremium() {
