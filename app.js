@@ -3753,7 +3753,16 @@ function buildCtx() {
   DATA.transactions.filter(t=>t.type==='expense').forEach(t=>{cats[t.category]=(cats[t.category]||0)+t.amount;});
   const top=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${k}:${v.toLocaleString()}₸`).join(', ');
   const goals=DATA.goals.map(g=>`${g.name}:${Math.round(g.saved/g.target*100)}%`).join(', ');
-  return `Пользователь: ${CUR_USER.name}. Доходы: ${inc.toLocaleString()}₸, Расходы: ${exp.toLocaleString()}₸, Баланс: ${(inc-exp).toLocaleString()}₸. Топ расходы: ${top||'нет'}. Карт: ${DATA.cards.length}. Цели: ${goals||'нет'}. Депозитов: ${DATA.deposits.length}. Уровень: ${DATA.level}, XP: ${DATA.xp}.`;
+  let dnaContext='Financial DNA: модуль анализа недоступен.';
+  try {
+    const dna=window.MYWAY_FINANCIAL_DNA_ENGINE?.analyze(DATA.transactions,{days:90});
+    if(dna) {
+      const dnaTop=dna.categories.slice(0,3).map(item=>`${item.name} ${Math.round(item.share*100)}% (${item.amount.toLocaleString()}₸)`).join(', ');
+      const rate=dna.savingsRate===null?'нет данных':(dna.savingsRate*100).toFixed(1)+'%';
+      dnaContext=`Financial DNA за 90 дней: операций ${dna.transactionCount}, активных дней ${dna.activeDays}, качество данных ${dna.dataQuality}; доходы ${dna.income.toLocaleString()}₸, расходы ${dna.expenses.toLocaleString()}₸, разница ${dna.net.toLocaleString()}₸, остаток от дохода ${rate}; основные категории: ${dnaTop||'нет данных'}. Паттерны: регулярность ${dna.patterns.activity}, баланс ${dna.patterns.savings}, концентрация расходов ${dna.patterns.concentration}. Анализируй только как записи пользователя, учитывай ограничения выборки.`;
+    }
+  } catch(error) { console.warn('[MY WAY] Financial DNA context unavailable.',error); }
+  return `Пользователь: ${CUR_USER.name}. Доходы: ${inc.toLocaleString()}₸, Расходы: ${exp.toLocaleString()}₸, Баланс: ${(inc-exp).toLocaleString()}₸. Топ расходы: ${top||'нет'}. Карт: ${DATA.cards.length}. Цели: ${goals||'нет'}. Депозитов: ${DATA.deposits.length}. Уровень: ${DATA.level}, XP: ${DATA.xp}. ${dnaContext}`;
 }
 
 // AI is optional and must run through the authenticated server proxy.
