@@ -27,11 +27,19 @@ function render(data,fmt,lang){
  const cards=steps.map((s,i)=>'<article class="mw-road-step '+(s.ok?'is-done':'')+'"><div class="mw-road-node">'+(s.ok?'✓':String(i+1).padStart(2,'0'))+'</div><div class="mw-road-step-main"><div class="mw-road-stage">'+esc(s.stage)+'</div><h3>'+esc(s.title)+'</h3><p>'+esc(s.desc)+'</p><small>'+(s.ok?esc(c.complete):esc(s.metric))+'</small></div><button type="button" class="btn btn-outline btn-sm" data-roadmap-tab="'+s.tab+'">'+esc(c.open)+' <i class="fas fa-arrow-up-right-from-square"></i></button></article>').join('');
  const activeScore=enough&&score?'':c.scoreNone;
  el.innerHTML='<section class="mw-roadmap"><header class="mw-road-hero"><div class="mw-road-eyebrow">'+c.eyebrow+'</div><h2>'+c.title+'</h2><p>'+c.desc+'</p></header><article class="card mw-road-progress"><div class="mw-road-progress-head"><div><small>'+c.progress+'</small><strong>'+complete+' / '+steps.length+'</strong></div><div class="mw-road-percent">'+percent+'%</div></div><div class="mw-road-track"><i style="width:'+percent+'%"></i></div><div class="mw-road-foot">'+(steps.length-complete)+' '+esc(c.remaining)+'</div></article><div class="mw-road-grid"><article class="card mw-road-mini"><span>🎯</span><small>'+c.goal+'</small><strong>'+ (goal?esc(goal.name):'—')+'</strong><div class="mw-road-mini-value">'+(goal?money(saved)+' / '+money(target):esc(c.goalNone))+'</div>'+(goal?'<div class="mw-road-track"><i style="width:'+pct+'%"></i></div><small>'+c.goalPct+': '+pct+'% · '+c.goalLeft+': '+money(left)+'</small>':'')+'</article><article class="card mw-road-mini"><span>✦</span><small>'+c.habit+'</small><strong>'+habits.length+' · '+doneHabits+'/'+habits.length+'</strong><div class="mw-road-mini-value">'+(habits.length?c.habitCount:c.habitNone)+'</div></article><article class="card mw-road-mini"><span>◈</span><small>'+c.task+'</small><strong>'+pending+'</strong><div class="mw-road-mini-value">'+(tasks.length?c.taskPending:c.taskNone)+'</div></article><article class="card mw-road-mini"><span>✧</span><small>'+c.score+'</small><strong>'+(enough?'<span data-score-value>—</span>':'—')+'</strong><div class="mw-road-mini-value">'+(enough?esc(c.progress):esc(activeScore))+'</div></article></div><section class="mw-road-steps"><div class="mw-road-section-title">'+c.steps+'</div><div class="mw-road-line">'+cards+'</div></section><p class="mw-road-disclaimer">'+esc(c.disclaimer)+'</p></section>';
- if(enough&&root.MYWAY_SCORE){
-   const temp=document.createElement('div');temp.id='mwRoadScoreCalc';temp.style.display='none';document.body.appendChild(temp);
-   const old=document.getElementById('content');const original=old.innerHTML;
-   try{root.MYWAY_SCORE.render(data,fmt,lang);const val=document.querySelector('#content .mw-score-ring strong')?.textContent;const targetEl=el.querySelector('[data-score-value]');if(targetEl)targetEl.textContent=val||'—';}catch(_){}
-   old.innerHTML=original;temp.remove();
+ if(enough){
+   const start=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+   const spent={};tx.forEach(t=>{const d=Number(t.date)||Date.parse(t.date);if(t.type==='expense'&&Number.isFinite(d)&&d>=start&&d<=Date.now()){const k=String(t.category||'Другое');spent[k]=(spent[k]||0)+(Number(t.amount)||0);}});
+   const components=[];
+   const cash=dna.income>0?Math.max(0,Math.min(40,40*(dna.net/dna.income+0.25)/0.25)):null;
+   components.push({score:cash,max:40});
+   const saving=dna.savingsRate===null?null:Math.max(0,Math.min(30,dna.savingsRate/.2*30));
+   components.push({score:saving,max:30});
+   if(activeBudgets.length){const within=activeBudgets.filter(b=>(spent[b.category]||0)<=Number(b.limit)).length;components.push({score:within/activeBudgets.length*20,max:20});}
+   components.push({score:Math.min(10,dna.activeDays/20*10),max:10});
+   const available=components.filter(x=>x.score!==null),max=available.reduce((sum,x)=>sum+x.max,0),raw=available.reduce((sum,x)=>sum+x.score,0);
+   const scoreValue=max?Math.round(raw/max*100):null;
+   const targetEl=el.querySelector('[data-score-value]');if(targetEl)targetEl.textContent=scoreValue===null?'—':scoreValue+'/100';
  }
  el.querySelectorAll('[data-roadmap-tab]').forEach(btn=>btn.addEventListener('click',()=>{
   const tab=btn.dataset.roadmapTab,nav=document.querySelector('#nav [data-tab="'+tab+'"],#mobileNav [data-tab="'+tab+'"]');
