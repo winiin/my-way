@@ -282,103 +282,114 @@ function sendResetCodeEmail(email, code) {
 
 function showForgotPasswordModal() {
   document.querySelector('.fp-modal')?.remove();
-  const m=document.createElement('div');
-  m.className='modal-ov fp-modal';
-  m.innerHTML=`<div class="modal-box" style="max-width:400px;">
+  const modal = document.createElement('div');
+  modal.className = 'modal-ov fp-modal';
+  modal.innerHTML = `<div class="modal-box" style="max-width:400px;">
     <div class="modal-hdr">
       <h3><i class="fas fa-key"></i> Восстановление пароля</h3>
-      <button class="modal-close" onclick="this.closest('.fp-modal').remove()">✕</button>
+      <button class="modal-close" type="button" aria-label="Закрыть">✕</button>
     </div>
-    <div id="fpStep1">
-      <div class="fgrp">
-        <label>Email вашего аккаунта</label>
-        <input class="finput wf" type="email" id="fpEmail" placeholder="you@example.com"/>
-      </div>
-      <div id="fpError1" class="auth-error hidden" style="margin-bottom:10px;"></div>
-      <button class="btn btn-primary wf" id="fpSendBtn"><i class="fas fa-key"></i> Получить код</button>
+    <p style="font-size:12px;color:var(--tx2);line-height:1.6;margin:0 0 14px;">Укажите email аккаунта. Если он зарегистрирован через MY WAY Cloud, сервис отправит безопасную ссылку для смены пароля.</p>
+    <div class="fgrp">
+      <label for="fpEmail">Email аккаунта</label>
+      <input class="finput wf" type="email" id="fpEmail" autocomplete="email" placeholder="you@example.com"/>
     </div>
-    <div id="fpStep2" class="hidden">
-      <div id="fpNotice" style="font-size:12px;color:var(--tx2);background:var(--bg3);border:1px solid var(--brd2);border-radius:var(--rsm);padding:10px 12px;margin-bottom:14px;line-height:1.5;"></div>
-      <div class="fgrp">
-        <label>Код из письма (6 цифр)</label>
-        <input class="finput wf" type="text" id="fpCode" maxlength="6" placeholder="000000"/>
-      </div>
-      <div class="fgrp">
-        <label>Новый пароль</label>
-        <input class="finput wf" type="password" id="fpPass1" placeholder="Минимум 8 символов"/>
-      </div>
-      <div class="fgrp">
-        <label>Повторите новый пароль</label>
-        <input class="finput wf" type="password" id="fpPass2" placeholder="Повторите пароль"/>
-      </div>
-      <div id="fpError2" class="auth-error hidden" style="margin-bottom:10px;"></div>
-      <button class="btn btn-primary wf" id="fpSaveBtn" style="margin-bottom:8px;"><i class="fas fa-check"></i> Сохранить новый пароль</button>
-      <button class="btn btn-outline wf" id="fpResendBtn">Получить новый код</button>
-    </div>
+    <div id="fpError" class="auth-error hidden" style="margin-bottom:10px;"></div>
+    <div id="fpNotice" class="auth-success hidden" style="margin-bottom:10px;"></div>
+    <button class="btn btn-primary wf" id="fpSendBtn"><i class="fas fa-envelope"></i> Отправить ссылку</button>
   </div>`;
-  document.body.appendChild(m);
-  m.addEventListener('click',e=>{ if(e.target===m) m.remove(); });
+  document.body.appendChild(modal);
+  modal.addEventListener('click', event => { if(event.target === modal) modal.remove(); });
+  modal.querySelector('.modal-close').addEventListener('click', () => modal.remove());
+  const errorBox = modal.querySelector('#fpError');
+  const notice = modal.querySelector('#fpNotice');
+  const button = modal.querySelector('#fpSendBtn');
 
-  const emailErr=(id,msg)=>{ const el=document.getElementById(id); el.textContent=msg; el.classList.remove('hidden'); };
-
-  function requestCode(){
-    const email=document.getElementById('fpEmail').value.trim().toLowerCase();
-    document.getElementById('fpError1').classList.add('hidden');
-    if(!email||!email.includes('@')){ emailErr('fpError1','Введите корректный email'); return; }
-    const accs=getAccounts();
-    if(!accs[email]){ emailErr('fpError1','Аккаунт с таким email не найден'); return; }
-    const code=generateResetCode(email);
-    const btn=document.getElementById('fpSendBtn');
-    btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Отправка...';
-    sendResetCodeEmail(email, code).then(sent=>{
-      btn.disabled=false; btn.innerHTML='<i class="fas fa-key"></i> Получить код';
-      document.getElementById('fpStep1').classList.add('hidden');
-      document.getElementById('fpStep2').classList.remove('hidden');
-      document.getElementById('fpStep2').dataset.email=email;
-      const notice=document.getElementById('fpNotice');
-      if(sent){
-        notice.innerHTML=`✅ Код отправлен на <b>${email}</b>. Проверьте почту (и папку «Спам») — код действует 10 минут.`;
-      } else {
-        notice.innerHTML=`⚠️ Письмо не отправлено: EmailJS не настроен. Тестовый код (действует 10 минут): <b style="font-size:16px;letter-spacing:2px;">${code}</b><br><span style="color:var(--tx3);">Чтобы коды приходили на настоящую почту, добавьте свои данные EmailJS в EMAILJS_CONFIG в app.js.</span>`;
-      }
-    });
-  }
-
-  document.getElementById('fpSendBtn').addEventListener('click', requestCode);
-  document.getElementById('fpEmail').addEventListener('keydown', e=>{ if(e.key==='Enter') requestCode(); });
-  document.getElementById('fpResendBtn').addEventListener('click', requestCode);
-
-  document.getElementById('fpSaveBtn').addEventListener('click', async ()=>{
-    const email=document.getElementById('fpStep2').dataset.email;
-    const code=document.getElementById('fpCode').value.trim();
-    const p1=document.getElementById('fpPass1').value;
-    const p2=document.getElementById('fpPass2').value;
-    document.getElementById('fpError2').classList.add('hidden');
-
-    let stored=null;
-    try{ stored=JSON.parse(localStorage.getItem('mw_reset_'+email)||'null'); }catch{}
-    if(!stored){ emailErr('fpError2','Сначала запросите код'); return; }
-    if(Date.now()>stored.expires){ emailErr('fpError2','Код истёк, запросите новый'); return; }
-    if(code!==stored.code){ emailErr('fpError2','Неверный код'); return; }
-    const passCheck=validatePass(p1);
-    if(!passCheck.ok){ emailErr('fpError2','❌ '+passCheck.msg); return; }
-    if(p1!==p2){ emailErr('fpError2','Пароли не совпадают'); return; }
-
-    const accs=getAccounts();
-    if(!accs[email]){ emailErr('fpError2','Аккаунт не найден'); return; }
-    accs[email].password=await hashPass(p1);
-    saveAccounts(accs);
-    localStorage.removeItem('mw_reset_'+email);
-
-    m.remove();
-    document.querySelector('[data-auth="login"]').click();
-    document.getElementById('loginEmail').value=email;
-    document.getElementById('loginPassword').value='';
-    const ok=document.getElementById('loginSuccess');
-    if(ok){ ok.textContent='✅ Пароль изменён! Войдите с новым паролем.'; ok.classList.remove('hidden'); setTimeout(()=>ok.classList.add('hidden'),6000); }
+  button.addEventListener('click', async () => {
+    const email = modal.querySelector('#fpEmail').value.trim().toLowerCase();
+    errorBox.classList.add('hidden');
+    notice.classList.add('hidden');
+    if(!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      errorBox.textContent = 'Введите корректный email.';
+      errorBox.classList.remove('hidden');
+      return;
+    }
+    if(!window.MYWAY_CLOUD?.isConfigured) {
+      errorBox.textContent = 'Безопасное восстановление сейчас недоступно для локальных аккаунтов. Обратитесь к поддержке проекта; тестовый код в браузере не создаётся.';
+      errorBox.classList.remove('hidden');
+      return;
+    }
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Отправка...';
+    try {
+      const redirectTo = window.location.origin + window.location.pathname;
+      await window.MYWAY_CLOUD.requestPasswordReset(email, redirectTo);
+      notice.textContent = 'Если аккаунт существует, на указанный адрес придёт письмо со ссылкой для смены пароля. Проверьте также папку «Спам».';
+      notice.classList.remove('hidden');
+      button.textContent = 'Письмо запрошено';
+    } catch(error) {
+      errorBox.textContent = error?.message || 'Не удалось отправить письмо. Попробуйте позже.';
+      errorBox.classList.remove('hidden');
+      button.disabled = false;
+      button.innerHTML = '<i class="fas fa-envelope"></i> Отправить ссылку';
+    }
   });
 }
 
+function showPasswordRecoveryModal() {
+  document.querySelector('.password-recovery-modal')?.remove();
+  const modal = document.createElement('div');
+  modal.className = 'modal-ov password-recovery-modal';
+  modal.innerHTML = `<div class="modal-box" style="max-width:400px;">
+    <div class="modal-hdr">
+      <h3><i class="fas fa-shield-alt"></i> Новый пароль</h3>
+    </div>
+    <p style="font-size:12px;color:var(--tx2);line-height:1.6;">Ссылка подтверждена. Придумайте новый пароль для аккаунта MY WAY.</p>
+    <div class="fgrp"><label for="recoveryPass1">Новый пароль</label><input class="finput wf" type="password" id="recoveryPass1" autocomplete="new-password" placeholder="Минимум 8 символов"/></div>
+    <div class="fgrp"><label for="recoveryPass2">Повторите пароль</label><input class="finput wf" type="password" id="recoveryPass2" autocomplete="new-password" placeholder="Повторите пароль"/></div>
+    <div id="recoveryError" class="auth-error hidden" style="margin-bottom:10px;"></div>
+    <button class="btn btn-primary wf" id="recoverySaveBtn"><i class="fas fa-check"></i> Сохранить пароль</button>
+  </div>`;
+  document.body.appendChild(modal);
+  const errorBox = modal.querySelector('#recoveryError');
+  const saveButton = modal.querySelector('#recoverySaveBtn');
+  saveButton.addEventListener('click', async () => {
+    const first = modal.querySelector('#recoveryPass1').value;
+    const second = modal.querySelector('#recoveryPass2').value;
+    const check = validatePass(first);
+    errorBox.classList.add('hidden');
+    if(!check.ok) {
+      errorBox.textContent = check.msg;
+      errorBox.classList.remove('hidden');
+      return;
+    }
+    if(first !== second) {
+      errorBox.textContent = 'Пароли не совпадают.';
+      errorBox.classList.remove('hidden');
+      return;
+    }
+    saveButton.disabled = true;
+    saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+    try {
+      await window.MYWAY_CLOUD.updatePassword(first);
+      modal.remove();
+      const success = document.getElementById('loginSuccess');
+      if(success) {
+        success.textContent = 'Пароль успешно изменён. Теперь войдите с новым паролем.';
+        success.classList.remove('hidden');
+      }
+      await window.MYWAY_CLOUD.signOut();
+      setSession(null);
+      setToken(null);
+      showAuth();
+    } catch(error) {
+      errorBox.textContent = error?.message || 'Не удалось обновить пароль. Запросите новую ссылку.';
+      errorBox.classList.remove('hidden');
+      saveButton.disabled = false;
+      saveButton.innerHTML = '<i class="fas fa-check"></i> Сохранить пароль';
+    }
+  });
+}
 function validatePass(p) {
   if(!p||p.length<8) return {ok:false, msg:'Минимум 8 символов'};
   if(!/[A-Z]/.test(p)) return {ok:false, msg:'Нужна хотя бы 1 заглавная буква (A-Z)'};
@@ -803,6 +814,13 @@ function initAuthUI() {
   document.getElementById('demoAccessBtn')?.addEventListener('click', enterDemoMode);
   loginForm.addEventListener('submit', e => { e.preventDefault(); doLogin(); });
   registerForm.addEventListener('submit', e => { e.preventDefault(); doRegister(); });
+
+  if(window.MYWAY_CLOUD?.isConfigured && !document.body.dataset.recoveryListenerBound) {
+    document.body.dataset.recoveryListenerBound = '1';
+    window.MYWAY_CLOUD.onAuthStateChange((event) => {
+      if(event === 'PASSWORD_RECOVERY') showPasswordRecoveryModal();
+    });
+  }
 
   document.getElementById('forgotPassLink')?.addEventListener('click', e => {
     e.preventDefault();
