@@ -1523,6 +1523,47 @@ function renderUniverseTab() {
   if(active&&goalMilestone!==null&&goalGap>0&&goalGap<=5) smartAlerts.push({kind:'good',label:ac.good,title:ac.goalTitle,text:ac.goalText});
   if(monthIncome>0&&monthBalance>=0&&smartAlerts.length===0) smartAlerts.push({kind:'good',label:ac.good,title:ac.positiveTitle,text:ac.positiveText});
   if(!monthTx.length) smartAlerts.push({kind:'insight',label:ac.insight,title:ac.recordsTitle,text:ac.recordsText});
+  const recommendation=(()=>{
+    const highBudget=budgetSignals.find(b=>b.pct>=80);
+    const topInsight=spendingInsights[0]||null;
+    const growth=topInsight&&topInsight.comparable&&topInsight.change>=30&&topInsight.amount-topInsight.previous>=3000?topInsight:null;
+    if(monthIncome>0&&monthBalance<0) return {
+      type:'priority',
+      title:lang==='kz'?'Алдымен айлық жоспарды тексер':lang==='en'?'Review this month’s plan first':'Сначала проверь план на месяц',
+      text:lang==='kz'?'Тіркелген шығындар кірістен '+fmtAmt(Math.abs(monthBalance))+' жоғары. Жаңа міндетті емес сатып алуларды кейінге қалдырып, алдағы төлемдерді қайта қарап шық.':lang==='en'?'Recorded expenses are '+fmtAmt(Math.abs(monthBalance))+' above income. Review upcoming payments and consider postponing non-essential purchases.':'Учтённые расходы выше доходов на '+fmtAmt(Math.abs(monthBalance))+'. Проверь предстоящие платежи и подумай, какие необязательные покупки можно отложить.',
+      action:lang==='kz'?'Төлемдер мен шығындарды тексер':lang==='en'?'Review payments and expenses':'Проверить платежи и расходы',tab:'transactions'
+    };
+    if(highBudget) return {
+      type:'budget',
+      title:lang==='kz'?'Бюджетке назар аудар: '+highBudget.category:lang==='en'?'Check this budget: '+highBudget.category:'Проверь бюджет: '+highBudget.category,
+      text:lang==='kz'?'Санат лимитінің '+highBudget.pct+'%-ы жұмсалды. Қалған сома: '+fmtAmt(highBudget.left)+'. Алдағы қажетті шығындарды ескеріп, лимитті қайта бағала.':lang==='en'?highBudget.pct+'% of this category limit has been used. '+fmtAmt(highBudget.left)+' remains. Check upcoming essentials before making more purchases.':'Уже использовано '+highBudget.pct+'% лимита этой категории. Осталось '+fmtAmt(highBudget.left)+'. Учти предстоящие необходимые расходы перед новыми покупками.',
+      action:lang==='kz'?'Бюджетті ашу':lang==='en'?'Open budget':'Открыть бюджет',tab:'budgets'
+    };
+    if(growth) return {
+      type:'trend',
+      title:lang==='kz'?'Шығынның өсуін тексер: '+growth.category:lang==='en'?'Review rising spending: '+growth.category:'Проверь рост расходов: '+growth.category,
+      text:lang==='kz'?'Осы санаттағы шығын салыстырмалы кезеңмен '+growth.change+'%-ға өсті. Соңғы операцияларды қарап, қайталанатын немесе жоспарланбаған төлемдерді анықта.':lang==='en'?'Spending in this category is up '+growth.change+'% versus the comparable period. Review recent transactions to identify recurring or unplanned costs.':'Расходы в этой категории выросли на '+growth.change+'% к сопоставимому периоду. Посмотри последние операции и проверь повторяющиеся или незапланированные траты.',
+      action:lang==='kz'?'Санат операцияларын қарау':lang==='en'?'Review transactions':'Посмотреть операции',tab:'transactions'
+    };
+    if(topInsight&&topInsight.share>=35) return {
+      type:'focus',
+      title:lang==='kz'?'Үлкен санатты бақыла: '+topInsight.category:lang==='en'?'Keep an eye on: '+topInsight.category:'Обрати внимание на категорию: '+topInsight.category,
+      text:lang==='kz'?'Бұл санат айлық шығынның '+topInsight.share+'%-ын құрайды. Бұл өздігінен мәселе емес: оның жоспарланған және маңызды шығын екенін тексер.':lang==='en'?'This category makes up '+topInsight.share+'% of monthly spending. That is not automatically a problem; check whether these costs are planned and important.':'На эту категорию приходится '+topInsight.share+'% расходов месяца. Это не обязательно проблема — проверь, все ли траты здесь запланированы и важны.',
+      action:lang==='kz'?'Операцияларды қарау':lang==='en'?'Review transactions':'Посмотреть операции',tab:'transactions'
+    };
+    if(!monthTx.length) return {
+      type:'start',
+      title:lang==='kz'?'Алғашқы операцияларды қос':lang==='en'?'Start with a few records':'Начни с нескольких операций',
+      text:lang==='kz'?'Кіріс пен шығысты енгіз. Сонда MY WAY жеке деректеріңе сүйеніп пайдалы кеңес бере алады.':lang==='en'?'Add income and expenses so MY WAY can build useful suggestions from your own records.':'Добавь доходы и расходы — тогда MY WAY сможет давать рекомендации на основе твоих данных.',
+      action:lang==='kz'?'Операцияларға өту':lang==='en'?'Open transactions':'Открыть операции',tab:'transactions'
+    };
+    return {
+      type:'steady',
+      title:lang==='kz'?'Жоспарды тұрақты бақыла':lang==='en'?'Keep your plan up to date':'Поддерживай план актуальным',
+      text:lang==='kz'?'Операцияларды үнемі енгізіп отыр. Деректер толық болған сайын санаттар мен бюджет бойынша кеңестер дәлірек болады.':lang==='en'?'Keep recording transactions. More complete records make category and budget insights more useful.':'Регулярно добавляй операции. Чем полнее записи, тем полезнее анализ категорий и бюджета.',
+      action:lang==='kz'?'Операцияларды ашу':lang==='en'?'Open transactions':'Открыть операции',tab:'transactions'
+    };
+  })();
   const copy={
     ru:{eyebrow:'MY WAY · YOUR FINANCIAL UNIVERSE',title:'Твоя вселенная решений',desc:'Каждая цель, привычка и полезное действие — часть твоего маршрута.',goal:'ЦЕЛЬ',habits:'ПРИВЫЧКИ',tasks:'ЗАДАЧИ',achievements:'ДОСТИЖЕНИЯ',activity:'ФИНАНСОВАЯ АКТИВНОСТЬ',habitProgress:'с прогрессом',nextMilestone:'До следующей вехи: ',empty:'Создай первую цель — и здесь загорится твоя первая звезда.',openGoal:'Открыть цели',goalProgress:'Прогресс главной цели',noGoal:'Главная звезда ещё не выбрана',explore:'Исследуй свои модули',goals:'Цели',routine:'Привычки',focus:'Задачи',dna:'Финансовый профиль',simulator:'Симулятор будущего',next:'Следующий шаг',nextText:'Выбери одну небольшую цель и двигайся к ней постепенно.',route:'ТВОЙ МАРШРУТ',planetGoal:'Главная цель',planetHabits:'Ежедневный ритм',planetTasks:'Фокус и действия',planetWisdom:'Финансовые знания',monthPulse:'ПУЛЬС МЕСЯЦА',monthDesc:'Твой финансовый итог за ',monthIncome:'Доходы',monthExpense:'Расходы',monthBalance:'Разница',monthTop:'Крупнейшая категория',noMonth:'Пока нет записей за этот месяц.',positive:'Доходы выше расходов — хороший запас.',negative:'Расходы выше доходов. Проверь план на остаток месяца.',noIncome:'Добавь доходы, чтобы увидеть норму сбережений.',topPrefix:'Больше всего расходов: '},
     kz:{eyebrow:'MY WAY · СЕНІҢ ҚАРЖЫ ӘЛЕМІҢ',title:'Сенің қаржылық әлемің',desc:'Әр мақсат, әдет және пайдалы әрекет — сенің жолыңның бір бөлігі.',goal:'МАҚСАТ',habits:'ӘДЕТТЕР',tasks:'ТАПСЫРМАЛАР',achievements:'ЖЕТІСТІКТЕР',activity:'ҚАРЖЫЛЫҚ БЕЛСЕНДІЛІК',habitProgress:'ілгерілеуде',nextMilestone:'Келесі белеске дейін: ',empty:'Алғашқы мақсатыңды құр — бірінші жұлдызың жанады.',openGoal:'Мақсаттарды ашу',goalProgress:'Басты мақсаттың барысы',noGoal:'Басты жұлдыз әлі таңдалмады',explore:'Модульдерді зертте',goals:'Мақсаттар',routine:'Әдеттер',focus:'Тапсырмалар',dna:'Қаржылық профиль',simulator:'Болашақ симуляторы',next:'Келесі қадам',nextText:'Бір шағын мақсат таңдап, оған біртіндеп жақында.',route:'СЕНІҢ ЖОЛЫҢ',planetGoal:'Басты мақсат',planetHabits:'Күнделікті ырғақ',planetTasks:'Назар мен әрекет',planetWisdom:'Қаржы білімі',monthPulse:'АЙ ҚАРҚЫНЫ',monthDesc:'Осы айдағы қаржылық қорытындың: ',monthIncome:'Кіріс',monthExpense:'Шығыс',monthBalance:'Айырма',monthTop:'Ең үлкен санат',noMonth:'Бұл айда әзірге жазбалар жоқ.',positive:'Кіріс шығыстан жоғары — жақсы нәтиже.',negative:'Шығыс кірістен жоғары. Қалған айдың жоспарын тексер.',noIncome:'Жинақ үлесін көру үшін кіріс қос.',topPrefix:'Ең көп шығын: '},
@@ -1598,6 +1639,12 @@ function renderUniverseTab() {
           </div>`).join(''):`<div class="spending-insights-empty">${lang==='kz'?'Санаттар бойынша талдау үшін шығындар қос.':lang==='en'?'Add expenses to see category-level insights.':'Добавь расходы, чтобы увидеть анализ по категориям.'}</div>`}
           <p>${lang==='kz'?'Салыстыру өткен айдың осы күндер аралығымен жасалады; жеткілікті дерек болмаса, өзгеріс көрсетілмейді.':lang==='en'?'Comparison uses the same elapsed days of last month; changes are hidden when there is not enough history.':'Сравнение идёт с теми же днями прошлого месяца; при недостатке истории изменение не показывается.'}</p>
         </div>
+        <section class="smart-recommendation smart-recommendation-${recommendation.type}">
+          <div class="smart-recommendation-label"><span>✦</span> ${lang==='kz'?'ЖЕКЕ ҰСЫНЫС':lang==='en'?'PERSONAL RECOMMENDATION':'ЛИЧНАЯ РЕКОМЕНДАЦИЯ'}</div>
+          <strong>${esc(recommendation.title)}</strong>
+          <p>${esc(recommendation.text)}</p>
+          <button type="button" data-smart-recommendation>${esc(recommendation.action)} <span>↗</span></button>
+        </section>
         <p class="universe-month-note">${monthBalance>=0?x.positive:x.negative}</p>
       `:`<div class="universe-month-empty">${x.noMonth}</div>`}
     </section>
@@ -1613,6 +1660,12 @@ function renderUniverseTab() {
         <button type="button" data-universe-tab="goals"><i class="fas fa-bullseye"></i><span>${x.goals}</span><i class="fas fa-arrow-up-right-from-square"></i></button>
       </div>
     </div>`;
+  document.querySelector('[data-smart-recommendation]')?.addEventListener('click',()=>{
+    const tab=recommendation.tab;
+    if(!TABS.some(item=>item.id===tab)) return;
+    TAB=tab;renderNav();renderHeader();renderActiveTab(tab);
+    document.getElementById('sidebar')?.classList.remove('open');
+  });
   document.querySelectorAll('[data-universe-tab]').forEach(btn=>btn.addEventListener('click',()=>{
     const tab=btn.dataset.universeTab;
     if(!TABS.some(item=>item.id===tab)) return;
