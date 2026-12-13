@@ -1455,6 +1455,21 @@ function renderUniverseTab() {
   const monthCats={};
   monthTx.filter(item=>item.type==='expense').forEach(item=>{const cat=String(item.category||'Other');monthCats[cat]=(monthCats[cat]||0)+(Number(item.amount)||0);});
   const topMonthCat=Object.entries(monthCats).sort((l,r)=>r[1]-l[1])[0]||null;
+  const insightToday=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  const elapsedDays=Math.max(1,Math.ceil((insightToday-monthStart)/86400000));
+  const prevPeriodEnd=new Date(prevStart.getFullYear(),prevStart.getMonth(),Math.min(elapsedDays,new Date(prevStart.getFullYear(),prevStart.getMonth()+1,0).getDate())+1);
+  const categoryPeriod={};
+  const previousCategoryPeriod={};
+  const dateValue=item=>{const n=Number(item.date);return Number.isFinite(n)&&n>0?n:new Date(item.date).getTime();};
+  datedTx.filter(item=>item.type==='expense'&&item._date>=monthStart&&item._date<insightToday).forEach(item=>{const key=String(item.category||'Other');categoryPeriod[key]=(categoryPeriod[key]||{amount:0,count:0});categoryPeriod[key].amount+=Number(item.amount)||0;categoryPeriod[key].count++;});
+  datedTx.filter(item=>item.type==='expense'&&item._date>=prevStart&&item._date<prevPeriodEnd).forEach(item=>{const key=String(item.category||'Other');previousCategoryPeriod[key]=(previousCategoryPeriod[key]||{amount:0,count:0});previousCategoryPeriod[key].amount+=Number(item.amount)||0;previousCategoryPeriod[key].count++;});
+  const spendingInsights=Object.entries(categoryPeriod).map(([category,current])=>{
+    const previous=previousCategoryPeriod[category];
+    const share=monthExpense>0?Math.round(current.amount/monthExpense*100):0;
+    const comparable=!!(previous&&previous.count>=2&&previous.amount>0);
+    const change=comparable?Math.round((current.amount/previous.amount-1)*100):null;
+    return {category,amount:current.amount,count:current.count,share,previous:previous?previous.amount:0,comparable,change};
+  }).sort((left,right)=>right.amount-left.amount).slice(0,3);
   const monthBalance=monthIncome-monthExpense;
   const monthRate=monthIncome>0?Math.round(monthBalance/monthIncome*100):null;
   const lang=LANG||'ru';
@@ -1574,6 +1589,14 @@ function renderUniverseTab() {
         <div class="universe-month-foot">
           <span>${topMonthCat?x.monthTop+': '+esc(topMonthCat[0])+' · '+fmtAmt(topMonthCat[1]):x.noMonth}</span>
           <span>${monthRate===null?x.noIncome:(lang==='kz'?'Жинақ үлесі':lang==='en'?'Savings rate':'Норма сбережений')+': '+monthRate+'%'}</span>
+        </div>
+        <div class="spending-insights">
+          <div class="spending-insights-head"><strong>${lang==='kz'?'Шығын құрылымы':lang==='en'?'Spending insights':'Структура расходов'}</strong><span>${lang==='kz'?'Үздік санаттар':lang==='en'?'TOP CATEGORIES':'ТОП-КАТЕГОРИИ'}</span></div>
+          ${spendingInsights.length?spendingInsights.map(item=>`<div class="spending-insight-row">
+            <div class="spending-insight-main"><div><strong>${esc(item.category)}</strong><small>${fmtAmt(item.amount)} · ${item.share}%</small></div><div class="spending-insight-track"><span style="width:${item.share}%"></span></div></div>
+            <div class="spending-insight-change ${item.comparable?(item.change>0?'up':item.change<0?'down':'same'):'neutral'}">${item.comparable?(item.change>0?'+':'')+item.change+'%':(lang==='kz'?'дерек аз':lang==='en'?'not enough data':'мало данных')}</div>
+          </div>`).join(''):`<div class="spending-insights-empty">${lang==='kz'?'Санаттар бойынша талдау үшін шығындар қос.':lang==='en'?'Add expenses to see category-level insights.':'Добавь расходы, чтобы увидеть анализ по категориям.'}</div>`}
+          <p>${lang==='kz'?'Салыстыру өткен айдың осы күндер аралығымен жасалады; жеткілікті дерек болмаса, өзгеріс көрсетілмейді.':lang==='en'?'Comparison uses the same elapsed days of last month; changes are hidden when there is not enough history.':'Сравнение идёт с теми же днями прошлого месяца; при недостатке истории изменение не показывается.'}</p>
         </div>
         <p class="universe-month-note">${monthBalance>=0?x.positive:x.negative}</p>
       `:`<div class="universe-month-empty">${x.noMonth}</div>`}
