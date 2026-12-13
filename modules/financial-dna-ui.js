@@ -1,40 +1,36 @@
-(function (root) {
-  'use strict';
-  const COPY = {
-    ru:{title:'Financial DNA',sub:'Объяснимый профиль финансовых привычек за последние 90 дней.',income:'Доходы',expenses:'Расходы',net:'Разница доходов и расходов',rate:'Доля остатка от дохода',quality:'Качество данных',count:'Операций учтено',days:'Активных дней',categories:'Структура расходов',empty:'Недостаточно данных для анализа. Добавь несколько операций и вернись сюда.',warning:'Это аналитика введённых данных, а не финансовая рекомендация. Проверь категории и полноту операций.',top:'Наибольшая категория расходов',overspend:'За выбранный период расходы превышают доходы.',low:'Остаток меньше 10% от дохода. Это наблюдение, а не оценка пользователя.',noIncome:'Доходы за период не указаны — долю накоплений рассчитать нельзя.',limited:'Ограниченная выборка',moderate:'Есть базовая выборка',insufficient:'Недостаточно данных'},
-    kz:{title:'Financial DNA',sub:'Соңғы 90 күндегі қаржылық әдеттердің түсіндірілетін профилі.',income:'Кірістер',expenses:'Шығыстар',net:'Кірістер мен шығыстар айырмасы',rate:'Кірістен қалған үлес',quality:'Деректер сапасы',count:'Ескерілген операциялар',days:'Белсенді күндер',categories:'Шығыстар құрылымы',empty:'Талдау үшін деректер жеткіліксіз. Бірнеше операция қосып, кейін қайта орал.',warning:'Бұл енгізілген деректердің талдауы, қаржылық кеңес емес. Санаттар мен операциялардың толықтығын тексер.',top:'Ең көп шығын санаты',overspend:'Таңдалған кезеңде шығыстар кірістерден асып кетті.',low:'Кірістің 10%-ынан аз бөлігі қалды. Бұл бақылау, пайдаланушыға баға емес.',noIncome:'Кезеңде кіріс көрсетілмеген — жинақ үлесін есептеу мүмкін емес.',limited:'Шектеулі деректер',moderate:'Бастапқы деректер бар',insufficient:'Деректер жеткіліксіз'},
-    en:{title:'Financial DNA',sub:'An explainable profile of financial patterns over the last 90 days.',income:'Income',expenses:'Expenses',net:'Income minus expenses',rate:'Share remaining from income',quality:'Data quality',count:'Transactions included',days:'Active days',categories:'Spending structure',empty:'There is not enough data to analyze yet. Add a few transactions and return here.',warning:'This analyzes entered data; it is not financial advice. Check category labels and transaction completeness.',top:'Largest spending category',overspend:'Expenses exceeded income in the selected period.',low:'Less than 10% of income remained. This is an observation, not a judgment.',noIncome:'No income was recorded in this period, so a savings share cannot be calculated.',limited:'Limited sample',moderate:'Basic sample available',insufficient:'Insufficient data'}
-  };
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function render(data, fmt, lang) {
-    const copy = COPY[lang] || COPY.ru;
-    const result = root.MYWAY_FINANCIAL_DNA_ENGINE.analyze(data.transactions || [], { days:90 });
-    const money = value => typeof fmt === 'function' ? fmt(value) : new Intl.NumberFormat('ru-RU').format(value) + ' ₸';
-    const quality = copy[result.dataQuality] || copy.insufficient;
-    const cards = [
-      [copy.income, money(result.income)], [copy.expenses, money(result.expenses)],
-      [copy.net, money(result.net)], [copy.rate, result.savingsRate === null ? '—' : (result.savingsRate*100).toFixed(1)+'%']
-    ];
-    const metrics = cards.map(([label,value]) => '<div class="card"><div class="clbl">'+esc(label)+'</div><div class="bal-amount" style="font-size:20px;margin-top:10px;">'+esc(value)+'</div></div>').join('');
-    const bars = result.categories.length ? result.categories.slice(0,6).map(item => {
-      const width = Math.max(2, Math.round(item.share*100));
-      return '<div style="margin:10px 0;"><div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;"><strong>'+esc(item.name)+'</strong><span>'+esc(money(item.amount))+' · '+Math.round(item.share*100)+'%</span></div><div style="height:7px;background:var(--bg4);border-radius:9px;margin-top:5px;overflow:hidden;"><div style="height:100%;width:'+width+'%;background:var(--acc2);border-radius:9px;"></div></div></div>';
-    }).join('') : '<p style="color:var(--tx2);font-size:12px;">'+esc(copy.empty)+'</p>';
-    const observations = result.observations.map(item => {
-      if(item.code==='spending-exceeds-income') return copy.overspend;
-      if(item.code==='low-surplus') return copy.low;
-      if(item.code==='no-data') return copy.empty;
-      if(item.code==='small-sample') return copy.limited;
-      if(item.code==='top-category') return copy.top+': '+item.category+' ('+Math.round(item.share*100)+'%).';
-      return '';
-    }).filter(Boolean);
-    document.getElementById('content').innerHTML =
-      '<section style="display:grid;gap:14px;">'+
-      '<div class="card"><div class="clbl"><i class="fas fa-fingerprint"></i> '+esc(copy.title)+'</div><h2 style="margin:8px 0;font-size:22px;">'+esc(copy.sub)+'</h2><div style="font-size:12px;color:var(--tx2);">'+esc(copy.quality)+': <strong>'+esc(quality)+'</strong> · '+esc(copy.count)+': '+result.transactionCount+' · '+esc(copy.days)+': '+result.activeDays+'</div></div>'+
-      '<div class="grid2">'+metrics+'</div>'+
-      '<div class="grid2"><div class="card"><div class="clbl">'+esc(copy.categories)+'</div>'+bars+'</div><div class="card"><div class="clbl">'+esc(copy.top)+'</div>'+(observations.length?'<ul style="padding-left:18px;line-height:1.8;font-size:13px;">'+observations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p style="font-size:12px;color:var(--tx2);">'+esc(copy.empty)+'</p>')+'<p style="margin-top:14px;font-size:11px;color:var(--tx2);">'+esc(copy.warning)+'</p></div></div></section>';
-  }
-  const api = { render };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  if (root) root.MYWAY_FINANCIAL_DNA = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+(function(root){
+'use strict';
+const COPY={
+ru:{title:'Financial DNA 2.0',sub:'Твой финансовый профиль по реальным операциям за последние 90 дней.',income:'Доходы',expenses:'Расходы',net:'Разница',rate:'Остаток от дохода',quality:'Качество данных',count:'Операций',days:'Активных дней',categories:'Структура расходов',empty:'Пока недостаточно данных. Добавь операции и вернись сюда.',warning:'Это аналитика записанных операций, а не оценка личности или финансовая рекомендация. Неполные данные могут изменить выводы.',top:'Крупнейшая категория',overspend:'За период расходы превысили доходы.',low:'Остаток составил менее 10% дохода. Это наблюдение, не оценка.',noIncome:'Доходы не записаны — долю накоплений рассчитать нельзя.',limited:'Ограниченная выборка',moderate:'Базовая выборка доступна',insufficient:'Недостаточно данных',patterns:'Твои финансовые паттерны',activity:'Регулярность записей',activityHigh:'Операции записывались часто',activityMid:'Операции записывались периодически',activityLow:'Пока мало дней с записями',savings:'Баланс доходов и расходов',saveHigh:'Остаток выше 20% дохода',saveMid:'Остаток от 10% до 20%',saveLow:'Остаток меньше 10%',saveNegative:'Расходы превысили доходы',saveUnknown:'Недостаточно данных о доходах',concentration:'Концентрация расходов',conHigh:'Одна категория занимает половину или больше расходов',conMid:'Заметная доля приходится на одну категорию',conLow:'Расходы распределены между категориями',conUnknown:'Пока нет данных о категориях',repeat:'Категории с 3+ операциями',coverage:'Плотность данных',next:'Как улучшить точность профиля',nextText:'Записывай доходы и расходы регулярно и выбирай понятные категории. Профиль обновится автоматически.',noTop:'Нет данных о расходах',explain:'Профиль описывает только то, что было внесено в приложение. Он не знает о наличных и незаписанных операциях.'},
+kz:{title:'Financial DNA 2.0',sub:'Соңғы 90 күндегі нақты операциялар негізіндегі қаржылық профиль.',income:'Кірістер',expenses:'Шығыстар',net:'Айырма',rate:'Кірістен қалған үлес',quality:'Деректер сапасы',count:'Операциялар',days:'Белсенді күндер',categories:'Шығын құрылымы',empty:'Деректер жеткіліксіз. Операциялар қосып, кейін қайта орал.',warning:'Бұл енгізілген операцияларды талдау ғана, тұлғаға баға немесе қаржылық кеңес емес.',top:'Ең үлкен санат',overspend:'Кезеңде шығыстар кірістерден асты.',low:'Кірістің 10%-ынан азы қалды. Бұл тек бақылау.',noIncome:'Кіріс жазылмаған — жинақ үлесін есептеу мүмкін емес.',limited:'Деректер шектеулі',moderate:'Бастапқы деректер бар',insufficient:'Деректер жеткіліксіз',patterns:'Қаржылық әдеттерің',activity:'Жазба тұрақтылығы',activityHigh:'Операциялар жиі жазылған',activityMid:'Операциялар ара-тұра жазылған',activityLow:'Әзірге жазба күндері аз',savings:'Кіріс пен шығыс балансы',saveHigh:'Кірістің 20%-ынан көбі қалды',saveMid:'10%-дан 20%-ға дейін қалды',saveLow:'10%-дан аз қалды',saveNegative:'Шығыстар кірістен асты',saveUnknown:'Кіріс деректері жеткіліксіз',concentration:'Шығындардың шоғырлануы',conHigh:'Бір санат шығынның жартысын немесе көбін алады',conMid:'Бір санаттың үлесі айтарлықтай',conLow:'Шығындар бірнеше санатқа бөлінген',conUnknown:'Санат деректері әзірге жоқ',repeat:'3+ операциясы бар санаттар',coverage:'Деректер тығыздығы',next:'Профиль дәлдігін жақсарту',nextText:'Кіріс пен шығысты тұрақты жазып, түсінікті санаттарды таңда. Профиль автоматты жаңарады.',noTop:'Шығын деректері жоқ',explain:'Профиль тек қолданбаға енгізілген деректерді сипаттайды.'},
+en:{title:'Financial DNA 2.0',sub:'A financial profile based on recorded activity over the last 90 days.',income:'Income',expenses:'Expenses',net:'Net difference',rate:'Share remaining',quality:'Data quality',count:'Transactions',days:'Active days',categories:'Spending structure',empty:'Not enough data yet. Add transactions and come back.',warning:'This describes recorded activity, not your personality or a financial recommendation. Incomplete records can change the findings.',top:'Largest category',overspend:'Expenses exceeded income during this period.',low:'Less than 10% of income remained. This is an observation, not a judgment.',noIncome:'No income recorded, so a savings share cannot be calculated.',limited:'Limited sample',moderate:'Basic sample available',insufficient:'Insufficient data',patterns:'Your financial patterns',activity:'Recording consistency',activityHigh:'Transactions were recorded frequently',activityMid:'Transactions were recorded periodically',activityLow:'Few days currently have records',savings:'Income and expense balance',saveHigh:'More than 20% of income remained',saveMid:'10% to 20% remained',saveLow:'Less than 10% remained',saveNegative:'Expenses exceeded income',saveUnknown:'Not enough income data',concentration:'Spending concentration',conHigh:'One category accounts for at least half of spending',conMid:'One category has a notable share',conLow:'Spending is spread across categories',conUnknown:'No category data yet',repeat:'Categories with 3+ transactions',coverage:'Data coverage',next:'Improve profile accuracy',nextText:'Record income and expenses regularly and use clear categories. The profile updates automatically.',noTop:'No spending data',explain:'This profile describes only what was entered in the app; it cannot see cash or unrecorded activity.'}
+};
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(data,fmt,lang){
+ const c=COPY[lang]||COPY.ru;
+ const r=root.MYWAY_FINANCIAL_DNA_ENGINE.analyze(data.transactions||[],{days:90});
+ const money=v=>typeof fmt==='function'?fmt(v):new Intl.NumberFormat('ru-RU').format(v)+' ₸';
+ const quality=c[r.dataQuality]||c.insufficient;
+ const metrics=[[c.income,money(r.income)],[c.expenses,money(r.expenses)],[c.net,money(r.net)],[c.rate,r.savingsRate===null?'—':(r.savingsRate*100).toFixed(1)+'%']];
+ const cards=metrics.map(([label,value])=>'<div class="card"><div class="clbl">'+esc(label)+'</div><div class="bal-amount" style="font-size:20px;margin-top:10px;">'+esc(value)+'</div></div>').join('');
+ const bars=r.categories.length?r.categories.slice(0,6).map(item=>'<div class="dna-category"><div><strong>'+esc(item.name)+'</strong><span>'+esc(money(item.amount))+' · '+Math.round(item.share*100)+'%</span></div><div class="dna-track"><i style="width:'+Math.max(2,Math.round(item.share*100))+'%"></i></div></div>').join(''):'<p class="dna-empty">'+esc(c.noTop)+'</p>';
+ const p=r.patterns;
+ const activity=p.activity==='frequent'?c.activityHigh:p.activity==='occasional'?c.activityMid:c.activityLow;
+ const savings=p.savings==='strong-surplus'?c.saveHigh:p.savings==='positive-surplus'?c.saveMid:p.savings==='thin-surplus'?c.saveLow:p.savings==='negative-balance'?c.saveNegative:c.saveUnknown;
+ const concentration=p.concentration==='high'?c.conHigh:p.concentration==='moderate'?c.conMid:p.concentration==='distributed'?c.conLow:c.conUnknown;
+ const patternRows=[[c.activity,activity,r.activeDays+'/'+r.periodDays+' '+(lang==='en'?'days':lang==='kz'?'күн':'дн.')],[c.savings,savings,r.savingsRate===null?'—':(r.savingsRate*100).toFixed(1)+'%'],[c.concentration,concentration,r.categories[0]?Math.round(r.categories[0].share*100)+'%':'—'],[c.repeat,String(p.repeatCategories)]];
+ const patternHtml=patternRows.map(([label,value,meta])=>'<article class="dna-pattern"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><span>'+esc(meta)+'</span></article>').join('');
+ const observations=[];
+ if(r.observations.some(x=>x.code==='spending-exceeds-income'))observations.push(c.overspend);
+ if(r.observations.some(x=>x.code==='low-surplus'))observations.push(c.low);
+ if(r.categories[0])observations.push(c.top+': '+r.categories[0].name+' ('+Math.round(r.categories[0].share*100)+'%).');
+ const confidence=Math.round(r.coverage*100);
+ document.getElementById('content').innerHTML='<section class="dna-v2">'+
+ '<div class="card dna-hero"><div class="decision-engine-kicker">✦ MY WAY · PERSONAL FINANCIAL PROFILE</div><h2>'+esc(c.title)+'</h2><p>'+esc(c.sub)+'</p><div class="dna-quality">'+esc(c.quality)+': <strong>'+esc(quality)+'</strong><span>'+r.transactionCount+' '+esc(c.count.toLowerCase())+'</span></div></div>'+
+ '<div class="grid2">'+cards+'</div>'+
+ '<div class="card dna-panel"><div class="clbl">'+esc(c.patterns)+'</div><div class="dna-pattern-grid">'+patternHtml+'</div><div class="dna-coverage"><span>'+esc(c.coverage)+'</span><strong>'+confidence+'%</strong><div class="dna-track"><i style="width:'+confidence+'%"></i></div></div></div>'+
+ '<div class="grid2"><div class="card dna-panel"><div class="clbl">'+esc(c.categories)+'</div>'+bars+'</div><div class="card dna-panel"><div class="clbl">'+esc(c.top)+'</div>'+(observations.length?'<ul class="dna-observations">'+observations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="dna-empty">'+esc(c.empty)+'</p>')+'<p class="dna-note">'+esc(c.warning)+'</p></div></div>'+
+ '<div class="card dna-next"><div class="clbl">'+esc(c.next)+'</div><p>'+esc(c.nextText)+'</p><small>'+esc(c.explain)+'</small></div></section>';
+}
+const api={render};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.MYWAY_FINANCIAL_DNA=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
