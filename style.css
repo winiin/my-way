@@ -1542,3 +1542,24 @@ body{
 @media(max-width:900px){.notification-panel{right:-44px}}
 @media(max-width:600px){.notification-btn{width:31px;height:31px}.notification-panel{right:-42px;top:calc(100% + 9px);width:min(340px,calc(100vw - 18px))}.notification-panel-head{padding:13px}.notification-item{padding:10px 6px}}
 [data-theme="light"] .notification-panel{box-shadow:0 18px 50px rgba(45,38,78,.16)}
+
+
+/* Personal spending insights */
+.spending-insights{margin-top:16px;padding:14px 15px;border:1px solid var(--brd);border-radius:14px;background:linear-gradient(135deg,rgba(139,92,246,.055),rgba(34,199,214,.035))}
+.spending-insights-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.spending-insights-head strong{font:700 12px 'Space Grotesk',sans-serif;color:var(--tx)}
+.spending-insights-head>span{font-size:8px;letter-spacing:.12em;color:var(--tx3);font-weight:800}
+.spending-insight-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--brd)}
+.spending-insight-main{min-width:0}
+.spending-insight-main>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
+.spending-insight-main strong{font-size:11px;overflow-wrap:anywhere}
+.spending-insight-main small{font-size:10px;color:var(--tx2);white-space:nowrap}
+.spending-insight-track{height:5px;border-radius:20px;background:var(--bg4);overflow:hidden}
+.spending-insight-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.spending-insight-change{min-width:68px;text-align:right;font-size:10px;font-weight:750}
+.spending-insight-change.up{color:var(--red)}
+.spending-insight-change.down{color:var(--green)}
+.spending-insight-change.same,.spending-insight-change.neutral{color:var(--tx3)}
+.spending-insights>p,.spending-insights-empty{margin:10px 0 0;color:var(--tx3);font-size:9px;line-height:1.5}
+@media(max-width:600px){.spending-insights{padding:12px}.spending-insight-row{gap:7px}.spending-insight-change{min-width:58px;font-size:9px}}
+[data-theme="light"] .spending-insights{background:linear-gradient(135deg,rgba(139,92,246,.035),rgba(34,199,214,.025))}
