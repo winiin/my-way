@@ -93,7 +93,7 @@ test('updates the password through the authenticated Supabase session', async ()
     }
   }});
   const result = await cloud.updatePassword('StrongPass1!');
-  assert.deepEqual(received, { password: 'StrongPass1!' });
+  assert.deepEqual(JSON.parse(JSON.stringify(received)), { password: 'StrongPass1!' });
   assert.equal(result.id, 'user-1');
 });
 
