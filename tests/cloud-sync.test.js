@@ -67,3 +67,45 @@ test('upserts cloud data for the supplied user id', async () => {
   assert.deepEqual(JSON.parse(JSON.stringify(received.row.data)), payload);
   assert.deepEqual(JSON.parse(JSON.stringify(received.options)), { onConflict: 'user_id' });
 });
+
+test('requests a Supabase password recovery email with the requested redirect', async () => {
+  let received = null;
+  const cloud = loadAdapter({ auth: {
+    async resetPasswordForEmail(email, options) {
+      received = { email, options };
+      return { error: null };
+    }
+  }});
+  await cloud.requestPasswordReset('person@example.com', 'https://example.com/');
+  assert.deepEqual(received, {
+    email: 'person@example.com',
+    options: { redirectTo: 'https://example.com/' }
+  });
+});
+
+test('updates the password through the authenticated Supabase session', async () => {
+  let received = null;
+  const user = { id: 'user-1' };
+  const cloud = loadAdapter({ auth: {
+    async updateUser(payload) {
+      received = payload;
+      return { data: { user }, error: null };
+    }
+  }});
+  const result = await cloud.updatePassword('StrongPass1!');
+  assert.deepEqual(received, { password: 'StrongPass1!' });
+  assert.equal(result.id, 'user-1');
+});
+
+test('exposes Supabase auth-state subscription for recovery-link events', () => {
+  let handler = null;
+  const subscription = { unsubscribe() {} };
+  const cloud = loadAdapter({ auth: {
+    onAuthStateChange(callback) {
+      handler = callback;
+      return { data: { subscription }, error: null };
+    }
+  }});
+  assert.equal(cloud.onAuthStateChange(() => {}), subscription);
+  assert.equal(typeof handler, 'function');
+});
