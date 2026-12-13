@@ -2076,6 +2076,7 @@ function renderActiveTab(tab) {
     credits:renderCreditsTab,
     financialDNA:()=>window.MYWAY_FINANCIAL_DNA?.render(DATA,fmtAmt,LANG),
     mywayScore:()=>window.MYWAY_SCORE?.render(DATA,fmtAmt,LANG),
+    personalRoadmap:()=>window.MYWAY_ROADMAP?.render(DATA,fmtAmt,LANG),
     futureSimulator:()=>window.MYWAY_FUTURE_SIMULATOR?.render(LANG),
     habits:()=>window.MYWAY_GUEST_TABS?.habits?.(),
     tasks:()=>window.MYWAY_GUEST_TABS?.tasks?.(),
