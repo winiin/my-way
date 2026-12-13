@@ -24,12 +24,28 @@
       password,
       options: {
         data: { full_name: name },
-        // Return email-confirmation links to this deployed MY WAY origin.
         emailRedirectTo: window.location.origin + window.location.pathname
       }
     });
     if (error) throw error;
     return { user: data.user, session: data.session };
+  }
+
+  async function requestPasswordReset(email, redirectTo) {
+    const { error } = await required().auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+  }
+
+  async function updatePassword(password) {
+    const { data, error } = await required().auth.updateUser({ password });
+    if (error) throw error;
+    return data.user || null;
+  }
+
+  function onAuthStateChange(callback) {
+    const { data, error } = required().auth.onAuthStateChange(callback);
+    if (error) throw error;
+    return data?.subscription || null;
   }
 
   async function signOut() {
@@ -63,6 +79,9 @@
     getUser,
     signIn,
     signUp,
+    requestPasswordReset,
+    updatePassword,
+    onAuthStateChange,
     signOut,
     loadData,
     saveData
