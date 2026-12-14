@@ -1918,6 +1918,40 @@ function initTabNavigation() {
 }
 
 
+function getMobileModuleGroups() {
+  const groups = [
+    { id:'overview', labels:{ru:'Обзор',kz:'Шолу',en:'Overview'}, tabs:['dashboard','universe'] },
+    { id:'money', labels:{ru:'Деньги',kz:'Қаржы',en:'Money'}, tabs:['transactions','cards','deposits','subscriptions','budgets','credits','import'] },
+    { id:'analysis', labels:{ru:'Аналитика',kz:'Талдау',en:'Analytics'}, tabs:['stats','financialDNA','mywayScore'] },
+    { id:'planning', labels:{ru:'Планы и цели',kz:'Жоспарлар мен мақсаттар',en:'Plans & goals'}, tabs:['personalRoadmap','lifePlanner','futureSimulator','goals','habits','tasks'] },
+    { id:'growth', labels:{ru:'Обучение и развитие',kz:'Оқу және даму',en:'Learning & growth'}, tabs:['learning','tips','gamification','games','shop'] },
+    { id:'assistant', labels:{ru:'Помощник',kz:'Көмекші',en:'Assistant'}, tabs:['ai'] }
+  ];
+  return groups.map(group => ({...group, items:group.tabs.map(id=>TABS.find(item=>item.id===id)).filter(Boolean)}));
+}
+function renderMobileModuleGroups(query='') {
+  const panel=document.getElementById('mobileModulesPanel');
+  if(!panel)return;
+  const q=String(query).trim().toLocaleLowerCase();
+  const groups=getMobileModuleGroups();
+  const current=TABS.find(item=>item.id===TAB);
+  const currentLabel=current?tn('nav',current.id):'';
+  const currentText=LANG==='kz'?'Қазір ашық':LANG==='en'?'Currently open':'Сейчас открыт';
+  const noResults=LANG==='kz'?'Бөлім табылмады':LANG==='en'?'No sections found':'Ничего не найдено';
+  const html=groups.map(group=>{
+    const items=group.items.filter(item=>!q||tn('nav',item.id).toLocaleLowerCase().includes(q)||group.labels[LANG].toLocaleLowerCase().includes(q));
+    if(!items.length)return '';
+    const isCurrent=items.some(item=>item.id===TAB);
+    return '<section class="mobile-module-group"><h3>'+group.labels[LANG]+'</h3><div class="mobile-module-group-items">'+items.map(item=>{
+      const active=item.id===TAB;
+      return '<button type="button" class="mobile-module-item '+(active?'active':'')+'" data-mobile-module-tab="'+item.id+'" '+(active?'aria-current="page"':'')+'><i class="fas '+item.icon+'"></i><span>'+esc(tn('nav',item.id))+'</span>'+(active?'<small>'+currentText+'</small>':'')+'<i class="fas fa-chevron-right mobile-module-arrow"></i></button>';
+    }).join('')+'</div></section>';
+  }).join('');
+  const list=panel.querySelector('.mobile-modules-list');
+  if(list)list.innerHTML=html||'<div class="mobile-modules-empty">'+noResults+'</div>';
+  const currentNode=panel.querySelector('.mobile-modules-current');
+  if(currentNode)currentNode.textContent=currentLabel;
+}
 function openMobileModules() {
   let panel = document.getElementById('mobileModulesPanel');
   if (!panel) {
@@ -1928,10 +1962,13 @@ function openMobileModules() {
     panel.setAttribute('aria-modal', 'true');
     document.body.appendChild(panel);
   }
-  const items = TABS.map(({id, icon}) => '<button type="button" class="mobile-module-item" data-mobile-module-tab="' + id + '"><i class="fas ' + icon + '"></i><span>' + esc(tn('nav', id)) + '</span><i class="fas fa-chevron-right mobile-module-arrow"></i></button>').join('');
-  const title = LANG === 'kz' ? 'Барлық бөлімдер' : LANG === 'en' ? 'All modules' : 'Все разделы';
+  const title = LANG === 'kz' ? 'Барлық бөлімдер' : LANG === 'en' ? 'All sections' : 'Все разделы';
   const close = LANG === 'kz' ? 'Жабу' : LANG === 'en' ? 'Close' : 'Закрыть';
-  panel.innerHTML = '<div class="mobile-modules-head"><strong>' + title + '</strong><button type="button" class="mobile-modules-close" data-mobile-modules-close aria-label="' + close + '">×</button></div><div class="mobile-modules-list">' + items + '</div>';
+  const search = LANG === 'kz' ? 'Бөлімді іздеу' : LANG === 'en' ? 'Search sections' : 'Поиск раздела';
+  const now = LANG === 'kz' ? 'Қазір ашық' : LANG === 'en' ? 'Currently open' : 'Сейчас открыт';
+  panel.innerHTML = '<div class="mobile-modules-head"><div><strong>' + title + '</strong><div class="mobile-modules-current-label">'+now+': <b class="mobile-modules-current"></b></div></div><button type="button" class="mobile-modules-close" data-mobile-modules-close aria-label="' + close + '">×</button></div><label class="mobile-modules-search"><i class="fas fa-search"></i><input type="search" id="mobileModulesSearch" placeholder="'+search+'" autocomplete="off"></label><div class="mobile-modules-list"></div>';
+  renderMobileModuleGroups('');
+  panel.querySelector('#mobileModulesSearch')?.addEventListener('input',event=>renderMobileModuleGroups(event.target.value));
   panel.classList.add('open');
   document.body.classList.add('mobile-modules-open');
 }
