@@ -270,9 +270,17 @@
   }
   function startQuiz() {
     const level=difficultyLevels[selectedDifficulty-1];
-    const random=seededRandom(dailySeed("quiz:"+selectedDifficulty));
     const bank=quizBanks[selectedDifficulty-1];
-    const questions=shuffled(bank,random).slice(0,level.questions).map(q=>{
+    const historyKey="mw_quiz_seen_"+selectedDifficulty+"_"+(getSession()||"guest");
+    let seen=[];
+    try{seen=JSON.parse(localStorage.getItem(historyKey)||"[]");}catch(_){seen=[];}
+    const unseen=bank.filter(q=>!seen.includes(q[0]));
+    const pool=unseen.length>=level.questions?unseen:bank;
+    const runSeed=(dailySeed("quiz:"+selectedDifficulty)^Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;
+    const random=seededRandom(runSeed);
+    const selected=shuffled(pool,random).slice(0,level.questions);
+    try{localStorage.setItem(historyKey,JSON.stringify(selected.map(q=>q[0])));}catch(_){}
+    const questions=selected.map(q=>{
       const order=shuffled(q[1].map((answer,index)=>({answer:answer,index:index})),random);
       return [q[0],order.map(x=>x.answer),order.findIndex(x=>x.index===q[2])];
     });
