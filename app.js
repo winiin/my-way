@@ -4045,7 +4045,7 @@ function scheduleMyWayAIUnload() {
     } catch (error) {
       console.warn('[MY WAY AI unload]', error);
     }
-  }, 60000);
+  }, 900000); // Keep the local model warm between questions; unload only after 15 minutes idle.
 }
 
 function setMyWayAIStatus(message) {
