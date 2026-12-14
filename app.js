@@ -585,6 +585,9 @@ function saveData() {
 
 async function loadData() {
   if(!CUR_USER) return;
+  // AI history is scoped to the account whose data is about to load.
+  _memoryLoaded=false;
+  _hist=[];
   // Always start from a clean schema so a second account can never inherit
   // the previous account's in-memory data when its cache is empty.
   DATA = defaultData();
@@ -3847,6 +3850,7 @@ function renderAITab() {
     </div>`;
 
   runAnalysis(); loadTips();
+  loadAIMemory().then(renderAIHistory);
   document.getElementById('refreshAI').addEventListener('click',runAnalysis);
   const doSend=()=>{
     const inp=document.getElementById('aiTabInp'); const msg=inp.value.trim(); if(!msg) return;
@@ -4125,6 +4129,7 @@ async function sendAI(userMsg, container) {
     await loadAIMemory();
     const previousHistory=_hist.slice(-6);
     _hist.push({role:'user',content:userMsg});
+    await saveAIMemory();
     const context = buildCtx();
     const system = [
       'Ты — MY WAY, персональный финансовый помощник и наставник пользователя.',
