@@ -3891,12 +3891,21 @@ function buildCtx() {
 // Never collect or persist provider API keys in browser storage.
 async function aiCall(systemPrompt, userMsg, maxTokens=500) {
   if(!API_BASE || !getToken()) throw new Error(t('aiUnavailable'));
-  const data = await apiFetch('/ai', {
-    method:'POST',
-    body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
-  });
-  if(data.error) throw new Error(data.error.message || 'AI service error');
-  return data.content?.[0]?.text || '';
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),20000);
+  try{
+    const data = await apiFetch('/ai', {
+      method:'POST',
+      signal:controller.signal,
+      body:JSON.stringify({system:systemPrompt,messages:[{role:'user',content:userMsg}],max_tokens:maxTokens})
+    });
+    if(data.error) throw new Error(data.error.message || 'AI service error');
+    const answer=String(data.content?.[0]?.text||'').trim();
+    if(!answer) throw new Error('AI вернул пустой ответ');
+    return answer;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function runAnalysis() {
