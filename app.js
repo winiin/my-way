@@ -4439,8 +4439,9 @@ function renderImportTab() {
       if(!fullText.trim())throw new Error('В PDF нет текстового слоя. Похоже, это скан/фото квитанции. Автоматическое распознавание сканов пока не поддерживается.');
       // Parse transactions locally — no API needed
       importedTxs = parseBankStatement(fullText);
-      if (!importedTxs.length) throw new Error('Транзакции не найдены. Возможно, PDF состоит из сканов или формат выписки пока не поддерживается.');
+      if (!importedTxs.length) throw new Error('Не нашёл в PDF понятных операций или строки «Итого». Проверь, что загружена выписка/квитанция с текстом, а не фото внутри PDF.');
 
+      importedTxs.sort((a,b)=>(Number(a.date)||0)-(Number(b.date)||0));
       const seen = new Set((DATA.transactions || []).map(transactionFingerprint));
       importedTxs = importedTxs.filter(tx => {
         const key = transactionFingerprint(tx);
@@ -4485,11 +4486,10 @@ function renderImportTab() {
 
       const plist = document.getElementById('previewList');
       plist.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--tx3);margin-bottom:8px;">ОПЕРАЦИИ (первые 10 из ${importedTxs.length}):</div>` +
-        importedTxs.slice(0,10).map(tx => `<div class="tx-item">
+        importedTxs.slice(0,10).map(tx => `<div class="tx-item import-tx-row">
           <div class="tx-l">
             <div class="tx-ic ${tx.type}"><i class="fas fa-${tx.type==='income'?'arrow-down':'arrow-up'}"></i></div>
-            <span class="tx-txt">${esc(tx.text)}</span>
-            <span class="tx-cat">${esc(tx.category)}</span>
+            <div class="import-tx-meta"><span class="tx-txt">${esc(tx.text)}</span><small>${new Date(tx.date).toLocaleDateString('ru-RU')} · ${esc(tx.category)}</small></div>
           </div>
           <div class="tx-amt ${tx.type}">${tx.type==='income'?'+':'-'}${fmtAmt(tx.amount)}</div>
         </div>`).join('') +
