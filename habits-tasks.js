@@ -231,18 +231,19 @@
   }
   function recordGame(name, gameKey, mistakes, total) {
     const day = today();
-    if (DATA.guestGameResults.some(r => r.gameKey === gameKey && r.day === day)) {
-      if (typeof notify === "function") notify("Награда за эту игру уже получена сегодня. Можно пройти новый вариант ради практики!","info");
-      return;
+    const level = difficultyLevels[selectedDifficulty-1];
+    const rewardKey = gameKey + ":" + level.id;
+    if (DATA.guestGameResults.some(r => r.rewardKey === rewardKey && r.day === day)) {
+      if (typeof notify === "function") notify("За эту игру на уровне «"+level.name+"» награда уже получена сегодня. Попробуй другой уровень или другую игру!","info");
+      return false;
     }
-    const level=difficultyLevels[selectedDifficulty-1];
-    const errors=Math.max(0,Number(mistakes)||0);
-    const stars=Math.max(0,level.stars-errors);
-    const xp=Math.max(5,30-(errors*3)+(selectedDifficulty-1)*3);
-    DATA.guestGameResults.push({name:name,gameKey:gameKey,day:day,xp:xp,coins:stars,stars:stars,mistakes:errors,difficulty:level.name,date:Date.now()});
-    DATA.guestGameResults=DATA.guestGameResults.slice(-40);
+    const errors = Math.max(0,Number(mistakes)||0);
+    const stars = Math.max(1,level.stars-errors);
+    const xp = Math.max(5,30-(errors*3)+(selectedDifficulty-1)*3);
+    DATA.guestGameResults.push({name:name,gameKey:gameKey,rewardKey:rewardKey,day:day,xp:xp,coins:stars,stars:stars,mistakes:errors,difficulty:level.name,date:Date.now()});
+    DATA.guestGameResults = DATA.guestGameResults.slice(-80);
     reward(xp,stars,"Игра завершена · "+level.name+" · ошибок: "+errors);
-    // Do not rebuild the game screen here: keeping the current form mounted prevents UI flicker.
+    return true;
   }
   function showGameFeedback(title, rows) {
     const area=document.getElementById("gfGameArea");
