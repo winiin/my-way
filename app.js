@@ -3950,23 +3950,50 @@ let _memoryLoaded=false;
 
 async function loadAIMemory() {
   if(_memoryLoaded) return;
+  let loaded=false;
   if(getToken() && API_BASE) {
     try {
       const data=await apiFetch('/assistant/memory');
-      _hist=Array.isArray(data.history)?data.history.slice(-40):[];
-      _memoryLoaded=true;
-      return;
-    } catch (_) { /* Fall back to this browser if cloud memory is unavailable. */ }
+      if(Array.isArray(data.history)){_hist=data.history.slice(-80);loaded=true;}
+    } catch (_) { /* Use the account data fallback below. */ }
   }
-  try { _hist=JSON.parse(localStorage.getItem('mw_ai_memory_'+(getSession()||'guest'))||'[]').slice(-40); } catch (_) { _hist=[]; }
+  if(!loaded && Array.isArray(DATA?.aiChatHistory)) _hist=DATA.aiChatHistory.slice(-80);
+  if(!loaded && !_hist.length) {
+    try { _hist=JSON.parse(localStorage.getItem('mw_ai_memory_'+(getSession()||'guest'))||'[]').slice(-80); } catch (_) { _hist=[]; }
+  }
   _memoryLoaded=true;
+  renderAIHistory();
+}
+
+function renderAIHistory() {
+  const containers=[document.getElementById('aiMessages'),document.getElementById('aiTabMsgs')].filter(Boolean);
+  containers.forEach(container=>{
+    container.innerHTML='';
+    if(!_hist.length){
+      const d=document.createElement('div');d.className='ai-msg ai-msg-bot';
+      const b=document.createElement('div');b.className='ai-msg-bubble';b.textContent=t('aiGreet');
+      d.appendChild(b);container.appendChild(d);
+    }else{
+      _hist.slice(-40).forEach(item=>{
+        const d=document.createElement('div');d.className='ai-msg ai-msg-'+(item.role==='user'?'user':'bot');
+        const b=document.createElement('div');b.className='ai-msg-bubble';b.textContent=String(item.content||'');
+        d.appendChild(b);container.appendChild(d);
+      });
+    }
+    container.scrollTop=container.scrollHeight;
+  });
 }
 
 async function saveAIMemory() {
-  try { localStorage.setItem('mw_ai_memory_'+(getSession()||'guest'),JSON.stringify(_hist.slice(-40))); } catch (_) {}
+  _hist=_hist.slice(-80);
+  try { localStorage.setItem('mw_ai_memory_'+(getSession()||'guest'),JSON.stringify(_hist)); } catch (_) {}
+  if(DATA && CUR_USER){
+    DATA.aiChatHistory=_hist.slice(-80);
+    saveData();
+  }
   if(!getToken() || !API_BASE) return;
-  try { await apiFetch('/assistant/memory',{method:'PUT',body:JSON.stringify({history:_hist.slice(-40)})}); }
-  catch (_) { /* Do not interrupt chat when cloud memory sync is unavailable. */ }
+  try { await apiFetch('/assistant/memory',{method:'PUT',body:JSON.stringify({history:_hist})}); }
+  catch (_) { /* Account DATA and local cache remain the durable fallback. */ }
 }
 
 async function clearAIMemory() {
@@ -4086,7 +4113,8 @@ async function getMyWayLocalEngine() {
 }
 
 async function sendAI(userMsg, container) {
-  if (_myWayAIRequestActive) return;
+  // Queue messages from the two MY WAY chat surfaces instead of silently dropping one.
+  while (_myWayAIRequestActive) await new Promise(resolve=>setTimeout(resolve,120));
   _myWayAIRequestActive = true;
   clearTimeout(_myWayAIUnloadTimer);
   const typing=document.createElement('div');
@@ -4095,9 +4123,8 @@ async function sendAI(userMsg, container) {
   container.appendChild(typing); container.scrollTop=container.scrollHeight;
   try {
     await loadAIMemory();
-    const previousHistory=_hist.slice(-4);
+    const previousHistory=_hist.slice(-6);
     _hist.push({role:'user',content:userMsg});
-    const engine = await getMyWayLocalEngine();
     const context = buildCtx();
     const system = [
       'Ты — MY WAY, персональный финансовый помощник и наставник пользователя.',
@@ -4108,16 +4135,28 @@ async function sendAI(userMsg, container) {
       'Никогда не проси пароли, PIN, одноразовые коды, полные номера карт или банковские логины.',
       'Финансовый контекст: ' + String(context || 'не предоставлен').slice(0, 1600)
     ].join('\\n');
-    const response = await engine.chat.completions.create({
-      messages: [
-        {role:'system', content:system},
-        ...previousHistory.map(item => ({role:item.role, content:String(item.content).slice(0,500)})),
-        {role:'user', content:userMsg.slice(0,1200)}
-      ],
-      temperature:0.5,
-      max_tokens:280
-    });
-    const reply = String(response.choices?.[0]?.message?.content || '').trim();
+    let reply='';
+    // Prefer the authenticated server AI for faster replies; use local WebGPU as fallback.
+    if(API_BASE && getToken()){
+      try{
+        reply=String(await aiCall(system,userMsg,320)||'').trim();
+      }catch(serverError){
+        console.warn('[MY WAY AI server fallback]',serverError);
+      }
+    }
+    if(!reply){
+      const engine = await getMyWayLocalEngine();
+      const response = await engine.chat.completions.create({
+        messages: [
+          {role:'system', content:system},
+          ...previousHistory.map(item => ({role:item.role, content:String(item.content).slice(0,500)})),
+          {role:'user', content:userMsg.slice(0,1200)}
+        ],
+        temperature:0.5,
+        max_tokens:280
+      });
+      reply=String(response.choices?.[0]?.message?.content||'').trim();
+    }
     if(!reply) throw new Error(LANG==='kz' ? 'ЖИ бос жауап қайтарды.' : LANG==='en' ? 'The AI returned an empty response.' : 'ИИ вернул пустой ответ.');
     _hist.push({role:'assistant',content:reply});
     saveAIMemory();
