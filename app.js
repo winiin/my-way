@@ -1877,6 +1877,22 @@ function initTabNavigation() {
   if (_tabNavigationInitialized) return;
   _tabNavigationInitialized = true;
   document.addEventListener('click', function(event) {
+    const moduleButton = event.target && event.target.closest ? event.target.closest('[data-mobile-module-tab]') : null;
+    if (moduleButton) {
+      const moduleId = moduleButton.getAttribute('data-mobile-module-tab');
+      if (TABS.some(item => item.id === moduleId)) {
+        TAB = moduleId;
+        closeMobileModules();
+        renderNav();
+        renderHeader();
+        renderActiveTab(TAB);
+      }
+      return;
+    }
+    if (event.target && event.target.closest && event.target.closest('[data-mobile-modules-close]')) {
+      closeMobileModules();
+      return;
+    }
     const button = event.target && event.target.closest
       ? event.target.closest('[data-tab]')
       : null;
@@ -1889,7 +1905,7 @@ function initTabNavigation() {
     event.preventDefault();
     event.stopPropagation();
     if (id === '__more') {
-      document.getElementById('sidebar')?.classList.add('open');
+      openMobileModules();
       return;
     }
     if (!TABS.some(item => item.id === id)) return;
@@ -1899,6 +1915,30 @@ function initTabNavigation() {
     renderActiveTab(TAB);
     document.getElementById('sidebar')?.classList.remove('open');
   }, true);
+}
+
+
+function openMobileModules() {
+  let panel = document.getElementById('mobileModulesPanel');
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'mobileModulesPanel';
+    panel.className = 'mobile-modules-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    document.body.appendChild(panel);
+  }
+  const items = TABS.map(({id, icon}) => '<button type="button" class="mobile-module-item" data-mobile-module-tab="' + id + '"><i class="fas ' + icon + '"></i><span>' + esc(tn('nav', id)) + '</span><i class="fas fa-chevron-right mobile-module-arrow"></i></button>').join('');
+  const title = LANG === 'kz' ? 'Барлық бөлімдер' : LANG === 'en' ? 'All modules' : 'Все разделы';
+  const close = LANG === 'kz' ? 'Жабу' : LANG === 'en' ? 'Close' : 'Закрыть';
+  panel.innerHTML = '<div class="mobile-modules-head"><strong>' + title + '</strong><button type="button" class="mobile-modules-close" data-mobile-modules-close aria-label="' + close + '">×</button></div><div class="mobile-modules-list">' + items + '</div>';
+  panel.classList.add('open');
+  document.body.classList.add('mobile-modules-open');
+}
+function closeMobileModules() {
+  const panel = document.getElementById('mobileModulesPanel');
+  if (panel) panel.classList.remove('open');
+  document.body.classList.remove('mobile-modules-open');
 }
 
 function renderSBUser() {
