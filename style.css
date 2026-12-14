@@ -1873,3 +1873,28 @@ html,body{
   .gf-game-history>div{align-items:flex-start;font-size:11px}
   #content .gf-game-play button[type="submit"]{width:100%;min-height:46px}
 }
+
+
+/* PDF import: clear, ordered review flow and compact receipt rows. */
+.import-error{padding:12px 14px;border:1px solid rgba(244,63,94,.3);border-radius:13px;background:rgba(244,63,94,.09);color:var(--red);font-size:13px;line-height:1.5}
+#importPreview{min-width:0;overflow:hidden}
+#importPreview #aiAnalysisResult>div{min-width:0}
+#importPreview #aiAnalysisResult>div>div{min-width:0}
+.import-tx-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-bottom:1px solid var(--brd)}
+.import-tx-row .tx-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.import-tx-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.import-tx-meta .tx-txt{white-space:normal;overflow-wrap:anywhere}
+.import-tx-meta small{font-size:10px;color:var(--tx3)}
+.import-tx-row .tx-amt{flex:0 0 auto;white-space:nowrap;font-size:12px;font-weight:750}
+@media(max-width:600px){
+  #dropZone{padding:25px 14px!important}
+  #importPreview .clbl{line-height:1.4}
+  #importPreview #aiAnalysisResult>div>div{grid-template-columns:minmax(0,1fr)!important}
+  #importPreview #aiAnalysisResult>div>div>div{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left!important;padding:9px 11px!important}
+  .import-tx-row{gap:8px;align-items:flex-start}
+  .import-tx-row .tx-l{gap:8px}
+  .import-tx-row .tx-cat{display:none}
+  .import-tx-row .tx-amt{font-size:11px}
+  #importActions{flex-direction:column}
+  #importActions .btn{width:100%;min-height:44px}
+}
