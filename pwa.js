@@ -1,7 +1,7 @@
 (() => {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+    navigator.serviceWorker.register("./service-worker.js?v=20261214-03", { scope: "./" })
       .catch(error => console.warn("MY WAY: offline mode is unavailable", error));
   });
 })();
