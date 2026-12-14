@@ -4364,9 +4364,9 @@ function renderImportTab() {
       <div style="border:2px dashed var(--brd2);border-radius:var(--r);padding:36px 20px;text-align:center;cursor:pointer;margin-top:14px;transition:all .2s;" id="dropZone">
         <i class="fas fa-file-pdf" style="font-size:42px;color:#ef4444;margin-bottom:12px;display:block;"></i>
         <div style="font-size:15px;font-weight:700;margin-bottom:4px;">${t('importBtn')}</div>
-        <div style="font-size:11px;color:var(--tx3);">Перетащите PDF сюда или нажмите для выбора</div>
-        <div style="margin-top:8px;font-size:11px;color:var(--tx3);">Kaspi Bank · Halyk Bank · ForteBank · любой банк</div>
-        <input type="file" id="importFile" accept=".pdf" style="display:none;"/>
+        <div style="font-size:12px;color:var(--tx2);line-height:1.5;">Загрузи банковскую выписку или PDF-квитанцию</div>
+        <div style="margin-top:8px;font-size:11px;color:var(--tx3);">Kaspi · Halyk · ForteBank · другие банки · до 20 МБ</div>
+        <input type="file" id="importFile" accept="application/pdf,.pdf" style="display:none;"/>
       </div>
 
       <div id="importResult" style="margin-top:12px;"></div>
@@ -4395,6 +4395,11 @@ function renderImportTab() {
   async function processPDF(file) {
     const res = document.getElementById('importResult');
     const prev = document.getElementById('importPreview');
+    if(!file)return;
+    const isPdf=file.type==='application/pdf'||/\\.pdf$/i.test(file.name||'');
+    if(!isPdf){res.innerHTML='<div class="import-error">Выбери файл в формате PDF.</div>';return;}
+    if(file.size>20*1024*1024){res.innerHTML='<div class="import-error">Файл больше 20 МБ. Сохрани квитанцию в меньшем размере и попробуй снова.</div>';return;}
+    if(!file.size){res.innerHTML='<div class="import-error">Файл пустой или недоступен.</div>';return;}
 
     res.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:14px;background:var(--bg3);border-radius:var(--r);font-size:13px;">
       <div style="display:flex;gap:3px;">
@@ -4407,18 +4412,31 @@ function renderImportTab() {
     prev.style.display = 'none';
 
     try {
-      // Extract text via PDF.js
-      const arrayBuffer = await file.arrayBuffer();
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const tc = await page.getTextContent();
-        fullText += tc.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('') + '\n';
+      // Extract text with a worker fallback for iPhone/Safari.
+      if(typeof pdfjsLib==='undefined')throw new Error('Модуль чтения PDF не загрузился. Обнови страницу и попробуй ещё раз.');
+      const arrayBuffer=await file.arrayBuffer();
+      let pdf;
+      try{
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdf=await pdfjsLib.getDocument({data:arrayBuffer.slice(0)}).promise;
+      }catch(workerError){
+        pdf=await pdfjsLib.getDocument({data:arrayBuffer.slice(0),disableWorker:true}).promise;
       }
-      if (!fullText.trim()) throw new Error('Не удалось извлечь текст из PDF');
-
+      let fullText='';
+      for(let i=1;i<=pdf.numPages;i++){
+        const page=await pdf.getPage(i);
+        const tc=await page.getTextContent();
+        const rows=new Map();
+        for(const item of tc.items){
+          if(!item.str||!item.str.trim())continue;
+          const y=Math.round(Number(item.transform?.[5]||0)/3)*3;
+          if(!rows.has(y))rows.set(y,[]);
+          rows.get(y).push({x:Number(item.transform?.[4]||0),text:item.str.trim()});
+        }
+        fullText+=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,parts])=>parts.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ')).join('\\n')+'\\n';
+        page.cleanup?.();
+      }
+      if(!fullText.trim())throw new Error('В PDF нет текстового слоя. Похоже, это скан/фото квитанции. Автоматическое распознавание сканов пока не поддерживается.');
       // Parse transactions locally — no API needed
       importedTxs = parseBankStatement(fullText);
       if (!importedTxs.length) throw new Error('Транзакции не найдены. Возможно, PDF состоит из сканов или формат выписки пока не поддерживается.');
@@ -4564,21 +4582,41 @@ function parseBankStatement(text) {
     txs.push({ text: desc, amount, type, category, date, cardId: null });
   }
 
-  // Pattern 2: simple "DD.MM.YYYY amount description" if pattern 1 got nothing
-  if (txs.length === 0) {
-    const simpleRe = /(\d{2}\.\d{2}\.\d{2,4}).*?([+-]?[\d\s]{1,10}[,.]\d{2})/g;
+  // Pattern 2: flexible date + amount rows.
+  if(txs.length===0){
+    const simpleRe=/(\\d{2}\\.\\d{2}\\.\\d{2,4}).*?([+-]?[\\d\\s]{1,10}(?:[,.]\\d{1,2})?)/g;
     let m2;
-    while ((m2 = simpleRe.exec(text)) !== null) {
-      const amount = parseFloat(m2[2].replace(/\s/g,'').replace(',','.'));
-      if (!amount || Math.abs(amount) < 1) continue;
-      const parts = m2[1].split('.');
-      let year = parseInt(parts[2]); if (year<100) year+=2000;
-      const month = parseInt(parts[1]), day = parseInt(parts[0]);
-      const parsedDate = new Date(year, month-1, day);
-      if (parsedDate.getFullYear() !== year || parsedDate.getMonth() !== month-1 || parsedDate.getDate() !== day) continue;
-      const date = parsedDate.getTime();
-      const type = amount < 0 ? 'expense' : 'income';
-      txs.push({ text: 'Операция', amount: Math.abs(amount), type, category: 'Другое', date, cardId: null });
+    while((m2=simpleRe.exec(text))!==null){
+      const amount=parseFloat(m2[2].replace(/\\s/g,'').replace(',','.'));
+      if(!Number.isFinite(amount)||Math.abs(amount)<1)continue;
+      const parts=m2[1].split('.');
+      let year=parseInt(parts[2]);if(year<100)year+=2000;
+      const month=parseInt(parts[1]),day=parseInt(parts[0]);
+      const parsedDate=new Date(year,month-1,day);
+      if(parsedDate.getFullYear()!==year||parsedDate.getMonth()!==month-1||parsedDate.getDate()!==day)continue;
+      const line=(text.split(/\\n/).find(x=>x.includes(m2[0]))||'').trim();
+      const type=amount<0?'expense':'income';
+      txs.push({text:line.replace(m2[1],'').trim().slice(0,90)||'Операция',amount:Math.abs(amount),type,category:guessCategory(line,type),date:parsedDate.getTime(),cardId:null});
+    }
+  }
+
+  // Pattern 3: a receipt with an explicit total line.
+  if(txs.length===0){
+    const normalized=lines.join('\\n');
+    const patterns=[
+      /(?:итого|к оплате|всего|total|amount due|сумма оплаты)[^\\d]{0,30}([\\d\\s]+(?:[,.]\\d{1,2})?)\\s*(?:₸|тг|KZT)?/i,
+      /([\\d\\s]+(?:[,.]\\d{1,2})?)\\s*(?:₸|тг|KZT)\\s*(?:итого|всего|total)/i
+    ];
+    let match=null;for(const re of patterns){match=normalized.match(re);if(match)break;}
+    if(match){
+      const amount=parseFloat(match[1].replace(/\\s/g,'').replace(',','.'));
+      if(Number.isFinite(amount)&&amount>0){
+        const dm=normalized.match(/(\\d{2})[.\\-/](\\d{2})[.\\-/](\\d{2,4})/);
+        let date=Date.now();
+        if(dm){let year=Number(dm[3]);if(year<100)year+=2000;const d=new Date(year,Number(dm[2])-1,Number(dm[1]));if(!Number.isNaN(d.getTime()))date=d.getTime();}
+        const merchant=lines.find(line=>line.length>2&&!/(касса|чек|бин|иин|фискаль|итого|total|к оплате|дата|время)/i.test(line))||'Покупка по квитанции';
+        txs.push({text:merchant.slice(0,90),amount,type:'expense',category:guessCategory(merchant,'expense'),date,cardId:null});
+      }
     }
   }
 
