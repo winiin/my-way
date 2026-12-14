@@ -3996,8 +3996,8 @@ async function saveAIMemory() {
     saveData();
   }
   if(!getToken() || !API_BASE) return;
-  try { await apiFetch('/assistant/memory',{method:'PUT',body:JSON.stringify({history:_hist})}); }
-  catch (_) { /* Account DATA and local cache remain the durable fallback. */ }
+  apiFetch('/assistant/memory',{method:'PUT',body:JSON.stringify({history:_hist})})
+    .catch(()=>{/* Account DATA and local cache remain the durable fallback. */});
 }
 
 async function clearAIMemory() {
