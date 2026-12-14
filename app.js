@@ -4396,7 +4396,7 @@ function renderImportTab() {
     const res = document.getElementById('importResult');
     const prev = document.getElementById('importPreview');
     if(!file)return;
-    const isPdf=file.type==='application/pdf'||/\\.pdf$/i.test(file.name||'');
+    const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');
     if(!isPdf){res.innerHTML='<div class="import-error">Выбери файл в формате PDF.</div>';return;}
     if(file.size>20*1024*1024){res.innerHTML='<div class="import-error">Файл больше 20 МБ. Сохрани квитанцию в меньшем размере и попробуй снова.</div>';return;}
     if(!file.size){res.innerHTML='<div class="import-error">Файл пустой или недоступен.</div>';return;}
@@ -4433,7 +4433,7 @@ function renderImportTab() {
           if(!rows.has(y))rows.set(y,[]);
           rows.get(y).push({x:Number(item.transform?.[4]||0),text:item.str.trim()});
         }
-        fullText+=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,parts])=>parts.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ')).join('\\n')+'\\n';
+        fullText+=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,parts])=>parts.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ')).join('\n')+'\n';
         page.cleanup?.();
       }
       if(!fullText.trim())throw new Error('В PDF нет текстового слоя. Похоже, это скан/фото квитанции. Автоматическое распознавание сканов пока не поддерживается.');
@@ -4584,17 +4584,17 @@ function parseBankStatement(text) {
 
   // Pattern 2: flexible date + amount rows.
   if(txs.length===0){
-    const simpleRe=/(\\d{2}\\.\\d{2}\\.\\d{2,4}).*?([+-]?[\\d\\s]{1,10}(?:[,.]\\d{1,2})?)/g;
+    const simpleRe=/(\d{2}\.\d{2}\.\d{2,4}).*?([+-]?[\d\s]{1,10}(?:[,.]\d{1,2})?)/g;
     let m2;
     while((m2=simpleRe.exec(text))!==null){
-      const amount=parseFloat(m2[2].replace(/\\s/g,'').replace(',','.'));
+      const amount=parseFloat(m2[2].replace(/\s/g,'').replace(',','.'));
       if(!Number.isFinite(amount)||Math.abs(amount)<1)continue;
       const parts=m2[1].split('.');
       let year=parseInt(parts[2]);if(year<100)year+=2000;
       const month=parseInt(parts[1]),day=parseInt(parts[0]);
       const parsedDate=new Date(year,month-1,day);
       if(parsedDate.getFullYear()!==year||parsedDate.getMonth()!==month-1||parsedDate.getDate()!==day)continue;
-      const line=(text.split(/\\n/).find(x=>x.includes(m2[0]))||'').trim();
+      const line=(text.split(/\n/).find(x=>x.includes(m2[0]))||'').trim();
       const type=amount<0?'expense':'income';
       txs.push({text:line.replace(m2[1],'').trim().slice(0,90)||'Операция',amount:Math.abs(amount),type,category:guessCategory(line,type),date:parsedDate.getTime(),cardId:null});
     }
@@ -4602,16 +4602,16 @@ function parseBankStatement(text) {
 
   // Pattern 3: a receipt with an explicit total line.
   if(txs.length===0){
-    const normalized=lines.join('\\n');
+    const normalized=lines.join('\n');
     const patterns=[
-      /(?:итого|к оплате|всего|total|amount due|сумма оплаты)[^\\d]{0,30}([\\d\\s]+(?:[,.]\\d{1,2})?)\\s*(?:₸|тг|KZT)?/i,
-      /([\\d\\s]+(?:[,.]\\d{1,2})?)\\s*(?:₸|тг|KZT)\\s*(?:итого|всего|total)/i
+      /(?:итого|к оплате|всего|total|amount due|сумма оплаты)[^\d]{0,30}([\d\s]+(?:[,.]\d{1,2})?)\s*(?:₸|тг|KZT)?/i,
+      /([\d\s]+(?:[,.]\d{1,2})?)\s*(?:₸|тг|KZT)\s*(?:итого|всего|total)/i
     ];
     let match=null;for(const re of patterns){match=normalized.match(re);if(match)break;}
     if(match){
-      const amount=parseFloat(match[1].replace(/\\s/g,'').replace(',','.'));
+      const amount=parseFloat(match[1].replace(/\s/g,'').replace(',','.'));
       if(Number.isFinite(amount)&&amount>0){
-        const dm=normalized.match(/(\\d{2})[.\\-/](\\d{2})[.\\-/](\\d{2,4})/);
+        const dm=normalized.match(/(\d{2})[.\-/](\d{2})[.\-/](\d{2,4})/);
         let date=Date.now();
         if(dm){let year=Number(dm[3]);if(year<100)year+=2000;const d=new Date(year,Number(dm[2])-1,Number(dm[1]));if(!Number.isNaN(d.getTime()))date=d.getTime();}
         const merchant=lines.find(line=>line.length>2&&!/(касса|чек|бин|иин|фискаль|итого|total|к оплате|дата|время)/i.test(line))||'Покупка по квитанции';
