@@ -1898,3 +1898,44 @@ html,body{
   #importActions{flex-direction:column}
   #importActions .btn{width:100%;min-height:44px}
 }
+
+
+/* Light theme topbar readability and alignment refinement. */
+[data-theme="light"] .sb-logo-name,
+[data-theme="light"] .topbar-title {
+  color: #18223a !important;
+  -webkit-text-fill-color: #18223a;
+}
+[data-theme="light"] .topbar-sub {
+  color: #64718a !important;
+  font-weight: 500;
+}
+[data-theme="light"] .profile-shortcut {
+  color: #26324a !important;
+  border-color: rgba(35,48,76,.14);
+  background: #fff;
+}
+[data-theme="light"] .profile-shortcut-name {
+  color: #26324a !important;
+  opacity: 1;
+}
+[data-theme="light"] .profile-shortcut > i {
+  color: #64718a !important;
+}
+[data-theme="light"] .topbar-r .sel {
+  color: #18223a;
+  border-color: rgba(35,48,76,.15);
+}
+[data-theme="light"] .topbar-r .theme-btn,
+[data-theme="light"] .notification-btn {
+  color: #475569;
+  border-color: rgba(35,48,76,.14);
+}
+.topbar-l > div { min-width: 0; }
+.topbar-title { line-height: 1.3; }
+.topbar-sub { line-height: 1.4; }
+@media (min-width: 901px) {
+  .topbar { gap: 18px; }
+  .topbar-r { gap: 8px; }
+  .profile-shortcut { max-width: 190px; }
+}
